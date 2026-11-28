@@ -139,6 +139,67 @@ void main() {
     expect(api.requests, isEmpty);
   });
 
+  testWidgets('a share replaces typed text, and Undo brings it back', (tester) async {
+    final receiver = FakeShareReceiver();
+    final api = await pumpApp(tester, receiver: receiver);
+    await tester.enterText(find.byKey(const Key('messageField')), 'Mon brouillon');
+    await tester.pump();
+
+    receiver.send(const SharedText(text: 'Votre colis est bloqué', sourceApp: 'com.whatsapp'));
+    await tester.pumpAndSettle();
+    expect(find.text('Votre colis est bloqué'), findsOneWidget);
+    expect(find.text('The shared message replaced your text.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('shareUndo')));
+    await tester.pumpAndSettle();
+    expect(find.text('Mon brouillon'), findsOneWidget);
+    expect(api.requests, isEmpty); // Nothing is checked without the user.
+  });
+
+  testWidgets('the same share delivered twice is not processed twice', (tester) async {
+    final receiver = FakeShareReceiver();
+    final api = await pumpApp(tester, receiver: receiver);
+    const share = SharedText(text: 'Votre colis est bloqué', sourceApp: 'com.whatsapp');
+    receiver.send(share);
+    await tester.pumpAndSettle();
+    receiver.send(share);
+    await tester.pumpAndSettle();
+    expect(find.text('Votre colis est bloqué'), findsOneWidget);
+    expect(find.byKey(const Key('shareSnack')), findsNothing);
+    expect(api.requests, isEmpty);
+  });
+
+  testWidgets('text selected in another app says where it comes from', (tester) async {
+    await pumpApp(
+      tester,
+      shared: const SharedText(text: 'https://poste-tn.top', sourceApp: 'com.android.chrome', via: ShareVia.selection),
+    );
+    expect(find.text('Selected in Chrome'), findsOneWidget);
+  });
+
+  testWidgets('a share with no text is explained, not silently dropped', (tester) async {
+    await pumpApp(tester, shared: const UnsupportedShare(UnsupportedReason.noText));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('PhishGuard can only check text'), findsOneWidget);
+  });
+
+  testWidgets('a cut share says so', (tester) async {
+    await pumpApp(tester, shared: SharedText(text: 'a' * 5000, truncated: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Only the first 5,000 characters were kept.'), findsOneWidget);
+  });
+
+  testWidgets('a double tap on Check starts one check, not two', (tester) async {
+    final api = await pumpApp(tester);
+    await tester.enterText(find.byKey(const Key('messageField')), 'Votre colis est bloqué');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('checkButton')));
+    await tester.tap(find.byKey(const Key('checkButton')), warnIfMissed: false);
+    await settle(tester);
+    expect(api.requests, hasLength(1));
+    expect(find.byKey(const Key('verdict-FRAUDULENT')), findsOneWidget);
+  });
+
   testWidgets('screenshot text is shown for confirmation (SD3)', (tester) async {
     await pumpApp(tester, screenshotText: 'Your parcel is held, pay 2 DT');
     await tester.tap(find.byKey(const Key('screenshotButton')));
