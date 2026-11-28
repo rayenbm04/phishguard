@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import 'package:phishguard/app/router.dart';
 import 'package:phishguard/app/theme/app_theme.dart';
+import 'package:phishguard/core/models/models.dart';
 import 'package:phishguard/core/providers.dart';
+import 'package:phishguard/core/services/share_receiver.dart';
 import 'package:phishguard/core/utils/formatters.dart';
 import 'package:phishguard/core/utils/l10n.dart';
 import 'package:phishguard/core/widgets/common.dart';
@@ -56,14 +58,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l.nothingToPaste)));
       return;
     }
+    if (text.length > MaskedMessage.maxLength) {
+      text = text.substring(0, MaskedMessage.maxLength);
+      messenger.showSnackBar(SnackBar(content: Text(l.shareTruncated)));
+    }
     ref.read(draftProvider.notifier).replace(text);
   }
 
-  void _check() {
+  /// True while the analysis screen opened by Check is on top: a second tap
+  /// (or a double tap) must not start the same check twice.
+  bool _checking = false;
+
+  Future<void> _check() async {
     final draft = ref.read(draftProvider);
-    if (draft.text.trim().isEmpty) return;
+    if (_checking || draft.isEmpty) return;
+    _checking = true;
     _focus.unfocus();
-    context.push(AppRoutes.analysis, extra: CheckRequest(text: draft.text, sourceApp: draft.sourceApp));
+    try {
+      await context.push(
+        AppRoutes.analysis,
+        extra: CheckRequest(text: draft.text, sourceApp: draft.sourceApp),
+      );
+    } finally {
+      _checking = false;
+    }
   }
 
   @override
@@ -244,10 +262,16 @@ class _Composer extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.share_rounded, size: 14, color: scheme.onPrimaryContainer),
+                      Icon(draft.via == ShareVia.selection ? Icons.text_fields_rounded : Icons.share_rounded,
+                          size: 14, color: scheme.onPrimaryContainer),
                       const SizedBox(width: 6),
                       Text(
-                        source.isEmpty ? l.sharedWithApp : l.sharedFrom(source),
+                        switch ((draft.via, source.isEmpty)) {
+                          (ShareVia.selection, true) => l.selectedText,
+                          (ShareVia.selection, false) => l.selectedFrom(source),
+                          (_, true) => l.sharedWithApp,
+                          (_, false) => l.sharedFrom(source),
+                        },
                         style: theme.textTheme.labelMedium?.copyWith(color: scheme.onPrimaryContainer),
                       ),
                     ],
@@ -261,6 +285,12 @@ class _Composer extends StatelessWidget {
             focusNode: focusNode,
             onChanged: onChanged,
             minLines: 4,
+            maxLength: MaskedMessage.maxLength,
+            // The counter shows only near the limit the server accepts.
+            buildCounter: (context, {required currentLength, required isFocused, maxLength}) =>
+                currentLength < (maxLength ?? 0) - 500
+                    ? null
+                    : Text('$currentLength / $maxLength', style: theme.textTheme.bodySmall),
             maxLines: 9,
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,

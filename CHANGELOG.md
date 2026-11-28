@@ -9,6 +9,10 @@ Chaque version correspond à une étape du plan de travail et à une étiquette 
 - Vérification en 4 étapes affichées ; verdicts reconnaissables à leur forme (octogone, losange, cercle) ; preuves dépliables ; contact officiel ouvrable.
 - Historique : recherche, filtres par verdict, regroupement par jour ; effacement avec confirmation.
 - Rien n'est analysé sans un appui sur « Vérifier » : un texte partagé attend dans le champ.
+- Partage Android renforcé : un partage n'est jamais traité deux fois (retour depuis les apps récentes, même texte reçu deux fois), un partage sans texte est expliqué, un texte trop long est coupé à 5 000 caractères et un brouillon remplacé peut être rétabli (Annuler).
+- Nouveau : sélectionner un texte dans n'importe quelle app → « Vérifier avec PhishGuard ».
+- Un double appui sur « Vérifier » ne lance qu'une vérification.
+- Tests JVM du traitement natif (`./gradlew :app:testDebugUnitTest`).
 - Mêmes clés de stockage que v1.0 (consentement, langue, historique) : rien n'est perdu à la mise à jour.
 
 ## v1.0 — Version finale
