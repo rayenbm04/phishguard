@@ -8,6 +8,9 @@ class MaskedMessage {
     required this.language,
   });
 
+  /// Longest text the server accepts (server/phishguard_server/models.py).
+  static const maxLength = 5000;
+
   final String text;
   final int maskedItems;
   final Language language;

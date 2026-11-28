@@ -36,11 +36,13 @@ class PhishGuardApp extends ConsumerStatefulWidget {
 }
 
 class _PhishGuardAppState extends ConsumerState<PhishGuardApp> {
-  StreamSubscription<SharedText>? _shareSub;
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+  StreamSubscription<IncomingShare>? _shareSub;
   late final GoRouter _router;
 
-  /// Shared before the setup was finished, or during the splash screen.
-  SharedText? _pendingShare;
+  /// Received before the setup was finished, or during the splash screen.
+  /// Only the latest one is kept: a newer share replaces an older one.
+  IncomingShare? _pendingShare;
 
   @override
   void initState() {
@@ -54,7 +56,7 @@ class _PhishGuardAppState extends ConsumerState<PhishGuardApp> {
     _router.routerDelegate.addListener(_scheduleDelivery);
   }
 
-  void _onShared(SharedText shared) {
+  void _onShared(IncomingShare shared) {
     _pendingShare = shared;
     _scheduleDelivery();
   }
@@ -73,8 +75,48 @@ class _PhishGuardAppState extends ConsumerState<PhishGuardApp> {
     if (!ref.read(settingsProvider).setupDone) return;
     if (_router.routerDelegate.currentConfiguration.uri.path == AppRoutes.splash) return;
     _pendingShare = null;
-    ref.read(draftProvider.notifier).replace(shared.text, sourceApp: shared.sourceApp, shared: true);
-    _router.go(AppRoutes.home);
+
+    switch (shared) {
+      case SharedText():
+        final outcome = ref.read(draftProvider.notifier).receiveShare(shared);
+        _router.go(AppRoutes.home);
+        _tellAbout(shared, outcome);
+      case UnsupportedShare():
+        _router.go(AppRoutes.home);
+        _showSnack((l) => l.shareNotSupported);
+    }
+  }
+
+  /// A word when the share did more than fill an empty field.
+  void _tellAbout(SharedText shared, ShareOutcome outcome) {
+    if (outcome case ShareReplaced(:final previous)) {
+      _showSnack(
+        (l) => shared.truncated ? '${l.shareReplaced} ${l.shareTruncated}' : l.shareReplaced,
+        undo: () => ref.read(draftProvider.notifier).restore(previous),
+      );
+    } else if (shared.truncated) {
+      _showSnack((l) => l.shareTruncated);
+    }
+  }
+
+  void _showSnack(String Function(AppLocalizations l) message, {VoidCallback? undo}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = rootNavigatorKey.currentContext;
+      final messenger = _messenger.currentState;
+      if (context == null || messenger == null) return;
+      final l = AppLocalizations.of(context);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          key: const Key('shareSnack'),
+          content: Text(message(l)),
+          duration: const Duration(seconds: 6),
+          action: undo == null
+              ? null
+              : SnackBarAction(key: const Key('shareUndo'), label: l.undo, onPressed: undo),
+        ));
+    });
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   @override
@@ -94,6 +136,7 @@ class _PhishGuardAppState extends ConsumerState<PhishGuardApp> {
       title: 'PhishGuard',
       debugShowCheckedModeBanner: false,
       routerConfig: _router,
+      scaffoldMessengerKey: _messenger,
       theme: AppTheme.light(arabic: arabic, easyRead: settings.easyRead),
       darkTheme: AppTheme.dark(arabic: arabic, easyRead: settings.easyRead),
       themeMode: settings.themeMode,
