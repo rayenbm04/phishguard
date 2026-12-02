@@ -88,13 +88,19 @@ class FakeClipboard extends ClipboardReader {
   Future<String?> read() async => text;
 }
 
-/// A share receiver whose "app opened from the share menu" text is [first].
+/// A share receiver: [first] is what opened the app, [send] is a share while it runs.
 class FakeShareReceiver extends ShareReceiver {
   FakeShareReceiver([this.first]) : super(channel: const MethodChannel('test/share'));
-  final SharedText? first;
+  final IncomingShare? first;
+  final _events = StreamController<IncomingShare>.broadcast();
 
   @override
-  Future<SharedText?> initial() async => first;
+  Stream<IncomingShare> get stream => _events.stream;
+
+  @override
+  Future<IncomingShare?> initial() async => first;
+
+  void send(IncomingShare share) => _events.add(share);
 }
 
 const setupDone = {'settings.privacyAccepted': true, 'settings.language': 'en'};
@@ -108,7 +114,8 @@ Future<FakeAdapter> pumpApp(
   bool online = true,
   String screenshotText = '',
   String? clipboard,
-  SharedText? shared,
+  IncomingShare? shared,
+  FakeShareReceiver? receiver,
 }) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
@@ -124,7 +131,7 @@ Future<FakeAdapter> pumpApp(
       connectivityProvider.overrideWithValue(FakeConnectivity(online)),
       screenshotReaderProvider.overrideWithValue(FakeScreenshotReader(screenshotText)),
       clipboardProvider.overrideWithValue(FakeClipboard(clipboard)),
-      shareReceiverProvider.overrideWithValue(FakeShareReceiver(shared)),
+      shareReceiverProvider.overrideWithValue(receiver ?? FakeShareReceiver(shared)),
     ],
     child: const PhishGuardApp(),
   ));
