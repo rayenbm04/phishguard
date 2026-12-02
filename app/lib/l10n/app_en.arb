@@ -65,6 +65,25 @@
       }
     }
   },
+  "selectedText": "Selected text",
+  "@selectedText": {
+    "description": "Chip: text came from the selection menu"
+  },
+  "selectedFrom": "Selected in {app}",
+  "@selectedFrom": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "shareReplaced": "The shared message replaced your text.",
+  "shareTruncated": "Only the first 5,000 characters were kept.",
+  "shareNotSupported": "PhishGuard can only check text. For a screenshot, use the Screenshot button.",
+  "undo": "Undo",
+  "@undo": {
+    "description": "Snackbar action that brings the previous text back"
+  },
   "privacyNoteNone": "Phone, card and ID numbers are hidden before the message leaves your phone.",
   "privacyNoteCount": "{count, plural, =1{1 personal number will be hidden before the message leaves your phone.} other{{count} personal numbers will be hidden before the message leaves your phone.}}",
   "@privacyNoteCount": {
