@@ -2,6 +2,12 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
+## Non publié — v1.1 IA explicable
+- Chaque verdict dit quelle règle fixe a décidé du niveau (« Comment le niveau a été décidé »).
+- Panneau « Signes vérifiés » : les 12 signes d'alerte, trouvés ou non, avec leurs points dans le score, leur source, leur détail et une mention claire des contrôles impossibles.
+- Le message vérifié surligne les passages qui ont déclenché un signe.
+- Serveur : champs `decidedBy` et `indicators` ajoutés au contrat, construits à partir des contrôles seulement (jamais par l'IA) ; anciens verdicts toujours lisibles.
+
 ## v1.0 — Version finale
 - Nouvelle interface Flutter : Riverpod, GoRouter, Dio, Material 3, flutter_animate, traductions ARB (FR/EN/AR, arabe de droite à gauche).
 - Thème clair et sombre, polices Readex Pro / IBM Plex Sans / Noto Sans Arabic intégrées, taille du texte, mode lecture facile.
