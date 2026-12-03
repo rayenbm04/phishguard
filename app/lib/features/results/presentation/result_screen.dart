@@ -40,7 +40,7 @@ class ResultScreen extends ConsumerWidget {
 
   void _checkAnother(BuildContext context, WidgetRef ref) {
     ref.read(draftProvider.notifier).clear();
-    context.go(AppRoutes.home);
+    context.go(AppRoutes.analyze);
   }
 
   @override

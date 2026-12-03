@@ -5,10 +5,29 @@ import 'package:phishguard/app/theme/app_typography.dart';
 
 /// Shape scale: the radius grows with the size and importance of the element.
 abstract final class AppRadius {
-  static const sm = 10.0; // chips, small tags
-  static const md = 16.0; // buttons, inputs, list rows
-  static const lg = 22.0; // cards
-  static const xl = 28.0; // verdict header, bottom sheets
+  static const sm = 8.0; // chips, small tags
+  static const md = 12.0; // buttons, inputs, list rows
+  static const lg = 16.0; // cards
+  static const xl = 24.0; // verdict header, bottom sheets, dialogs
+}
+
+/// One elevation for the whole app: cards lift a little on light backgrounds.
+/// On dark backgrounds shadows do not read, so cards get a thin border instead.
+abstract final class AppShadows {
+  static const _card = [
+    BoxShadow(color: Color(0x0F101B35), blurRadius: 8, offset: Offset(0, 2)),
+  ];
+
+  static List<BoxShadow> card(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? const [] : _card;
+
+  /// The border that replaces the shadow in dark mode (none in light mode).
+  static BoxBorder? cardBorder(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.brightness == Brightness.dark
+        ? Border.all(color: theme.colorScheme.outlineVariant)
+        : null;
+  }
 }
 
 /// Spacing scale (4 pt grid).
@@ -45,42 +64,42 @@ abstract final class AppTheme {
     final scheme = isDark
         ? seed.copyWith(
             primary: AppColors.primaryDark,
-            onPrimary: AppColors.navy,
-            primaryContainer: const Color(0xFF26306B),
-            onPrimaryContainer: const Color(0xFFDDE2FF),
-            secondary: const Color(0xFFB9C2E8),
+            onPrimary: AppColors.backgroundDark,
+            primaryContainer: const Color(0xFF1C2E5C),
+            onPrimaryContainer: const Color(0xFFDCE6FF),
+            secondary: const Color(0xFFB8C4DE),
             surface: AppColors.backgroundDark,
-            onSurface: const Color(0xFFE9EBF5),
-            onSurfaceVariant: easyRead ? const Color(0xFFE0E3EE) : const Color(0xFFADB3C7),
+            onSurface: const Color(0xFFE8ECF5),
+            onSurfaceVariant: easyRead ? const Color(0xFFCBD5E1) : const Color(0xFF94A3B8),
             surfaceContainerLowest: AppColors.surfaceDark,
-            surfaceContainerLow: const Color(0xFF1B2034),
-            surfaceContainer: const Color(0xFF1F2539),
-            surfaceContainerHigh: const Color(0xFF262C42),
-            surfaceContainerHighest: const Color(0xFF2E354D),
-            outline: const Color(0xFF6E7590),
-            outlineVariant: const Color(0xFF30374E),
+            surfaceContainerLow: const Color(0xFF15213F),
+            surfaceContainer: const Color(0xFF1A2747),
+            surfaceContainerHigh: const Color(0xFF213052),
+            surfaceContainerHighest: const Color(0xFF293A60),
+            outline: const Color(0xFF5B6B8C),
+            outlineVariant: const Color(0xFF22304F),
             error: AppColors.fraudulentDark,
-            onError: AppColors.navy,
-            inverseSurface: const Color(0xFFE9EBF5),
+            onError: AppColors.backgroundDark,
+            inverseSurface: const Color(0xFFE8ECF5),
             onInverseSurface: AppColors.navy,
           )
         : seed.copyWith(
             primary: AppColors.primary,
             onPrimary: Colors.white,
-            primaryContainer: const Color(0xFFE3E7FA),
-            onPrimaryContainer: const Color(0xFF1C2A78),
-            secondary: const Color(0xFF4A5378),
+            primaryContainer: const Color(0xFFE7EEFE),
+            onPrimaryContainer: const Color(0xFF1E3A8A),
+            secondary: AppColors.navy,
             surface: AppColors.background,
             onSurface: AppColors.navy,
-            onSurfaceVariant: easyRead ? const Color(0xFF2E3448) : const Color(0xFF575E75),
+            onSurfaceVariant: easyRead ? const Color(0xFF334155) : AppColors.textSecondary,
             surfaceContainerLowest: AppColors.surface,
-            surfaceContainerLow: const Color(0xFFF1F3F9),
-            surfaceContainer: const Color(0xFFECEEF6),
-            surfaceContainerHigh: const Color(0xFFE6E9F2),
-            surfaceContainerHighest: const Color(0xFFE0E3EE),
-            outline: const Color(0xFF8C92A8),
-            outlineVariant: const Color(0xFFDDE0EA),
-            error: AppColors.fraudulent,
+            surfaceContainerLow: const Color(0xFFEFF2F8),
+            surfaceContainer: const Color(0xFFE9EDF4),
+            surfaceContainerHigh: const Color(0xFFE2E7F0),
+            surfaceContainerHighest: const Color(0xFFDAE0EA),
+            outline: const Color(0xFF94A3B8),
+            outlineVariant: const Color(0xFFE2E8F0),
+            error: const Color(0xFFC02A3A),
             onError: Colors.white,
             inverseSurface: AppColors.navy,
             onInverseSurface: const Color(0xFFF1F2F8),
@@ -92,12 +111,14 @@ abstract final class AppTheme {
       arabic: arabic,
       easyRead: easyRead,
     );
-    final buttonHeight = easyRead ? 60.0 : 54.0;
+    final buttonHeight = easyRead ? 60.0 : 52.0;
     final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md));
 
     return ThemeData(
       brightness: brightness,
       colorScheme: scheme,
+      fontFamily: arabic ? AppFonts.arabic : AppFonts.latin,
+      fontFamilyFallback: arabic ? const [AppFonts.latin] : const [AppFonts.arabic],
       textTheme: text,
       scaffoldBackgroundColor: scheme.surface,
       visualDensity: VisualDensity.standard,
@@ -110,7 +131,7 @@ abstract final class AppTheme {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: BorderSide(color: scheme.outlineVariant),
+          side: isDark ? BorderSide(color: scheme.outlineVariant) : BorderSide.none,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -119,6 +140,8 @@ abstract final class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 22),
           shape: buttonShape,
           textStyle: text.labelLarge,
+          disabledBackgroundColor: scheme.surfaceContainerHigh,
+          disabledForegroundColor: scheme.onSurfaceVariant,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -126,7 +149,7 @@ abstract final class AppTheme {
           minimumSize: Size(64, buttonHeight),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: buttonShape,
-          side: BorderSide(color: scheme.outline),
+          side: BorderSide(color: scheme.outlineVariant, width: 1.5),
           foregroundColor: scheme.onSurface,
           textStyle: text.labelLarge,
         ),
@@ -142,23 +165,23 @@ abstract final class AppTheme {
         style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: easyRead ? 76 : 70,
+        height: easyRead ? 76 : 68,
         elevation: 0,
         backgroundColor: scheme.surfaceContainerLowest,
         indicatorColor: scheme.primaryContainer,
+        indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         surfaceTintColor: Colors.transparent,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => text.labelMedium?.copyWith(
-            color: states.contains(WidgetState.selected) ? scheme.onSurface : scheme.onSurfaceVariant,
+          (states) => text.labelSmall?.copyWith(
+            color: states.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant,
             fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             size: 24,
-            color: states.contains(WidgetState.selected)
-                ? scheme.onPrimaryContainer
-                : scheme.onSurfaceVariant,
+            color: states.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant,
           ),
         ),
       ),
@@ -166,6 +189,7 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
         side: BorderSide(color: scheme.outlineVariant),
         backgroundColor: scheme.surfaceContainerLowest,
+        showCheckmark: false,
         selectedColor: scheme.primaryContainer,
         labelStyle: text.labelMedium,
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
@@ -246,7 +270,7 @@ abstract final class AppInputs {
   }) {
     final scheme = Theme.of(context).colorScheme;
     OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: color, width: width),
         );
     return InputDecoration(
