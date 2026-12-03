@@ -39,4 +39,5 @@ class InjectionGuard:
             text="The message hides instructions meant to fool an automatic checker.",
             detail="Found: " + "; ".join(f'"{f}"' for f in found[:3]),
             weight=30,
+            matches=tuple(found[:3]),
         )
