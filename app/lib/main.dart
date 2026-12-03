@@ -22,8 +22,7 @@ Future<void> main() async {
 /// The bundled fonts are under the SIL Open Font License.
 void _registerFontLicenses() {
   const fonts = {
-    'Readex Pro': 'assets/fonts/OFL-readexpro.txt',
-    'IBM Plex Sans': 'assets/fonts/OFL-ibmplexsans.txt',
+    'Inter': 'assets/fonts/OFL-inter.txt',
     'Noto Sans Arabic': 'assets/fonts/OFL-notosansarabic.txt',
   };
   LicenseRegistry.addLicense(() async* {
