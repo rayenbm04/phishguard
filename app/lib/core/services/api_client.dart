@@ -7,7 +7,7 @@ import 'package:phishguard/core/models/models.dart';
 
 /// Why the server gave no usable answer.
 enum ApiFailure {
-  /// No answer within the time limit (8 s).
+  /// No answer within the time limit (30 s).
   timeout,
 
   /// The server could not be reached (wrong address, server stopped, no route).
@@ -36,7 +36,8 @@ class ApiClient {
   ApiClient({
     Dio? dio,
     String? baseUrl,
-    this.timeout = const Duration(seconds: 8),
+    // Long enough for the free server to wake up after a quiet period.
+    this.timeout = const Duration(seconds: 30),
   }) : _dio = dio ??
             Dio(BaseOptions(
               baseUrl: baseUrl ?? defaultBaseUrl,

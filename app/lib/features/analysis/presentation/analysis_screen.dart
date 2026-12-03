@@ -186,6 +186,17 @@ class _Progress extends StatelessWidget {
             ),
           ),
         ),
+        // A long wait is explained: the free server sleeps when nobody uses it.
+        AnimatedSize(
+          duration: AppDurations.medium,
+          child: stage == _Stage.server && seconds >= 8
+              ? Padding(
+                  key: const Key('slowServerNote'),
+                  padding: const EdgeInsets.only(top: AppSpace.md),
+                  child: InfoLine(icon: Icons.hourglass_top_rounded, text: l.slowServerNote),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
         const SizedBox(height: AppSpace.xl),
         // What leaves the phone, exactly; a light sweeps over it while it is checked.
         Stack(
