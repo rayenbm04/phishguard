@@ -317,5 +317,94 @@
     }
   },
   "aboutServer": "Server",
-  "licenses": "Open-source licences"
+  "licenses": "Open-source licences",
+  "signsChecked": "Signs checked",
+  "signsSummary": "{found} of {total} warning signs found",
+  "@signsSummary": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesNotAi": "Found by fixed checks, not by the AI. The AI only writes the explanation.",
+  "decidedByLabel": "How the level was decided",
+  "riskContribution": "Contribution to the risk score",
+  "pointsLabel": "+{points} pts",
+  "@pointsLabel": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "pointsTotal": "{points} pts in total",
+  "@pointsTotal": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "scoreCapNote": "The score stops at 100.",
+  "unavailableNote": "{count, plural, =1{1 check could not run, so PhishGuard does not say “safe”.} other{{count} checks could not run, so PhishGuard does not say “safe”.}}",
+  "@unavailableNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSignFound": "No warning sign was found.",
+  "showOtherChecks": "{count, plural, =1{Show the other check} other{Show the {count} other checks}}",
+  "@showOtherChecks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hideOtherChecks": "Hide the other checks",
+  "foundInMessage": "Found in the message",
+  "highlightLegend": "Highlighted: the parts that raised a warning sign.",
+  "statusDetected": "Found",
+  "statusNotDetected": "Not found",
+  "statusUnavailable": "Could not be checked",
+  "statusNotApplicable": "Does not apply",
+  "ruleBlacklistedLink": "A link is on a list of dangerous sites: the message is a scam, whatever else it says.",
+  "ruleLookalikeOnRiskySite": "The link imitates a known brand on a new or risky site.",
+  "ruleHighScore": "The warning signs add up to 70 points or more.",
+  "ruleMediumScore": "The warning signs add up to 35 points or more.",
+  "ruleHiddenInstructions": "The message hides instructions meant to fool an automatic checker.",
+  "ruleCheckFailed": "A check could not run, so PhishGuard does not say “safe”.",
+  "ruleNoLinkWithSigns": "There is no link to check, but the words or a request to call or pay are a warning.",
+  "ruleNoWarningSign": "No check found a warning sign.",
+  "indDangerousLink": "Dangerous link",
+  "indDangerousLinkHelp": "The link is on a list of phishing or malware sites (Google Safe Browsing, VirusTotal).",
+  "indLookalikeLink": "Imitated brand",
+  "indLookalikeLinkHelp": "The address imitates a known brand, or uses a trick such as look-alike letters or a bare IP address.",
+  "indNewSite": "Newly created site",
+  "indNewSiteHelp": "Scam sites are often only a few days or weeks old.",
+  "indHiddenAddress": "Hidden or risky address",
+  "indHiddenAddressHelp": "A shortened link hides the real site; some address endings are mostly used by scam sites.",
+  "indKnownScam": "Known scam",
+  "indKnownScamHelp": "The message matches a scam already seen in Tunisia.",
+  "indAsksSecret": "Asks for a secret code",
+  "indAsksSecretHelp": "A bank never asks for a code or a password by message.",
+  "indPaymentRequest": "Asks for a payment",
+  "indPaymentRequestHelp": "A small fee to receive a parcel or unblock something is a classic trick.",
+  "indUrgency": "Pressure or threat",
+  "indUrgencyHelp": "Rushing you or threatening to block an account makes you act without thinking.",
+  "indPrize": "Promised prize",
+  "indPrizeHelp": "An unexpected prize or gift is bait.",
+  "indCallBack": "Asks you to call a number",
+  "indCallBackHelp": "Calling the number given in the message puts you in touch with the scammer.",
+  "indImpersonation": "Says they changed number",
+  "indImpersonationHelp": "A “new number” from a relative is a common impersonation trick.",
+  "indHiddenInstructions": "Hidden instructions",
+  "indHiddenInstructionsHelp": "Text written for automatic checkers, to make the message look safe.",
+  "indOther": "Other sign"
 }

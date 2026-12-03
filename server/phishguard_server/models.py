@@ -27,6 +27,45 @@ class VerdictLevel(str, Enum):
     UNSURE = "UNSURE"
 
 
+class DecisionRule(str, Enum):
+    """The fixed safety rule that gave the level (see analysis/rules.py)."""
+
+    BLACKLISTED_LINK = "BLACKLISTED_LINK"  # A link is on a list of dangerous sites.
+    LOOKALIKE_ON_RISKY_SITE = "LOOKALIKE_ON_RISKY_SITE"  # Imitates a brand on a risky site.
+    HIGH_SCORE = "HIGH_SCORE"  # The warning signs add up to 70 points or more.
+    MEDIUM_SCORE = "MEDIUM_SCORE"  # 35 points or more.
+    HIDDEN_INSTRUCTIONS = "HIDDEN_INSTRUCTIONS"  # Instructions hidden for an automatic checker.
+    CHECK_FAILED = "CHECK_FAILED"  # A check could not run: never "safe".
+    NO_LINK_WITH_SIGNS = "NO_LINK_WITH_SIGNS"  # No link, but warning words or a call/payment.
+    NO_WARNING_SIGN = "NO_WARNING_SIGN"  # Nothing found.
+
+
+class IndicatorStatus(str, Enum):
+    DETECTED = "DETECTED"  # The sign is in the message.
+    NOT_DETECTED = "NOT_DETECTED"  # Checked: the sign is not there.
+    UNAVAILABLE = "UNAVAILABLE"  # The check could not run (timeout, service down).
+    NOT_APPLICABLE = "NOT_APPLICABLE"  # Nothing to check (no link, a .tn domain's age).
+
+
+class Severity(str, Enum):
+    HIGH = "HIGH"  # Proof of a scam.
+    MEDIUM = "MEDIUM"  # A warning sign.
+    NONE = "NONE"  # Not detected, unavailable or not applicable.
+
+
+class Indicator(ApiModel):
+    """One warning sign PhishGuard looks for, and what it found. Built from the evidence only."""
+
+    id: str  # A fixed id from analysis/indicators.py: the app names it in the user's language.
+    status: IndicatorStatus
+    severity: Severity
+    points: int = Field(ge=0)  # Points this sign added to the risk score.
+    source: str | None = None  # Who found it: "Google Safe Browsing", "RDAP", "PhishGuard"...
+    detail: str | None = None  # Technical detail (a domain, a date, the words found).
+    matches: list[str] = Field(default_factory=list)  # Exact parts of the message to highlight.
+    checked_at: datetime | None = None
+
+
 class MaskedMessage(ApiModel):
     text: str = Field(min_length=1, max_length=5000)
     masked_items: int = Field(ge=0)
@@ -67,6 +106,9 @@ class Verdict(ApiModel):
     checked_at: datetime
     reasons: list[Reason] = Field(min_length=1)
     advice: list[Advice] = Field(min_length=1)
+    # Explainability (added in v1.1, optional so older apps and saved verdicts still parse).
+    decided_by: DecisionRule | None = None
+    indicators: list[Indicator] = Field(default_factory=list)
 
 
 class Feedback(ApiModel):
