@@ -48,7 +48,14 @@ class TextHeuristicCheck:
             detail = "Words: " + ", ".join(f'"{w.strip()}"' for w in words[:3]) if words else None
             found.append(
                 Evidence(
-                    "PhishGuard", kind, CheckStatus.OK, Signal.WARNING, sentence, detail, weight
+                    "PhishGuard",
+                    kind,
+                    CheckStatus.OK,
+                    Signal.WARNING,
+                    sentence,
+                    detail,
+                    weight,
+                    matches=tuple(w.strip() for w in words),
                 )
             )
 

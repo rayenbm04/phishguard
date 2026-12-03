@@ -32,7 +32,16 @@ class KnownScam:
     min_ideas: int
 
     def score(self, normalized_text: str) -> int:
-        return sum(any(normalize(word) in normalized_text for word in idea) for idea in self.ideas)
+        return len(self.found_words(normalized_text))
+
+    def found_words(self, normalized_text: str) -> list[str]:
+        """For each key idea present, the first of its words found in the text."""
+        found = []
+        for idea in self.ideas:
+            word = next((w for w in idea if normalize(w) in normalized_text), None)
+            if word is not None:
+                found.append(word)
+        return found
 
 
 def load_known_scams(path: Path = DATA_FILE) -> list[KnownScam]:
@@ -71,5 +80,6 @@ class KnownScamMatcher:
                 text=f"The message looks like a known scam: {scam.title}.",
                 detail=f"Campaign '{scam.id}': {matched} of {len(scam.ideas)} key ideas found",
                 weight=40,
+                matches=tuple(scam.found_words(normalized)),
             )
         ]

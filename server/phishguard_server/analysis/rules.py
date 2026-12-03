@@ -11,7 +11,7 @@
 
 from dataclasses import dataclass
 
-from ..models import VerdictLevel
+from ..models import DecisionRule, VerdictLevel
 from .evidence import CheckStatus, Evidence, Signal
 
 FRAUD_SCORE = 70
@@ -22,6 +22,8 @@ SUSPICIOUS_SCORE = 35
 class Decision:
     level: VerdictLevel
     risk_score: int
+    # Which of the rules above gave the level: shown to the user ("why this level").
+    rule: DecisionRule = DecisionRule.NO_WARNING_SIGN
 
 
 class SafetyRules:
@@ -33,15 +35,25 @@ class SafetyRules:
         failed = any(e.status == CheckStatus.FAILED for e in evidence)
 
         if any(e.kind == "blacklisted" and e.signal == Signal.DANGER for e in evidence):
-            return Decision(VerdictLevel.FRAUDULENT, max(score, 90))
+            return Decision(VerdictLevel.FRAUDULENT, max(score, 90), DecisionRule.BLACKLISTED_LINK)
         if "lookalike" in kinds and kinds & {"new_domain", "risky_tld", "ip_address", "punycode"}:
-            return Decision(VerdictLevel.FRAUDULENT, max(score, 85))
+            return Decision(
+                VerdictLevel.FRAUDULENT, max(score, 85), DecisionRule.LOOKALIKE_ON_RISKY_SITE
+            )
         if score >= FRAUD_SCORE:
-            return Decision(VerdictLevel.FRAUDULENT, score)
-        if score >= SUSPICIOUS_SCORE or "prompt_injection" in kinds:
-            return Decision(VerdictLevel.SUSPICIOUS, max(score, SUSPICIOUS_SCORE))
+            return Decision(VerdictLevel.FRAUDULENT, score, DecisionRule.HIGH_SCORE)
+        if score >= SUSPICIOUS_SCORE:
+            return Decision(
+                VerdictLevel.SUSPICIOUS, max(score, SUSPICIOUS_SCORE), DecisionRule.MEDIUM_SCORE
+            )
+        if "prompt_injection" in kinds:
+            return Decision(
+                VerdictLevel.SUSPICIOUS,
+                max(score, SUSPICIOUS_SCORE),
+                DecisionRule.HIDDEN_INSTRUCTIONS,
+            )
         if failed:
-            return Decision(VerdictLevel.UNSURE, max(score, 40))
+            return Decision(VerdictLevel.UNSURE, max(score, 40), DecisionRule.CHECK_FAILED)
         if not has_links and (score > 0 or asks_call_or_money):
-            return Decision(VerdictLevel.UNSURE, max(score, 40))
-        return Decision(VerdictLevel.SAFE, min(score, 20))
+            return Decision(VerdictLevel.UNSURE, max(score, 40), DecisionRule.NO_LINK_WITH_SIGNS)
+        return Decision(VerdictLevel.SAFE, min(score, 20), DecisionRule.NO_WARNING_SIGN)
