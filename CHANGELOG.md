@@ -2,7 +2,7 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
-## Non publié — Refonte de l'interface (phases 2 et 3 : tableau de bord, analyse)
+## Non publié — Refonte de l'interface (phases 2 à 7)
 - Nouveau design system : palette navy / bleu, police Inter (Noto Sans Arabic pour l'arabe), rayons 8/12/16/24, une seule ombre de carte.
 - Navigation à 5 onglets : Accueil, Analyser, Historique, Statistiques, Réglages.
 - Accueil devenu tableau de bord : état de sécurité tiré de l'historique réel, bouton « Analyser un message », raccourcis texte / lien / capture, chiffres et dernières analyses.
@@ -10,6 +10,11 @@ Chaque version correspond à une étape du plan de travail et à une étiquette 
 - Statistiques (première version) : répartition des verdicts calculée sur les analyses gardées sur le téléphone.
 - Onglet Analyser : trois façons d'analyser (message ou lien, capture d'écran, partage depuis une autre app), bouton Vérifier fixé au-dessus du clavier.
 - Écran d'analyse honnête : seulement les étapes réelles (masquage sur le téléphone, vérification sur le serveur, verdict), un indicateur de balayage animé et le temps réellement écoulé, sans pourcentage inventé.
+- Résultat : jauge circulaire du score de risque, en-tête du verdict repensé, contact officiel de la marque imitée dans sa propre carte (ouvrir / appeler / copier).
+- Historique : nouvelles cartes avec le type de contenu (texte, lien, capture, partagé, sélectionné, enregistré sur le téléphone seulement), recherche aussi sur le type.
+- Statistiques : anneau de répartition des verdicts, tendance sur 7 ou 30 jours, signes d'alerte les plus fréquents, types de contenu analysés ; tout est calculé sur l'historique du téléphone, avec les chiffres écrits à côté de chaque graphique.
+- Réglages : même style que les autres onglets, icônes dans des pastilles, version réelle de l'app.
+- Une seule ombre de carte dans toute l'app ; graphiques dessinés avec Flutter, sans nouvelle dépendance.
 
 ## Non publié — Base de données Firebase
 - Le serveur garde les statistiques des verdicts, les avis et les signalements dans Firestore (Firebase) au lieu de fichiers perdus à chaque redéploiement ; les fichiers restent utilisés sur un PC et dans les tests.

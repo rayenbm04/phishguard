@@ -461,5 +461,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "officialContactTitle": "Official contact of the brand",
+  "openOfficial": "Open the official site",
+  "callOfficial": "Call the official number",
+  "kindText": "Text",
+  "kindLink": "Link",
+  "kindScreenshot": "Screenshot",
+  "kindShared": "Shared",
+  "kindSelected": "Selected text",
+  "trendTitle": "Over time",
+  "topSignsTitle": "Most frequent warning signs",
+  "kindsTitle": "What you check",
+  "lastDays": "{days} days",
+  "@lastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trendSummary": "{total, plural, =0{No check in this period} =1{1 check, {threats} scam or suspicious} other{{total} checks, {threats} scams or suspicious}}",
+  "@trendSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "threats": {
+        "type": "int"
+      }
+    }
+  },
+  "legendThreats": "Scam or suspicious",
+  "legendOthers": "Other verdicts"
 }

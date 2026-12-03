@@ -70,7 +70,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             (q.isEmpty ||
                 e.maskedText.toLowerCase().contains(q) ||
                 e.verdict.summary.toLowerCase().contains(q) ||
-                sourceAppName(e.sourceApp).toLowerCase().contains(q)))
+                sourceAppName(e.sourceApp).toLowerCase().contains(q) ||
+                (e.shownKind != null && context.l10n.kindLabel(e.shownKind!).toLowerCase().contains(q))))
           e,
     ];
   }
@@ -82,10 +83,16 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final history = ref.watch(historyProvider);
     final all = history.value;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.historyTitle),
-        actions: [
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.xl, AppSpace.sm, AppSpace.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(l.historyTitle, style: theme.textTheme.headlineMedium),
+            ),
+          ),
           if (all != null && all.isNotEmpty)
             IconButton(
               key: const Key('clearHistory'),
@@ -95,31 +102,51 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             ),
         ],
       ),
-      body: all == null
-          ? const Padding(
-              padding: EdgeInsets.all(AppSpace.page),
-              child: HistorySkeleton(count: 5),
-            )
-          : all.isEmpty
-              ? ListView(
-                  padding: const EdgeInsets.all(AppSpace.page),
-                  children: [
-                    EmptyState(
-                      icon: Icons.history_rounded,
-                      title: l.historyEmptyTitle,
-                      message: l.historyEmpty,
-                      action: FilledButton(
-                        onPressed: () => context.go(AppRoutes.analyze),
-                        child: Text(l.checkAMessage),
+    );
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: all == null
+            ? ListView(
+                children: [
+                  header,
+                  const Padding(
+                    padding: EdgeInsets.all(AppSpace.page),
+                    child: HistorySkeleton(count: 5),
+                  ),
+                ],
+              )
+            : all.isEmpty
+                ? ListView(
+                    children: [
+                      header,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
+                        child: EmptyState(
+                          icon: Icons.history_rounded,
+                          title: l.historyEmptyTitle,
+                          message: l.historyEmpty,
+                          action: FilledButton(
+                            onPressed: () => context.go(AppRoutes.analyze),
+                            child: Text(l.checkAMessage),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                )
-              : _buildList(context, theme, l, all),
+                    ],
+                  )
+                : _buildList(context, theme, l, all, header),
+      ),
     );
   }
 
-  Widget _buildList(BuildContext context, ThemeData theme, AppLocalizations l, List<HistoryEntry> all) {
+  Widget _buildList(
+    BuildContext context,
+    ThemeData theme,
+    AppLocalizations l,
+    List<HistoryEntry> all,
+    Widget header,
+  ) {
     final shown = _apply(all);
     final counts = <VerdictLevel, int>{};
     for (final e in all) {
@@ -135,8 +162,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
+        SliverToBoxAdapter(child: header),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.sm, AppSpace.page, 0),
+          padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.md, AppSpace.page, 0),
           sliver: SliverList.list(children: [
             TextField(
               key: const Key('historySearch'),

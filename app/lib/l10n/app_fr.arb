@@ -261,5 +261,20 @@
   "stepServer": "Sur le serveur PhishGuard",
   "stepServerBody": "Il vérifie les liens (listes de phishing, âge du site, marques imitées), les arnaques connues et les mots qui mettent la pression. Des règles fixes décident du verdict.",
   "stepResult": "Verdict et explication",
-  "stepResultBody": "L’explication est rédigée dans votre langue."
+  "stepResultBody": "L’explication est rédigée dans votre langue.",
+  "officialContactTitle": "Contact officiel de la marque",
+  "openOfficial": "Ouvrir le site officiel",
+  "callOfficial": "Appeler le numéro officiel",
+  "kindText": "Texte",
+  "kindLink": "Lien",
+  "kindScreenshot": "Capture",
+  "kindShared": "Partagé",
+  "kindSelected": "Texte sélectionné",
+  "trendTitle": "Dans le temps",
+  "topSignsTitle": "Signes d’alerte les plus fréquents",
+  "kindsTitle": "Ce que vous analysez",
+  "lastDays": "{days} jours",
+  "trendSummary": "{total, plural, =0{Aucune analyse sur cette période} =1{1 analyse, dont {threats} arnaque ou suspect} other{{total} analyses, dont {threats} arnaques ou suspects}}",
+  "legendThreats": "Arnaque ou suspect",
+  "legendOthers": "Autres verdicts"
 }
