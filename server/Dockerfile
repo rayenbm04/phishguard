@@ -6,7 +6,8 @@ COPY pyproject.toml ./
 COPY phishguard_server ./phishguard_server
 RUN pip install --no-cache-dir .
 
-# Verdicts, feedback and reports (server/var on a PC). Lost when the free host restarts.
+# Verdicts, feedback and reports when FIREBASE_SERVICE_ACCOUNT is not set (files, lost when
+# the free host restarts). With it, they are kept in Firestore.
 ENV DATA_DIR=/app/var
 # The host gives the port in $PORT.
 ENV PORT=8000

@@ -7,26 +7,29 @@ from datetime import datetime, timezone
 from typing import Any
 
 import httpx
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 
 from . import __version__
 from .analysis import AnalysisPipeline
 from .config import Settings
 from .models import AnalyseRequest, Feedback, Verdict
 from .stats import live_stats
-from .storage import Stores
+from .storage import StorageError, Stores
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = Settings.load()
-    app.state.stores = Stores(settings.data_dir)
+    app.state.stores = Stores.from_settings(settings.data_dir, settings.firebase_service_account)
     async with httpx.AsyncClient(timeout=settings.http_timeout) as http:
         app.state.pipeline = AnalysisPipeline(settings, http)
         llm = app.state.pipeline.explainer.llm
         logging.getLogger("uvicorn.error").info(
-            "PhishGuard %s | Safe Browsing key: %s | VirusTotal key: %s | AI: %s (%s), key: %s",
+            "PhishGuard %s | storage: %s | Safe Browsing key: %s | VirusTotal key: %s | "
+            "AI: %s (%s), key: %s",
             __version__,
+            app.state.stores.backend,
             "set" if settings.safe_browsing_key else "MISSING",
             "set" if settings.virustotal_key else "MISSING",
             llm.provider,
@@ -37,6 +40,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="PhishGuard API", version=__version__, lifespan=lifespan)
+log = logging.getLogger("uvicorn.error")
 
 
 def get_pipeline(request: Request) -> AnalysisPipeline:
@@ -48,8 +52,14 @@ def get_stores(request: Request) -> Stores:
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "version": __version__}
+def health(request: Request) -> dict[str, str]:
+    stores = getattr(request.app.state, "stores", None)
+    return {
+        "status": "ok",
+        "version": __version__,
+        # "firestore" in production once Firebase is set up, "files" otherwise.
+        "storage": stores.backend if stores else "unknown",
+    }
 
 
 @app.post("/analyse", response_model=Verdict, response_model_by_alias=True)
@@ -60,20 +70,33 @@ async def analyse(
 ) -> Verdict:
     verdict = await pipeline.run(request)
     # Kept for the statistics: the verdict only, never the message.
-    stores.verdicts.append(
-        {
-            "id": verdict.id,
-            "level": verdict.level.value,
-            "riskScore": verdict.risk_score,
-            "checkedAt": verdict.checked_at.isoformat(),
-            "language": request.message.language.value,
-        }
-    )
+    record = {
+        "id": verdict.id,
+        "level": verdict.level.value,
+        "riskScore": verdict.risk_score,
+        "checkedAt": verdict.checked_at.isoformat(),
+        "language": request.message.language.value,
+    }
+    try:
+        # Firestore is a network call: off the event loop.
+        await run_in_threadpool(stores.verdicts.append, record)
+    except StorageError as exc:
+        log.warning("Verdict not saved for statistics: %s", exc)  # The user still gets it.
     return verdict
 
 
 @app.post("/feedback", status_code=201)
 def feedback(item: Feedback, stores: Stores = Depends(get_stores)) -> dict[str, str]:
+    try:
+        return _save_feedback(item, stores)
+    except StorageError as exc:
+        log.warning("Feedback not saved: %s", exc)
+        raise HTTPException(
+            status_code=503, detail="Feedback could not be saved, try later"
+        ) from exc
+
+
+def _save_feedback(item: Feedback, stores: Stores) -> dict[str, str]:
     now = datetime.now(timezone.utc).isoformat()
     stores.feedback.append(
         {
@@ -99,4 +122,8 @@ def feedback(item: Feedback, stores: Stores = Depends(get_stores)) -> dict[str, 
 
 @app.get("/stats")
 def stats(stores: Stores = Depends(get_stores)) -> dict[str, Any]:
-    return live_stats(stores.verdicts.all(), stores.feedback.all())
+    try:
+        return live_stats(stores.verdicts.all(), stores.feedback.all())
+    except StorageError as exc:
+        log.warning("Statistics not available: %s", exc)
+        raise HTTPException(status_code=503, detail="Statistics are not available") from exc
