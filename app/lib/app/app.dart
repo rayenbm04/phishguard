@@ -67,7 +67,7 @@ class _PhishGuardAppState extends ConsumerState<PhishGuardApp> {
     scheduleMicrotask(_deliverShare);
   }
 
-  /// A shared text goes into the home screen's field. It is checked only when
+  /// A shared text goes into the Analyze tab's field. It is checked only when
   /// the user taps Check.
   void _deliverShare() {
     final shared = _pendingShare;
@@ -79,10 +79,10 @@ class _PhishGuardAppState extends ConsumerState<PhishGuardApp> {
     switch (shared) {
       case SharedText():
         final outcome = ref.read(draftProvider.notifier).receiveShare(shared);
-        _router.go(AppRoutes.home);
+        _router.go(AppRoutes.analyze);
         _tellAbout(shared, outcome);
       case UnsupportedShare():
-        _router.go(AppRoutes.home);
+        _router.go(AppRoutes.analyze);
         _showSnack((l) => l.shareNotSupported);
     }
   }

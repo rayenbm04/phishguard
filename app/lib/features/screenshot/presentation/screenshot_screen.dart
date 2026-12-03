@@ -275,7 +275,7 @@ class _Problem extends StatelessWidget {
         const SizedBox(height: AppSpace.sm),
         OutlinedButton(
           key: const Key('typeInstead'),
-          onPressed: () => context.go(AppRoutes.home),
+          onPressed: () => context.go(AppRoutes.analyze),
           child: Text(l.typeInstead),
         ),
       ],

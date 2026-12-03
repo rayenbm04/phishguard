@@ -1,9 +1,5 @@
 {
   "@@locale": "en",
-  "navCheck": "Check",
-  "@navCheck": {
-    "description": "Bottom bar: home tab"
-  },
   "navHistory": "History",
   "@navHistory": {
     "description": "Bottom bar"
@@ -406,5 +402,53 @@
   "indImpersonationHelp": "A “new number” from a relative is a common impersonation trick.",
   "indHiddenInstructions": "Hidden instructions",
   "indHiddenInstructionsHelp": "Text written for automatic checkers, to make the message look safe.",
-  "indOther": "Other sign"
+  "indOther": "Other sign",
+  "navHome": "Home",
+  "navAnalyze": "Analyze",
+  "navInsights": "Insights",
+  "modeMessage": "Message",
+  "modeLink": "Link",
+  "linkHint": "Paste the link here",
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "securityStatus": "Security status",
+  "statusLoading": "Reading your checks…",
+  "statusNewTitle": "Ready for your first check",
+  "statusNewBody": "Share or paste a doubtful message: PhishGuard tells you if it is a scam, and why.",
+  "statusThreatsTitle": "{count, plural, =1{1 scam spotted in the last 7 days} other{{count} scams spotted in the last 7 days}}",
+  "@statusThreatsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusThreatsBody": "Do not open their links, pay or call back their numbers.",
+  "statusClearTitle": "No scam spotted in the last 7 days",
+  "statusClearBody": "Stay careful: check any message that asks you to pay, click or call back.",
+  "analyzeMessage": "Analyze a message",
+  "quickActions": "Quick check",
+  "quickText": "Text",
+  "quickLink": "Link",
+  "quickScreenshot": "Screenshot",
+  "yourChecks": "Your checks",
+  "statTotal": "Checks",
+  "statThreats": "Scams",
+  "statSuspicious": "Suspicious",
+  "historyLoadError": "Your saved checks could not be read.",
+  "insightsTitle": "Insights",
+  "insightsSubtitle": "{count, plural, =1{From the 1 check saved on this phone.} other{From the {count} checks saved on this phone.}}",
+  "@insightsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsSubtitleEmpty": "Your figures, computed on this phone.",
+  "insightsEmptyTitle": "No figures yet",
+  "insightsEmptyBody": "After your first checks, you will see here how many were scams, suspicious or safe.",
+  "verdictDistribution": "Verdicts",
+  "insightsLocalNote": "Only the checks kept on this phone are counted (the last 50). Clearing the history resets these figures."
 }

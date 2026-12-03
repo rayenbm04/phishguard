@@ -109,7 +109,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       title: l.historyEmptyTitle,
                       message: l.historyEmpty,
                       action: FilledButton(
-                        onPressed: () => context.go(AppRoutes.home),
+                        onPressed: () => context.go(AppRoutes.analyze),
                         child: Text(l.checkAMessage),
                       ),
                     ),
