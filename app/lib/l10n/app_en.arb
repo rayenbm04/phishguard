@@ -112,7 +112,7 @@
   "errOfflineTitle": "You’re offline. Don’t open the link yet.",
   "errOfflineBody": "Connect to the internet, then try again.",
   "errTimeoutTitle": "The check took too long",
-  "errTimeoutBody": "PhishGuard did not answer within 8 seconds. Try again in a moment.",
+  "errTimeoutBody": "PhishGuard did not answer within 30 seconds. Try again in a moment.",
   "errServerTitle": "PhishGuard can’t be reached right now",
   "errServerBody": "Try again in a moment.",
   "meanwhileAdvice": "Until you get a verdict, don’t click, pay or call back.",
@@ -493,5 +493,6 @@
     }
   },
   "legendThreats": "Scam or suspicious",
-  "legendOthers": "Other verdicts"
+  "legendOthers": "Other verdicts",
+  "slowServerNote": "The server is waking up after a quiet period: this can take up to 30 seconds. Nothing is opened meanwhile."
 }

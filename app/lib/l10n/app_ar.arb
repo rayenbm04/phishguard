@@ -59,7 +59,7 @@
   "errOfflineTitle": "أنت غير متصل بالإنترنت. لا تفتح الرابط الآن.",
   "errOfflineBody": "اتصل بالإنترنت ثم أعد المحاولة.",
   "errTimeoutTitle": "استغرق الفحص وقتًا طويلًا",
-  "errTimeoutBody": "لم يُجب PhishGuard خلال 8 ثوانٍ. أعد المحاولة بعد قليل.",
+  "errTimeoutBody": "لم يُجب PhishGuard خلال 30 ثانية. أعد المحاولة بعد قليل.",
   "errServerTitle": "تعذّر الوصول إلى PhishGuard حاليًا",
   "errServerBody": "أعد المحاولة بعد قليل.",
   "meanwhileAdvice": "إلى أن تحصل على حكم، لا تضغط ولا تدفع ولا تعاود الاتصال.",
@@ -276,5 +276,6 @@
   "lastDays": "{days} يومًا",
   "trendSummary": "{total, plural, =0{لا فحوصات في هذه الفترة} =1{فحص واحد، منه {threats} احتيال أو مشبوه} other{{total} فحوصات، منها {threats} احتيال أو مشبوهة}}",
   "legendThreats": "احتيال أو مشبوه",
-  "legendOthers": "نتائج أخرى"
+  "legendOthers": "نتائج أخرى",
+  "slowServerNote": "الخادم يستيقظ بعد فترة من عدم الاستخدام: قد يستغرق ذلك حتى 30 ثانية. لا يُفتح أي شيء خلال ذلك."
 }
