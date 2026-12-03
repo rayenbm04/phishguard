@@ -7,6 +7,7 @@ import 'package:phishguard/core/models/models.dart';
 import 'package:phishguard/core/providers.dart';
 import 'package:phishguard/core/utils/l10n.dart';
 import 'package:phishguard/core/widgets/masked_text.dart';
+import 'package:phishguard/core/widgets/motion.dart';
 
 /// SD6: rate the verdict (1 to 5 stars, optional comment) or report the message as a scam.
 /// The masked text is sent only with a report, after the user has read what will be sent.
@@ -145,10 +146,16 @@ class _FeedbackCardState extends ConsumerState<FeedbackCard> {
                                 key: Key('star-$n'),
                                 tooltip: l.starsLabel(n),
                                 onPressed: _sending ? null : () => setState(() => _rating = n),
-                                icon: Icon(
-                                  n <= _rating ? Icons.star_rounded : Icons.star_outline_rounded,
-                                  color: n <= _rating ? scheme.primary : scheme.onSurfaceVariant,
-                                  size: 32,
+                                // The chosen star pops a little.
+                                icon: AnimatedScale(
+                                  scale: n == _rating ? 1.18 : 1,
+                                  duration: AppDurations.medium,
+                                  curve: Curves.easeOutBack,
+                                  child: Icon(
+                                    n <= _rating ? Icons.star_rounded : Icons.star_outline_rounded,
+                                    color: n <= _rating ? scheme.primary : scheme.onSurfaceVariant,
+                                    size: 32,
+                                  ),
                                 ),
                               ),
                           ],
