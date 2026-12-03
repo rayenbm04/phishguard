@@ -13,6 +13,12 @@ import 'package:phishguard/l10n/app_localizations.dart';
 
 import 'helpers.dart';
 
+/// Opens the Analyze tab, where the message field is.
+Future<void> openAnalyze(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('nav-analyze')));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('first launch: intro, privacy consent, then language (SD4)', (tester) async {
     await pumpApp(tester, prefs: {});
@@ -35,15 +41,25 @@ void main() {
     expect(find.text('Choisissez votre langue'), findsOneWidget);
     await tester.tap(find.byKey(const Key('startButton')));
     await tester.pumpAndSettle();
-    expect(find.text('Vérifier ce message'), findsOneWidget);
+    expect(find.text('Analyser un message'), findsOneWidget);
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('settings.privacyAccepted'), isTrue);
     expect(prefs.getString('settings.language'), 'fr');
   });
 
-  testWidgets('home screen once the setup is done', (tester) async {
+  testWidgets('home is the dashboard; its main action opens the Analyze tab', (tester) async {
     await pumpApp(tester);
+    expect(find.byKey(const Key('statusCard')), findsOneWidget);
+    expect(find.text('Ready for your first check'), findsOneWidget);
+    expect(find.byKey(const Key('quick-text')), findsOneWidget);
+    expect(find.byKey(const Key('quick-link')), findsOneWidget);
+    expect(find.byKey(const Key('quick-screenshot')), findsOneWidget);
+    // No figures are shown before the first check: nothing to count yet.
+    expect(find.byKey(const Key('stat-total')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('analyzeCta')));
+    await tester.pumpAndSettle();
     expect(find.text('Got a strange message?'), findsOneWidget);
     expect(find.byKey(const Key('pasteButton')), findsOneWidget);
     expect(find.byKey(const Key('screenshotButton')), findsOneWidget);
@@ -53,7 +69,7 @@ void main() {
 
   testWidgets('Arabic interface is right to left', (tester) async {
     await pumpApp(tester, prefs: {'settings.privacyAccepted': true, 'settings.language': 'ar'});
-    final button = find.text('افحص هذه الرسالة');
+    final button = find.text('حلّل رسالة');
     expect(button, findsOneWidget);
     expect(Directionality.of(tester.element(button)), TextDirection.rtl);
   });
@@ -80,6 +96,7 @@ void main() {
 
   testWidgets('type a message, check it, see the verdict (SD1)', (tester) async {
     final api = await pumpApp(tester);
+    await openAnalyze(tester);
 
     await tester.enterText(find.byKey(const Key('messageField')),
         'Votre colis est bloqué, appelez le 98 123 456: https://poste-tn.top/pay');
@@ -111,6 +128,7 @@ void main() {
 
   testWidgets('offline: no request, a clear message and a retry button', (tester) async {
     final api = await pumpApp(tester, online: false);
+    await openAnalyze(tester);
     await tester.enterText(find.byKey(const Key('messageField')), 'Hello');
     await tester.pump();
     await tester.tap(find.byKey(const Key('checkButton')));
@@ -122,6 +140,7 @@ void main() {
 
   testWidgets('paste fills the field, nothing is checked yet', (tester) async {
     final api = await pumpApp(tester, clipboard: 'Félicitations, vous avez gagné !');
+    await openAnalyze(tester);
     await tester.tap(find.byKey(const Key('pasteButton')));
     await tester.pumpAndSettle();
     expect(find.text('Félicitations, vous avez gagné !'), findsOneWidget);
@@ -142,6 +161,7 @@ void main() {
   testWidgets('a share replaces typed text, and Undo brings it back', (tester) async {
     final receiver = FakeShareReceiver();
     final api = await pumpApp(tester, receiver: receiver);
+    await openAnalyze(tester);
     await tester.enterText(find.byKey(const Key('messageField')), 'Mon brouillon');
     await tester.pump();
 
@@ -191,6 +211,7 @@ void main() {
 
   testWidgets('a double tap on Check starts one check, not two', (tester) async {
     final api = await pumpApp(tester);
+    await openAnalyze(tester);
     await tester.enterText(find.byKey(const Key('messageField')), 'Votre colis est bloqué');
     await tester.pump();
     await tester.tap(find.byKey(const Key('checkButton')));
@@ -202,6 +223,7 @@ void main() {
 
   testWidgets('screenshot text is shown for confirmation (SD3)', (tester) async {
     await pumpApp(tester, screenshotText: 'Your parcel is held, pay 2 DT');
+    await openAnalyze(tester);
     await tester.tap(find.byKey(const Key('screenshotButton')));
     await tester.pumpAndSettle();
     expect(find.text('Text read from the screenshot: check it, then start the check.'), findsOneWidget);
@@ -211,6 +233,7 @@ void main() {
 
   testWidgets('screenshot without text shows a message', (tester) async {
     await pumpApp(tester);
+    await openAnalyze(tester);
     await tester.tap(find.byKey(const Key('screenshotButton')));
     await tester.pumpAndSettle();
     expect(find.textContaining('No text found in this image'), findsOneWidget);
