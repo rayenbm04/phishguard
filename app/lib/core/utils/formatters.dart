@@ -70,3 +70,11 @@ String formatDay(BuildContext context, DateTime date, {DateTime? now}) {
 /// "Today, 14:05" or "22 Nov 2026, 14:05".
 String formatMoment(BuildContext context, DateTime date) =>
     context.l10n.dateAtTime(formatDay(context, date), formatTime(context, date));
+
+/// "Mon" / "lun." / "الاثنين": the short weekday, for chart labels.
+String formatWeekday(BuildContext context, DateTime date) =>
+    _latinDigits(DateFormat.E(_locale(context)).format(date));
+
+/// "12": the day of the month, for chart labels.
+String formatDayOfMonth(BuildContext context, DateTime date) =>
+    _latinDigits(DateFormat.d(_locale(context)).format(date));
