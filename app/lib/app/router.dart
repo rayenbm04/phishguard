@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:phishguard/app/shell.dart';
+import 'package:phishguard/core/widgets/motion.dart';
 import 'package:phishguard/features/analysis/domain/analysis_state.dart';
 import 'package:phishguard/features/analysis/presentation/analysis_screen.dart';
 import 'package:phishguard/features/history/presentation/history_screen.dart';
@@ -75,15 +76,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.analysis,
         redirect: (_, state) => state.extra is CheckRequest ? null : AppRoutes.home,
-        builder: (_, state) => AnalysisScreen(request: state.extra! as CheckRequest),
+        pageBuilder: (_, state) => _rise(state, AnalysisScreen(request: state.extra! as CheckRequest)),
       ),
       GoRoute(
         path: AppRoutes.result,
         redirect: (_, state) => state.extra is ResultArgs ? null : AppRoutes.home,
-        builder: (_, state) => ResultScreen(args: state.extra! as ResultArgs),
+        pageBuilder: (_, state) => _rise(state, ResultScreen(args: state.extra! as ResultArgs)),
       ),
-      GoRoute(path: AppRoutes.screenshot, builder: (_, _) => const ScreenshotScreen()),
-      GoRoute(path: AppRoutes.about, builder: (_, _) => const AboutScreen()),
+      GoRoute(
+        path: AppRoutes.screenshot,
+        pageBuilder: (_, state) => _rise(state, const ScreenshotScreen()),
+      ),
+      GoRoute(path: AppRoutes.about, pageBuilder: (_, state) => _rise(state, const AboutScreen())),
     ],
   );
 
@@ -93,3 +97,12 @@ final routerProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// A full-screen route that rises and fades in (see riseTransition).
+CustomTransitionPage<void> _rise(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 340),
+      reverseTransitionDuration: const Duration(milliseconds: 220),
+      transitionsBuilder: riseTransition,
+    );
