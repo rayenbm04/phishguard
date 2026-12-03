@@ -6,8 +6,10 @@ import 'package:phishguard/app/shell.dart';
 import 'package:phishguard/core/widgets/motion.dart';
 import 'package:phishguard/features/analysis/domain/analysis_state.dart';
 import 'package:phishguard/features/analysis/presentation/analysis_screen.dart';
+import 'package:phishguard/features/analyze/presentation/analyze_screen.dart';
 import 'package:phishguard/features/history/presentation/history_screen.dart';
 import 'package:phishguard/features/home/presentation/home_screen.dart';
+import 'package:phishguard/features/insights/presentation/insights_screen.dart';
 import 'package:phishguard/features/onboarding/presentation/intro_screen.dart';
 import 'package:phishguard/features/onboarding/presentation/language_screen.dart';
 import 'package:phishguard/features/onboarding/presentation/privacy_screen.dart';
@@ -24,7 +26,9 @@ abstract final class AppRoutes {
   static const privacy = '/privacy';
   static const language = '/language';
   static const home = '/home';
+  static const analyze = '/analyze';
   static const history = '/history';
+  static const insights = '/insights';
   static const settings = '/settings';
   static const analysis = '/analysis';
   static const result = '/result';
@@ -65,7 +69,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
           ]),
           StatefulShellBranch(routes: [
+            GoRoute(path: AppRoutes.analyze, builder: (_, _) => const AnalyzeScreen()),
+          ]),
+          StatefulShellBranch(routes: [
             GoRoute(path: AppRoutes.history, builder: (_, _) => const HistoryScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: AppRoutes.insights, builder: (_, _) => const InsightsScreen()),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: AppRoutes.settings, builder: (_, _) => const SettingsScreen()),
