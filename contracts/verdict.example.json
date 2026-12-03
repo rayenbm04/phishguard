@@ -29,5 +29,74 @@
       "action": "Report the message to the ANCS.",
       "officialContact": "https://www.ancs.tn"
     }
+  ],
+  "decidedBy": "BLACKLISTED_LINK",
+  "indicators": [
+    {
+      "id": "dangerous_link",
+      "status": "DETECTED",
+      "severity": "HIGH",
+      "points": 100,
+      "source": "Google Safe Browsing",
+      "detail": "amende-tn.info is flagged as social engineering",
+      "matches": [
+        "https://amende-tn.info/payer"
+      ],
+      "checkedAt": "2026-11-22T12:00:00Z"
+    },
+    {
+      "id": "new_site",
+      "status": "DETECTED",
+      "severity": "MEDIUM",
+      "points": 35,
+      "source": "RDAP",
+      "detail": "amende-tn.info was registered on 2026-11-16",
+      "matches": [
+        "https://amende-tn.info/payer"
+      ],
+      "checkedAt": "2026-11-22T12:00:00Z"
+    },
+    {
+      "id": "urgency",
+      "status": "DETECTED",
+      "severity": "MEDIUM",
+      "points": 15,
+      "source": "PhishGuard",
+      "detail": "Words: \"aujourd'hui\"",
+      "matches": [
+        "aujourd'hui"
+      ],
+      "checkedAt": "2026-11-22T12:00:00Z"
+    },
+    {
+      "id": "known_scam",
+      "status": "NOT_DETECTED",
+      "severity": "NONE",
+      "points": 0,
+      "source": "PhishGuard",
+      "detail": null,
+      "matches": [],
+      "checkedAt": null
+    },
+    {
+      "id": "hidden_address",
+      "status": "UNAVAILABLE",
+      "severity": "NONE",
+      "points": 0,
+      "source": "Domain check",
+      "detail": null,
+      "matches": [],
+      "checkedAt": null
+    },
+    {
+      "id": "call_back",
+      "status": "NOT_DETECTED",
+      "severity": "NONE",
+      "points": 0,
+      "source": "PhishGuard",
+      "detail": null,
+      "matches": [],
+      "checkedAt": null
+    }
   ]
 }
