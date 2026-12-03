@@ -291,5 +291,6 @@ void main() {
     expect(find.text('Thanks, your report was sent.'), findsOneWidget);
     expect(api.bodies.last['reportedAsScam'], isTrue);
     expect(api.bodies.last['maskedText'], 'Payez ici [PHONE]');
+    expect(api.bodies.last['rating'], isNull); // Already sent with the rating: not counted twice.
   });
 }
