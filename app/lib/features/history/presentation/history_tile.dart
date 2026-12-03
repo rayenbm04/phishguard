@@ -5,6 +5,7 @@ import 'package:phishguard/app/theme/app_theme.dart';
 import 'package:phishguard/core/utils/formatters.dart';
 import 'package:phishguard/core/utils/l10n.dart';
 import 'package:phishguard/core/widgets/masked_text.dart';
+import 'package:phishguard/core/widgets/motion.dart';
 import 'package:phishguard/core/widgets/risk_meter.dart';
 import 'package:phishguard/core/widgets/verdict_badge.dart';
 import 'package:phishguard/features/history/data/history_repository.dart';
@@ -29,63 +30,66 @@ class HistoryTile extends StatelessWidget {
     final when = showDay ? formatMoment(context, verdict.checkedAt) : formatTime(context, verdict.checkedAt);
     final source = sourceAppName(entry.sourceApp);
 
-    return Material(
-      color: scheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpace.md, AppSpace.md, AppSpace.lg, AppSpace.md),
-          child: Row(
-            children: [
-              VerdictBadge(level: verdict.level, size: 40),
-              const SizedBox(width: AppSpace.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            l.levelLabel(verdict.level),
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(color: tone.text),
+    return Pressable(
+      scale: 0.985,
+      child: Material(
+        color: scheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.md, AppSpace.md, AppSpace.lg, AppSpace.md),
+            child: Row(
+              children: [
+                VerdictBadge(level: verdict.level, size: 40),
+                const SizedBox(width: AppSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              l.levelLabel(verdict.level),
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(color: tone.text),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpace.sm),
-                        Flexible(
-                          child: Text(
-                            source.isEmpty ? when : '$when · $source',
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall,
+                          const SizedBox(width: AppSpace.sm),
+                          Flexible(
+                            child: Text(
+                              source.isEmpty ? when : '$when · $source',
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      MaskedText.plain(context, entry.maskedText).replaceAll('\n', ' '),
-                      textDirection: directionOf(entry.maskedText),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ],
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        MaskedText.plain(context, entry.maskedText).replaceAll('\n', ' '),
+                        textDirection: directionOf(entry.maskedText),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpace.md),
-              RiskMeter(
-                score: verdict.riskScore,
-                level: verdict.level,
-                label: l.riskScore,
-                compact: true,
-              ),
-            ],
+                const SizedBox(width: AppSpace.md),
+                RiskMeter(
+                  score: verdict.riskScore,
+                  level: verdict.level,
+                  label: l.riskScore,
+                  compact: true,
+                ),
+              ],
+            ),
           ),
         ),
       ),
