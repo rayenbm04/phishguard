@@ -22,8 +22,12 @@ Map<String, Object> withHistory(List<HistoryEntry> entries) => {
       'history.v1': [for (final e in entries) jsonEncode(e.toJson())],
     };
 
-Finder inTile(String key, String text) =>
-    find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
+/// A text inside the widget [key], even below the visible part of the page:
+/// the figures sit under the fold of the 800x600 test screen.
+Finder inTile(String key, String text) => find.descendant(
+      of: find.byKey(Key(key), skipOffstage: false),
+      matching: find.text(text, skipOffstage: false),
+    );
 
 void main() {
   final now = DateTime.now();
@@ -61,7 +65,7 @@ void main() {
     expect(inTile('stat-total', '4'), findsOneWidget);
     expect(inTile('stat-threats', '2'), findsOneWidget);
     expect(inTile('stat-suspicious', '1'), findsOneWidget);
-    expect(find.byKey(const Key('seeAllHistory')), findsOneWidget);
+    expect(find.byKey(const Key('seeAllHistory'), skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('no scam in the last 7 days is said as such, not as "protected"', (tester) async {
