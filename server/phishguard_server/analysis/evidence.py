@@ -28,6 +28,8 @@ class Evidence:
     detail: str | None = None  # Technical detail shown when the user taps the reason.
     weight: int = 0  # Points added to the risk score.
     brand: str | None = None  # The brand a look-alike imitates.
+    # The words or links of the message that triggered this evidence (highlighted in the app).
+    matches: tuple[str, ...] = ()
     checked_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
     @classmethod
