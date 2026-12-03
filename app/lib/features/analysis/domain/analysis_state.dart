@@ -1,15 +1,22 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:phishguard/core/models/models.dart';
+import 'package:phishguard/features/history/data/history_repository.dart';
 
 /// What the user asked to check. Created only when the user taps a Check button.
 @immutable
 class CheckRequest {
-  const CheckRequest({required this.text, this.sourceApp, this.fromScreenshot = false});
+  const CheckRequest({required this.text, this.sourceApp, this.fromScreenshot = false, this.kind});
 
   final String text;
   final String? sourceApp;
   final bool fromScreenshot;
+
+  /// How the content was given, saved with the check in the history.
+  final ContentKind? kind;
+
+  ContentKind get effectiveKind =>
+      kind ?? (fromScreenshot ? ContentKind.screenshot : ContentKind.text);
 }
 
 enum AnalysisPhase { idle, preparing, waiting, done, failed }

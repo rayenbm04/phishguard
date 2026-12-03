@@ -6,6 +6,7 @@ import 'package:phishguard/app/app.dart';
 import 'package:phishguard/app/router.dart';
 import 'package:phishguard/app/theme/app_theme.dart';
 import 'package:phishguard/core/models/models.dart';
+import 'package:phishguard/core/services/api_client.dart';
 import 'package:phishguard/core/utils/l10n.dart';
 import 'package:phishguard/core/widgets/common.dart';
 import 'package:phishguard/features/history/presentation/history_controller.dart';
@@ -28,142 +29,159 @@ class SettingsScreen extends ConsumerWidget {
     final historyCount = ref.watch(historyProvider).value?.length ?? 0;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.settings)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpace.page, 0, AppSpace.page, AppSpace.xxl),
-        children: [
-          SectionHeader(l.languageLabel, padding: const EdgeInsets.only(top: AppSpace.md, bottom: AppSpace.sm)),
-          _Group(
-            child: RadioGroup<Language>(
-              groupValue: language,
-              onChanged: (value) {
-                if (value != null) controller.setLanguage(value);
-              },
-              child: Column(
-                children: [
-                  for (final (i, option) in supportedLanguages.indexed) ...[
-                    if (i > 0) const Divider(indent: AppSpace.lg, endIndent: AppSpace.lg),
-                    RadioListTile<Language>(
-                      key: Key('settings-language-${option.code}'),
-                      value: option,
-                      title: Text(languageName(option)),
-                      controlAffinity: ListTileControlAffinity.trailing,
-                    ),
-                  ],
-                ],
-              ),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.xl, AppSpace.page, AppSpace.xxl),
+          children: [
+            Semantics(
+              header: true,
+              child: Text(l.settings, style: theme.textTheme.headlineMedium),
             ),
-          ),
-          SectionHeader(l.appearance),
-          _Group(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpace.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(l.theme, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: AppSpace.sm),
-                  SegmentedButton<ThemeMode>(
-                    key: const Key('themeSelector'),
-                    showSelectedIcon: false,
-                    segments: [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        icon: const Icon(Icons.brightness_auto_outlined),
-                        label: Text(l.themeSystem),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        icon: const Icon(Icons.light_mode_outlined),
-                        label: Text(l.themeLight),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        icon: const Icon(Icons.dark_mode_outlined),
-                        label: Text(l.themeDark),
-                      ),
-                    ],
-                    selected: {settings.themeMode},
-                    onSelectionChanged: (s) => controller.setThemeMode(s.first),
-                  ),
-                  const SizedBox(height: AppSpace.xl),
-                  Row(
-                    children: [
-                      Expanded(child: Text(l.textSize, style: theme.textTheme.titleMedium)),
-                      Text('${(settings.textScale * 100).round()} %',
-                          style: theme.textTheme.labelLarge?.copyWith(color: scheme.primary)),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Text('A', style: theme.textTheme.bodySmall),
-                      Expanded(
-                        child: Slider(
-                          key: const Key('textSizeSlider'),
-                          value: settings.textScale,
-                          min: AppSettings.minTextScale,
-                          max: AppSettings.maxTextScale,
-                          divisions: 5,
-                          semanticFormatterCallback: (v) => '${(v * 100).round()} %',
-                          onChanged: controller.setTextScale,
+            SectionHeader(l.languageLabel),
+            _Group(
+              child: RadioGroup<Language>(
+                groupValue: language,
+                onChanged: (value) {
+                  if (value != null) controller.setLanguage(value);
+                },
+                child: Column(
+                  children: [
+                    for (final (i, option) in supportedLanguages.indexed) ...[
+                      if (i > 0) const Divider(indent: AppSpace.lg, endIndent: AppSpace.lg),
+                      RadioListTile<Language>(
+                        key: Key('settings-language-${option.code}'),
+                        value: option,
+                        secondary: _IconBox(
+                          child: Text(
+                            option.code.toUpperCase(),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
+                        title: Text(languageName(option)),
+                        controlAffinity: ListTileControlAffinity.trailing,
                       ),
-                      Text('A', style: theme.textTheme.titleLarge),
                     ],
+                  ],
+                ),
+              ),
+            ),
+            SectionHeader(l.appearance),
+            _Group(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpace.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(l.theme, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: AppSpace.sm),
+                    SegmentedButton<ThemeMode>(
+                      key: const Key('themeSelector'),
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: const Icon(Icons.brightness_auto_outlined),
+                          label: Text(l.themeSystem),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: const Icon(Icons.light_mode_outlined),
+                          label: Text(l.themeLight),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          icon: const Icon(Icons.dark_mode_outlined),
+                          label: Text(l.themeDark),
+                        ),
+                      ],
+                      selected: {settings.themeMode},
+                      onSelectionChanged: (s) => controller.setThemeMode(s.first),
+                    ),
+                    const SizedBox(height: AppSpace.xl),
+                    Row(
+                      children: [
+                        Expanded(child: Text(l.textSize, style: theme.textTheme.titleMedium)),
+                        Text('${(settings.textScale * 100).round()} %',
+                            style: theme.textTheme.labelLarge?.copyWith(color: scheme.primary)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Text('A', style: theme.textTheme.bodySmall),
+                        Expanded(
+                          child: Slider(
+                            key: const Key('textSizeSlider'),
+                            value: settings.textScale,
+                            min: AppSettings.minTextScale,
+                            max: AppSettings.maxTextScale,
+                            divisions: 5,
+                            semanticFormatterCallback: (v) => '${(v * 100).round()} %',
+                            onChanged: controller.setTextScale,
+                          ),
+                        ),
+                        Text('A', style: theme.textTheme.titleLarge),
+                      ],
+                    ),
+                    Text(l.textSizePreview, style: theme.textTheme.bodyMedium),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpace.md),
+            _Group(
+              child: SwitchListTile(
+                key: const Key('easyReadSwitch'),
+                value: settings.easyRead,
+                onChanged: controller.setEasyRead,
+                secondary: const _IconBox(icon: Icons.chrome_reader_mode_outlined),
+                title: Text(l.easyRead),
+                subtitle: Text(l.easyReadBody),
+              ),
+            ),
+            SectionHeader(l.privacy),
+            _Group(
+              child: Column(
+                children: [
+                  ListTile(
+                    key: const Key('privacyInfo'),
+                    leading: const _IconBox(icon: Icons.privacy_tip_outlined),
+                    title: Text(l.privacyInfo),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _showPrivacy(context),
                   ),
-                  Text(l.textSizePreview, style: theme.textTheme.bodyMedium),
+                  const Divider(indent: AppSpace.lg, endIndent: AppSpace.lg),
+                  ListTile(
+                    key: const Key('settingsClearHistory'),
+                    enabled: historyCount > 0,
+                    leading: _IconBox(
+                      icon: Icons.delete_outline_rounded,
+                      color: historyCount > 0 ? scheme.error : scheme.onSurfaceVariant,
+                    ),
+                    title: Text(l.clearHistory,
+                        style: historyCount > 0 ? TextStyle(color: scheme.error) : null),
+                    subtitle: Text(l.historyCount(historyCount)),
+                    onTap: () => confirmClearHistory(context, ref),
+                  ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: AppSpace.md),
-          _Group(
-            child: SwitchListTile(
-              key: const Key('easyReadSwitch'),
-              value: settings.easyRead,
-              onChanged: controller.setEasyRead,
-              secondary: const Icon(Icons.chrome_reader_mode_outlined),
-              title: Text(l.easyRead),
-              subtitle: Text(l.easyReadBody),
+            SectionHeader(l.about),
+            _Group(
+              child: ListTile(
+                key: const Key('aboutTile'),
+                leading: const BrandMark(size: 28),
+                title: Text(l.aboutPhishGuard),
+                subtitle: Text(l.versionLabel(ApiClient.appVersion)),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(AppRoutes.about),
+              ),
             ),
-          ),
-          SectionHeader(l.privacy),
-          _Group(
-            child: Column(
-              children: [
-                ListTile(
-                  key: const Key('privacyInfo'),
-                  leading: const Icon(Icons.privacy_tip_outlined),
-                  title: Text(l.privacyInfo),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => _showPrivacy(context),
-                ),
-                const Divider(indent: AppSpace.lg, endIndent: AppSpace.lg),
-                ListTile(
-                  key: const Key('settingsClearHistory'),
-                  enabled: historyCount > 0,
-                  leading: Icon(Icons.delete_outline_rounded,
-                      color: historyCount > 0 ? scheme.error : null),
-                  title: Text(l.clearHistory,
-                      style: historyCount > 0 ? TextStyle(color: scheme.error) : null),
-                  subtitle: Text(l.historyCount(historyCount)),
-                  onTap: () => confirmClearHistory(context, ref),
-                ),
-              ],
-            ),
-          ),
-          SectionHeader(l.about),
-          _Group(
-            child: ListTile(
-              key: const Key('aboutTile'),
-              leading: const BrandMark(size: 28),
-              title: Text(l.aboutPhishGuard),
-              subtitle: Text(l.versionLabel('1.0.0')),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => context.push(AppRoutes.about),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -210,6 +228,31 @@ class SettingsScreen extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// A settings icon in a tinted square, the same for every row.
+class _IconBox extends StatelessWidget {
+  const _IconBox({this.icon, this.child, this.color});
+
+  final IconData? icon;
+  final Widget? child;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tint = color ?? scheme.primary;
+    return Container(
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: child ?? Icon(icon, size: 20, color: tint),
     );
   }
 }

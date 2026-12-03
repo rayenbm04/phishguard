@@ -50,7 +50,12 @@ class AnalysisController extends Notifier<AnalysisState> {
           .analyse(masked, sourceApp: request.sourceApp, replyLanguage: replyLanguage);
       try {
         await ref.read(historyRepositoryProvider).save(
-              HistoryEntry(maskedText: masked.text, verdict: verdict, sourceApp: request.sourceApp),
+              HistoryEntry(
+                maskedText: masked.text,
+                verdict: verdict,
+                sourceApp: request.sourceApp,
+                kind: request.effectiveKind,
+              ),
             );
         ref.invalidate(historyProvider);
       } catch (e) {
