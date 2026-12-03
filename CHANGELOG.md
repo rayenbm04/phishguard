@@ -2,6 +2,13 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
+## Non publié — Refonte de l'interface (phase 2 : tableau de bord)
+- Nouveau design system : palette navy / bleu, police Inter (Noto Sans Arabic pour l'arabe), rayons 8/12/16/24, une seule ombre de carte.
+- Navigation à 5 onglets : Accueil, Analyser, Historique, Statistiques, Réglages.
+- Accueil devenu tableau de bord : état de sécurité tiré de l'historique réel, bouton « Analyser un message », raccourcis texte / lien / capture, chiffres et dernières analyses.
+- Onglet Analyser : le champ de saisie, avec un mode lien ; un texte partagé arrive ici.
+- Statistiques (première version) : répartition des verdicts calculée sur les analyses gardées sur le téléphone.
+
 ## Non publié — Base de données Firebase
 - Le serveur garde les statistiques des verdicts, les avis et les signalements dans Firestore (Firebase) au lieu de fichiers perdus à chaque redéploiement ; les fichiers restent utilisés sur un PC et dans les tests.
 - L'app ne change pas : pas de compte, aucune clé Firebase dans l'APK, l'historique reste sur le téléphone.

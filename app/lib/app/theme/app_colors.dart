@@ -6,25 +6,26 @@ import 'package:phishguard/core/models/models.dart';
 /// ([ColorScheme] and [VerdictColors]), never as raw hex values.
 abstract final class AppColors {
   // Brand.
-  static const primary = Color(0xFF3046B5);
-  static const navy = Color(0xFF171B2D);
-  static const background = Color(0xFFF7F8FC);
+  static const navy = Color(0xFF101B35);
+  static const primary = Color(0xFF2563EB);
+  static const background = Color(0xFFF5F7FB);
   static const surface = Color(0xFFFFFFFF);
+  static const textSecondary = Color(0xFF64748B);
 
-  // Verdicts (light theme).
-  static const safe = Color(0xFF21845A);
-  static const suspicious = Color(0xFFD99B27);
-  static const fraudulent = Color(0xFFC43D3D);
-  static const unsure = Color(0xFF5B6477);
+  // Verdicts (light theme): fills, icons and meters.
+  static const safe = Color(0xFF16A36A);
+  static const suspicious = Color(0xFFF59E0B);
+  static const fraudulent = Color(0xFFDC3545);
+  static const unsure = Color(0xFF64748B);
 
   // Dark theme counterparts, lighter so they keep their contrast on navy.
-  static const primaryDark = Color(0xFF9AAAFF);
-  static const backgroundDark = Color(0xFF10131F);
+  static const primaryDark = Color(0xFF6B9BFF);
+  static const backgroundDark = Color(0xFF0B1224);
   static const surfaceDark = navy;
-  static const safeDark = Color(0xFF52C48D);
-  static const suspiciousDark = Color(0xFFF0BA52);
-  static const fraudulentDark = Color(0xFFF07B7B);
-  static const unsureDark = Color(0xFFA3ABBE);
+  static const safeDark = Color(0xFF34D399);
+  static const suspiciousDark = Color(0xFFFBBF24);
+  static const fraudulentDark = Color(0xFFFF6B78);
+  static const unsureDark = Color(0xFF94A3B8);
 }
 
 /// The colours of one verdict level: [accent] for the badge and the meter,
@@ -67,57 +68,59 @@ class VerdictColors extends ThemeExtension<VerdictColors> {
   final VerdictTone safe;
   final VerdictTone unsure;
 
+  // [text] is darker than [accent] where the accent fails 4.5:1 on white
+  // (orange #F59E0B is 2.2:1, green #16A36A is 3.2:1).
   static const light = VerdictColors(
     fraudulent: VerdictTone(
       accent: AppColors.fraudulent,
       onAccent: Colors.white,
-      text: Color(0xFFB03535),
-      container: Color(0xFFFCECEC),
+      text: Color(0xFFC02A3A),
+      container: Color(0xFFFDECEE),
     ),
     suspicious: VerdictTone(
       accent: AppColors.suspicious,
       onAccent: AppColors.navy,
-      text: Color(0xFF8A5A06),
-      container: Color(0xFFFDF4E3),
+      text: Color(0xFFB45309),
+      container: Color(0xFFFEF5E4),
     ),
     safe: VerdictTone(
       accent: AppColors.safe,
       onAccent: Colors.white,
-      text: Color(0xFF1B734E),
-      container: Color(0xFFE7F5EE),
+      text: Color(0xFF12834F),
+      container: Color(0xFFE7F6EF),
     ),
     unsure: VerdictTone(
       accent: AppColors.unsure,
       onAccent: Colors.white,
-      text: Color(0xFF4A5264),
-      container: Color(0xFFEEF0F5),
+      text: Color(0xFF475569),
+      container: Color(0xFFEEF1F6),
     ),
   );
 
   static const dark = VerdictColors(
     fraudulent: VerdictTone(
       accent: AppColors.fraudulentDark,
-      onAccent: AppColors.navy,
+      onAccent: AppColors.backgroundDark,
       text: AppColors.fraudulentDark,
-      container: Color(0xFF3A1F27),
+      container: Color(0xFF3A1C2A),
     ),
     suspicious: VerdictTone(
       accent: AppColors.suspiciousDark,
-      onAccent: AppColors.navy,
+      onAccent: AppColors.backgroundDark,
       text: AppColors.suspiciousDark,
-      container: Color(0xFF372D1B),
+      container: Color(0xFF34291A),
     ),
     safe: VerdictTone(
       accent: AppColors.safeDark,
-      onAccent: AppColors.navy,
+      onAccent: AppColors.backgroundDark,
       text: AppColors.safeDark,
-      container: Color(0xFF173126),
+      container: Color(0xFF12302A),
     ),
     unsure: VerdictTone(
       accent: AppColors.unsureDark,
-      onAccent: AppColors.navy,
+      onAccent: AppColors.backgroundDark,
       text: AppColors.unsureDark,
-      container: Color(0xFF242A3B),
+      container: Color(0xFF1E2A40),
     ),
   );
 

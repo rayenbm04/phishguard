@@ -73,32 +73,20 @@ flutter:
 
   # Font licences, shown in About > Licences.
   assets:
-    - assets/fonts/OFL-readexpro.txt
-    - assets/fonts/OFL-ibmplexsans.txt
+    - assets/fonts/OFL-inter.txt
     - assets/fonts/OFL-notosansarabic.txt
 
   # Bundled fonts (SIL Open Font License, see assets/fonts/OFL-*.txt).
   fonts:
-    - family: ReadexPro
+    - family: Inter
       fonts:
-        - asset: assets/fonts/ReadexPro-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/ReadexPro-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/ReadexPro-Bold.ttf
-          weight: 700
-    - family: IBMPlexSans
-      fonts:
-        - asset: assets/fonts/IBMPlexSans-Regular.ttf
+        - asset: assets/fonts/Inter-Regular.ttf
           weight: 400
-        - asset: assets/fonts/IBMPlexSans-Italic.ttf
-          weight: 400
-          style: italic
-        - asset: assets/fonts/IBMPlexSans-Medium.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
           weight: 500
-        - asset: assets/fonts/IBMPlexSans-SemiBold.ttf
+        - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/IBMPlexSans-Bold.ttf
+        - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
     - family: NotoSansArabic
       fonts:
