@@ -146,43 +146,74 @@ class _Progress extends StatelessWidget {
       (AnalysisStep.decideVerdict, l.stepVerdict, l.stepVerdictBody),
     ];
 
+    final reduced = AppMotion.reducedOf(context);
+    final progress = (active.clamp(0, steps.length) + (active < steps.length ? 0.5 : 0)) / steps.length;
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.xl),
       children: [
-        // What leaves the phone, exactly.
-        Container(
-          padding: const EdgeInsets.all(AppSpace.lg),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: scheme.outlineVariant),
+        // Overall progress: moves with the steps, full when the verdict has arrived.
+        TweenAnimationBuilder<double>(
+          tween: Tween(end: progress),
+          duration: reduced ? Duration.zero : const Duration(milliseconds: 600),
+          curve: AppDurations.enter,
+          builder: (context, value, _) => ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(value: value, minHeight: 4),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l.whatIsSent, style: theme.textTheme.labelMedium),
-              const SizedBox(height: AppSpace.sm),
-              if (masked == null)
-                const LinearProgressIndicator(minHeight: 2)
-              else ...[
-                MaskedText(masked.text,
-                    style: theme.textTheme.bodyMedium, maxLines: 4, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: AppSpace.md),
-                Row(
-                  children: [
-                    Icon(Icons.lock_outline_rounded, size: 16, color: scheme.onSurfaceVariant),
-                    const SizedBox(width: AppSpace.xs),
-                    Expanded(
-                      child: Text(
-                        masked.maskedItems > 0 ? l.hiddenInMessage(masked.maskedItems) : l.nothingHidden,
-                        style: theme.textTheme.bodySmall,
-                      ),
+        ),
+        const SizedBox(height: AppSpace.lg),
+        // What leaves the phone, exactly; a light sweeps over it while it is checked.
+        Stack(
+          children: [
+            AnimatedContainer(
+              duration: AppDurations.slow,
+              padding: const EdgeInsets.all(AppSpace.lg),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLowest,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(
+                  color: state.isRunning ? scheme.primary.withValues(alpha: 0.45) : scheme.outlineVariant,
+                  width: 1.5,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.whatIsSent, style: theme.textTheme.labelMedium),
+                  const SizedBox(height: AppSpace.sm),
+                  if (masked == null)
+                    const LinearProgressIndicator(minHeight: 2)
+                  else ...[
+                    MaskedText(masked.text,
+                        style: theme.textTheme.bodyMedium, maxLines: 4, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: AppSpace.md),
+                    Row(
+                      children: [
+                        Icon(Icons.lock_outline_rounded, size: 16, color: scheme.onSurfaceVariant),
+                        const SizedBox(width: AppSpace.xs),
+                        Expanded(
+                          child: Text(
+                            masked.maskedItems > 0 ? l.hiddenInMessage(masked.maskedItems) : l.nothingHidden,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
+                ],
+              ),
+            ),
+            if (state.isRunning && !reduced)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    child: _ScanBeam(color: scheme.primary),
+                  ),
                 ),
-              ],
-            ],
-          ),
+              ),
+          ],
         ).entrance(context),
         const SizedBox(height: AppSpace.xl),
         Semantics(
@@ -213,6 +244,56 @@ class _Progress extends StatelessWidget {
 }
 
 enum _StepStatus { pending, active, done }
+
+/// A soft band of light that sweeps down the message while it is being checked.
+class _ScanBeam extends StatefulWidget {
+  const _ScanBeam({required this.color});
+  final Color color;
+
+  @override
+  State<_ScanBeam> createState() => _ScanBeamState();
+}
+
+class _ScanBeamState extends State<_ScanBeam> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final t = Curves.easeInOutSine.transform(_controller.value);
+        // The band travels from above the card to below it.
+        final center = -0.4 + 1.8 * t;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                widget.color.withValues(alpha: 0),
+                widget.color.withValues(alpha: 0.10),
+                widget.color.withValues(alpha: 0),
+              ],
+              stops: [
+                (center - 0.18).clamp(0.0, 1.0),
+                center.clamp(0.0, 1.0),
+                (center + 0.18).clamp(0.0, 1.0),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
 
 class _StepRow extends StatelessWidget {
   const _StepRow({
@@ -269,7 +350,15 @@ class _StepRow extends StatelessWidget {
         children: [
           Column(
             children: [
-              AnimatedSwitcher(duration: AppDurations.fast, child: indicator),
+              AnimatedSwitcher(
+                duration: AppDurations.medium,
+                switchInCurve: Curves.easeOutBack,
+                transitionBuilder: (child, animation) => ScaleTransition(
+                  scale: animation,
+                  child: FadeTransition(opacity: animation, child: child),
+                ),
+                child: indicator,
+              ),
               if (!last)
                 Expanded(
                   child: AnimatedContainer(
