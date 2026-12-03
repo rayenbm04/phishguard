@@ -107,7 +107,8 @@ class _FeedbackCardState extends ConsumerState<FeedbackCard> {
     if (confirmed != true || !mounted) return;
     final ok = await _send(UserFeedback(
       verdictId: widget.verdict.id,
-      rating: _rating == 0 ? null : _rating,
+      // A rating already sent is not sent again with the report (it would count twice).
+      rating: _rated || _rating == 0 ? null : _rating,
       reportedAsScam: true,
       maskedText: masked,
     ));
