@@ -12,10 +12,6 @@ class CheckRequest {
   final bool fromScreenshot;
 }
 
-/// The four steps shown while a message is checked. The server runs them
-/// itself; the app shows where the check stands.
-enum AnalysisStep { extractClues, checkLinks, compareScams, decideVerdict }
-
 enum AnalysisPhase { idle, preparing, waiting, done, failed }
 
 /// Why a check gave no verdict, to show the right message.

@@ -12,6 +12,7 @@ import 'package:phishguard/core/providers.dart';
 import 'package:phishguard/core/services/share_receiver.dart';
 import 'package:phishguard/core/utils/l10n.dart';
 import 'package:phishguard/core/widgets/motion.dart';
+import 'package:phishguard/features/analyze/presentation/analyze_intent.dart';
 import 'package:phishguard/features/home/presentation/draft_controller.dart';
 import 'package:phishguard/features/settings/presentation/settings_controller.dart';
 
@@ -79,6 +80,8 @@ class _PhishGuardAppState extends ConsumerState<PhishGuardApp> {
     switch (shared) {
       case SharedText():
         final outcome = ref.read(draftProvider.notifier).receiveShare(shared);
+        // The text must be seen in its field, whatever mode the tab was left in.
+        ref.read(analyzeIntentProvider.notifier).setMode(ComposerMode.message);
         _router.go(AppRoutes.analyze);
         _tellAbout(shared, outcome);
       case UnsupportedShare():
