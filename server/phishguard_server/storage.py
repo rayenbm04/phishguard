@@ -1,13 +1,29 @@
-"""Simple storage in JSON Lines files (one JSON object per line) under server/var/.
+"""Where the server keeps verdicts (for statistics), feedback and scam reports.
 
-Enough for the project; MongoDB can replace it later without changing the API.
+Two interchangeable backends with the same two methods (append, all):
+- Firestore (Firebase), in production: set FIREBASE_SERVICE_ACCOUNT (see docs/FIREBASE.md);
+- JSON Lines files under server/var/, on a PC and in the tests.
+
 Never stored: the text of a message, except the masked text the user explicitly reports.
+The app talks only to this server: it has no Firebase key and no account.
 """
 
+import base64
 import json
+import logging
 import threading
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
+
+
+class StorageError(Exception):
+    """The database could not be reached or refused the operation."""
+
+
+class Store(Protocol):
+    def append(self, record: dict[str, Any]) -> None: ...
+
+    def all(self) -> list[dict[str, Any]]: ...
 
 
 class JsonlStore:
@@ -35,10 +51,82 @@ class JsonlStore:
         return rows
 
 
-class Stores:
-    """The three files of the server (SD6: FeedbackRepository and KnownScamRepository)."""
+class FirestoreStore:
+    """One Firestore collection. [client] is a google.cloud.firestore.Client (or a fake)."""
 
-    def __init__(self, data_dir: Path) -> None:
-        self.verdicts = JsonlStore(data_dir / "verdicts.jsonl")
-        self.feedback = JsonlStore(data_dir / "feedback.jsonl")
-        self.scam_candidates = JsonlStore(data_dir / "scam_candidates.jsonl")
+    def __init__(self, client: Any, collection: str) -> None:
+        self.collection = client.collection(collection)
+
+    def append(self, record: dict[str, Any]) -> None:
+        try:
+            # A verdict keeps its own id, so sending it twice does not count it twice.
+            if "id" in record:
+                self.collection.document(str(record["id"])).set(record)
+            else:
+                self.collection.add(record)
+        except Exception as exc:  # The SDK raises many types (network, auth, quota).
+            raise StorageError(f"Firestore write failed: {exc.__class__.__name__}") from exc
+
+    def all(self) -> list[dict[str, Any]]:
+        try:
+            return [doc.to_dict() for doc in self.collection.stream()]
+        except Exception as exc:
+            raise StorageError(f"Firestore read failed: {exc.__class__.__name__}") from exc
+
+
+def parse_service_account(value: str) -> dict[str, Any]:
+    """The service account key, given as its JSON text or as that text in base64."""
+    text = value.strip()
+    if not text.startswith("{"):
+        try:
+            text = base64.b64decode(text, validate=True).decode("utf-8")
+        except ValueError as exc:
+            raise ValueError("FIREBASE_SERVICE_ACCOUNT is neither JSON nor base64 JSON") from exc
+    info = json.loads(text)
+    if info.get("type") != "service_account" or "project_id" not in info:
+        raise ValueError("FIREBASE_SERVICE_ACCOUNT is not a Firebase service account key")
+    return info
+
+
+def firestore_client(service_account: str) -> Any:
+    """A Firestore client for the project of the service account key."""
+    # Imported here: the files backend (PC, tests) does not need the Firebase SDK.
+    import firebase_admin
+    from firebase_admin import credentials, firestore
+
+    info = parse_service_account(service_account)
+    try:
+        app = firebase_admin.get_app("phishguard")
+    except ValueError:
+        app = firebase_admin.initialize_app(credentials.Certificate(info), name="phishguard")
+    return firestore.client(app)
+
+
+class Stores:
+    """The three collections of the server (SD6: FeedbackRepository and KnownScamRepository)."""
+
+    def __init__(self, data_dir: Path, firestore: Any = None) -> None:
+        if firestore is not None:
+            self.backend = "firestore"
+            self.verdicts: Store = FirestoreStore(firestore, "verdicts")
+            self.feedback: Store = FirestoreStore(firestore, "feedback")
+            self.scam_candidates: Store = FirestoreStore(firestore, "scam_candidates")
+        else:
+            self.backend = "files"
+            self.verdicts = JsonlStore(data_dir / "verdicts.jsonl")
+            self.feedback = JsonlStore(data_dir / "feedback.jsonl")
+            self.scam_candidates = JsonlStore(data_dir / "scam_candidates.jsonl")
+
+    @classmethod
+    def from_settings(cls, data_dir: Path, service_account: str) -> "Stores":
+        if not service_account:
+            return cls(data_dir)
+        try:
+            return cls(data_dir, firestore_client(service_account))
+        except Exception as exc:
+            # A wrong key must not take the whole API down: analysis keeps working, and
+            # /health says "files" so the mistake is visible.
+            logging.getLogger("uvicorn.error").error(
+                "Firebase not used (%s: %s); keeping data in files", exc.__class__.__name__, exc
+            )
+            return cls(data_dir)
