@@ -148,13 +148,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   text: hidden > 0 ? l.privacyNoteCount(hidden) : l.privacyNoteNone,
                 ),
                 const SizedBox(height: AppSpace.lg),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    key: const Key('checkButton'),
-                    onPressed: hasText ? _check : null,
-                    icon: const Icon(Icons.shield_outlined),
-                    label: Text(l.checkButton),
+                Pressable(
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      key: const Key('checkButton'),
+                      onPressed: hasText ? _check : null,
+                      icon: const Icon(Icons.shield_outlined),
+                      label: Text(l.checkButton),
+                    ),
                   ),
                 ),
                 SectionHeader(
@@ -178,7 +180,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ? _FirstUseHint()
                         : Column(
                             children: [
-                              for (final entry in entries.take(3))
+                              for (final (i, entry) in entries.take(3).indexed)
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: AppSpace.sm),
                                   child: HistoryTile(
@@ -194,7 +196,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       ),
                                     ),
                                   ),
-                                ),
+                                ).entrance(context, index: 3 + i),
                             ],
                           ),
               ),
@@ -243,6 +245,13 @@ class _Composer extends StatelessWidget {
           color: focusNode.hasFocus ? scheme.primary : scheme.outlineVariant,
           width: 1.5,
         ),
+        // A soft focus ring, so the field clearly "listens" while typing.
+        boxShadow: [
+          BoxShadow(
+            color: scheme.primary.withValues(alpha: focusNode.hasFocus ? 0.14 : 0),
+            spreadRadius: 4,
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
