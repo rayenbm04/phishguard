@@ -17,6 +17,7 @@ from .contacts import OfficialContactDirectory
 from .domain_check import DomainCheck
 from .evidence import Evidence
 from .explainer import LLMExplainer
+from .indicators import IndicatorReport
 from .injection_guard import InjectionGuard
 from .known_scams import KnownScamMatcher
 from .link_reputation import LinkReputationCheck
@@ -42,6 +43,7 @@ class AnalysisPipeline:
         self.known_scams = KnownScamMatcher()
         self.text_check = TextHeuristicCheck()
         self.rules = SafetyRules()
+        self.indicators = IndicatorReport()
         self.contacts = OfficialContactDirectory()
         self.explainer = LLMExplainer(
             LLMClient(http, settings.llm_provider, settings.llm_api_key, settings.llm_model)
@@ -86,6 +88,9 @@ class AnalysisPipeline:
             checked_at=datetime.now(timezone.utc),
             reasons=reasons,
             advice=advice,
+            decided_by=decision.rule,
+            # Highlights point into the text the app sent (before injection cleaning).
+            indicators=self.indicators.build(evidence, has_links, request.message.text),
         )
 
     async def _network_checks(self, clues: Clues) -> list[Evidence]:
