@@ -59,7 +59,7 @@
   "errOfflineTitle": "Vous êtes hors ligne. N’ouvrez pas encore le lien.",
   "errOfflineBody": "Connectez-vous à Internet, puis réessayez.",
   "errTimeoutTitle": "La vérification a pris trop de temps",
-  "errTimeoutBody": "PhishGuard n’a pas répondu en 8 secondes. Réessayez dans un instant.",
+  "errTimeoutBody": "PhishGuard n’a pas répondu en 30 secondes. Réessayez dans un instant.",
   "errServerTitle": "PhishGuard est injoignable pour le moment",
   "errServerBody": "Réessayez dans un instant.",
   "meanwhileAdvice": "En attendant un verdict, ne cliquez pas, ne payez pas et ne rappelez pas.",
@@ -276,5 +276,6 @@
   "lastDays": "{days} jours",
   "trendSummary": "{total, plural, =0{Aucune analyse sur cette période} =1{1 analyse, dont {threats} arnaque ou suspect} other{{total} analyses, dont {threats} arnaques ou suspects}}",
   "legendThreats": "Arnaque ou suspect",
-  "legendOthers": "Autres verdicts"
+  "legendOthers": "Autres verdicts",
+  "slowServerNote": "Le serveur se réveille après une période sans utilisation : cela peut prendre jusqu’à 30 secondes. Rien n’est ouvert pendant ce temps."
 }

@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:phishguard/core/providers.dart';
 import 'package:phishguard/core/services/share_receiver.dart';
+import 'package:phishguard/features/analysis/domain/analysis_state.dart';
+import 'package:phishguard/features/analysis/presentation/analysis_screen.dart';
 import 'package:phishguard/features/history/data/history_repository.dart';
 import 'package:phishguard/features/results/presentation/result_screen.dart';
 import 'package:phishguard/l10n/app_localizations.dart';
@@ -357,5 +359,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Votre colis est bloqué'), findsOneWidget);
     expect(find.text('Shared from WhatsApp'), findsOneWidget);
+  });
+
+  testWidgets('a long wait explains that the server is waking up', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    SharedPreferences.setMockInitialValues(setupDone);
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        apiClientProvider.overrideWithValue(
+            fakeApi(FakeAdapter(neverAnswers), timeout: const Duration(seconds: 30))),
+        connectivityProvider.overrideWithValue(FakeConnectivity(true)),
+      ],
+      child: MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: const AnalysisScreen(request: CheckRequest(text: 'Votre colis est bloqué')),
+      ),
+    ));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const Key('slowServerNote')), findsNothing);
+    await tester.pump(const Duration(seconds: 9));
+    expect(find.byKey(const Key('slowServerNote')), findsOneWidget);
+
+    // Still no answer after 30 seconds: a clear failure.
+    await tester.pump(const Duration(seconds: 22));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('failure-timeout')), findsOneWidget);
   });
 }
