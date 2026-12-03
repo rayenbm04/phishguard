@@ -14,6 +14,7 @@ import 'package:phishguard/core/widgets/common.dart';
 import 'package:phishguard/core/widgets/motion.dart';
 import 'package:phishguard/features/analysis/domain/analysis_state.dart';
 import 'package:phishguard/features/analyze/presentation/analyze_intent.dart';
+import 'package:phishguard/features/history/data/history_repository.dart';
 import 'package:phishguard/features/home/presentation/draft_controller.dart';
 
 /// Analyze: the three ways to give PhishGuard something to check (type or
@@ -86,7 +87,17 @@ class _AnalyzeScreenState extends ConsumerState<AnalyzeScreen> {
     try {
       await context.push(
         AppRoutes.analysis,
-        extra: CheckRequest(text: draft.text, sourceApp: draft.sourceApp),
+        extra: CheckRequest(
+          text: draft.text,
+          sourceApp: draft.sourceApp,
+          kind: switch (draft.via) {
+            ShareVia.selection => ContentKind.selected,
+            ShareVia() => ContentKind.shared,
+            null => ref.read(analyzeIntentProvider).mode == ComposerMode.link
+                ? ContentKind.link
+                : ContentKind.text,
+          },
+        ),
       );
     } finally {
       _checking = false;

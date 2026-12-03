@@ -92,8 +92,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('From the 4 checks saved on this phone.'), findsOneWidget);
     expect(find.byKey(const Key('verdictDistribution')), findsOneWidget);
-    expect(find.text('50 %'), findsOneWidget); // 2 scams out of 4.
-    expect(find.text('0 %'), findsOneWidget); // No unsure verdict.
+    expect(find.text('50 %', skipOffstage: false), findsOneWidget); // 2 scams out of 4.
+    expect(find.text('0 %', skipOffstage: false), findsOneWidget); // No unsure verdict.
+  });
+
+  testWidgets('Insights: the trend over 7 or 30 days and the most frequent signs', (tester) async {
+    await pumpApp(tester, prefs: withHistory(entries));
+    await tester.tap(find.byKey(const Key('nav-insights')));
+    await tester.pumpAndSettle();
+
+    final summary = find.byKey(const Key('trendSummary'), skipOffstage: false);
+    await tester.ensureVisible(summary);
+    await tester.pumpAndSettle();
+    // Last 7 days: the 3 recent checks, 2 of them a scam or suspicious.
+    expect(find.text('3 checks, 2 scams or suspicious'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('period-30')));
+    await tester.pumpAndSettle();
+    // The check of 20 days ago is counted too.
+    expect(find.text('4 checks, 3 scams or suspicious'), findsOneWidget);
+
+    // The example verdict's detected signs, found in all 4 checks.
+    expect(find.byKey(const Key('topSigns'), skipOffstage: false), findsOneWidget);
+    expect(find.text('Dangerous link', skipOffstage: false), findsOneWidget);
+  });
+
+  group('Content type', () {
+    test('is saved with the check and read back', () {
+      final entry = HistoryEntry(maskedText: 'x', verdict: entries.first.verdict, kind: ContentKind.link);
+      final back = HistoryEntry.fromJson(jsonDecode(jsonEncode(entry.toJson())) as Map<String, dynamic>);
+      expect(back.kind, ContentKind.link);
+    });
+
+    test('an entry saved before v1.2 has no type, or "shared" if it came from an app', () {
+      final json = HistoryEntry(maskedText: 'x', verdict: entries.first.verdict).toJson();
+      expect(json.containsKey('kind'), isFalse);
+      expect(HistoryEntry.fromJson(json).shownKind, isNull);
+      final shared = HistoryEntry(maskedText: 'x', verdict: entries.first.verdict, sourceApp: 'com.whatsapp');
+      expect(shared.shownKind, ContentKind.shared);
+    });
+
+    test('the stats count each day of the period, empty days included', () {
+      final stats = HistoryStats.of(entries, now: now);
+      final week = stats.perDay(7, now: now);
+      expect(week, hasLength(7));
+      expect(week.last.total, 3);
+      expect(week.last.threats, 2);
+      expect(week.take(6).every((d) => d.total == 0), isTrue);
+      expect(stats.perDay(30, now: now).fold<int>(0, (sum, d) => sum + d.total), 4);
+      expect(stats.topSigns().first.$2, 4);
+    });
   });
 
   testWidgets('Insights with no history says so and offers a check', (tester) async {
