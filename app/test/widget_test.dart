@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Got a strange message?'), findsOneWidget);
     expect(find.byKey(const Key('pasteButton')), findsOneWidget);
-    expect(find.byKey(const Key('screenshotButton')), findsOneWidget);
+    expect(find.byKey(const Key('mode-screenshot')), findsOneWidget);
     // Nothing to check yet: the button waits for a message.
     expect(tester.widget<ButtonStyleButton>(find.byKey(const Key('checkButton'))).onPressed, isNull);
   });
@@ -224,6 +224,8 @@ void main() {
   testWidgets('screenshot text is shown for confirmation (SD3)', (tester) async {
     await pumpApp(tester, screenshotText: 'Your parcel is held, pay 2 DT');
     await openAnalyze(tester);
+    await tester.tap(find.byKey(const Key('mode-screenshot')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('screenshotButton')));
     await tester.pumpAndSettle();
     expect(find.text('Text read from the screenshot: check it, then start the check.'), findsOneWidget);
@@ -234,6 +236,8 @@ void main() {
   testWidgets('screenshot without text shows a message', (tester) async {
     await pumpApp(tester);
     await openAnalyze(tester);
+    await tester.tap(find.byKey(const Key('mode-screenshot')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('screenshotButton')));
     await tester.pumpAndSettle();
     expect(find.textContaining('No text found in this image'), findsOneWidget);
@@ -315,5 +319,43 @@ void main() {
     expect(api.bodies.last['reportedAsScam'], isTrue);
     expect(api.bodies.last['maskedText'], 'Payez ici [PHONE]');
     expect(api.bodies.last['rating'], isNull); // Already sent with the rating: not counted twice.
+  });
+
+  testWidgets('the check shows only real stages: phone, then server, with real time', (tester) async {
+    final api = await pumpApp(tester, adapter: FakeAdapter(neverAnswers));
+    await openAnalyze(tester);
+    await tester.enterText(find.byKey(const Key('messageField')), 'Votre colis est bloqué');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('checkButton')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    // The request is out: the server step is the one in progress, no percentage is shown.
+    expect(api.requests, hasLength(1));
+    expect(find.byKey(const Key('scanStatus-server')), findsOneWidget);
+    expect(find.byKey(const Key('step-server')), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('2 s'), findsOneWidget);
+
+    // No answer within the time limit: a clear failure, never a verdict.
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('failure-timeout')), findsOneWidget);
+    expect(find.byKey(const Key('verdict-SAFE')), findsNothing);
+  });
+
+  testWidgets('a share while the tab is on Screenshot shows the text in the field', (tester) async {
+    final receiver = FakeShareReceiver();
+    await pumpApp(tester, receiver: receiver);
+    await openAnalyze(tester);
+    await tester.tap(find.byKey(const Key('mode-screenshot')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('messageField')), findsNothing);
+
+    receiver.send(const SharedText(text: 'Votre colis est bloqué', sourceApp: 'com.whatsapp'));
+    await tester.pumpAndSettle();
+    expect(find.text('Votre colis est bloqué'), findsOneWidget);
+    expect(find.text('Shared from WhatsApp'), findsOneWidget);
   });
 }

@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// What the user is about to check. The field, the request and the server
-/// call are the same; only the hint and the keyboard change.
-enum ComposerMode { message, link }
+/// How the user gives the content to check. Message and link share the same
+/// field and the same request (only the hint and the keyboard change);
+/// screenshot reads the text of an image on the phone first.
+enum ComposerMode { message, link, screenshot }
 
 /// A request from elsewhere in the app (the dashboard's actions) to open the
 /// Analyze tab ready to type: [focusPending] asks the field for the keyboard.
