@@ -261,5 +261,20 @@
   "stepServer": "على خادم PhishGuard",
   "stepServerBody": "يفحص الروابط (قوائم التصيّد، عمر الموقع، العلامات المقلَّدة) وعمليات الاحتيال المعروفة وكلمات الضغط. قواعد ثابتة تحدد النتيجة.",
   "stepResult": "النتيجة والشرح",
-  "stepResultBody": "يُكتب الشرح بلغتك."
+  "stepResultBody": "يُكتب الشرح بلغتك.",
+  "officialContactTitle": "جهة الاتصال الرسمية للعلامة",
+  "openOfficial": "افتح الموقع الرسمي",
+  "callOfficial": "اتصل بالرقم الرسمي",
+  "kindText": "نص",
+  "kindLink": "رابط",
+  "kindScreenshot": "لقطة شاشة",
+  "kindShared": "مُشارَك",
+  "kindSelected": "نص محدد",
+  "trendTitle": "عبر الزمن",
+  "topSignsTitle": "أكثر علامات التحذير تكرارًا",
+  "kindsTitle": "ما تفحصه",
+  "lastDays": "{days} يومًا",
+  "trendSummary": "{total, plural, =0{لا فحوصات في هذه الفترة} =1{فحص واحد، منه {threats} احتيال أو مشبوه} other{{total} فحوصات، منها {threats} احتيال أو مشبوهة}}",
+  "legendThreats": "احتيال أو مشبوه",
+  "legendOthers": "نتائج أخرى"
 }

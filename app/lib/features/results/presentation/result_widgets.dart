@@ -11,11 +11,12 @@ import 'package:phishguard/core/utils/formatters.dart';
 import 'package:phishguard/core/utils/l10n.dart';
 import 'package:phishguard/core/widgets/masked_text.dart';
 import 'package:phishguard/core/widgets/motion.dart';
-import 'package:phishguard/core/widgets/risk_meter.dart';
+import 'package:phishguard/core/widgets/risk_gauge.dart';
 import 'package:phishguard/core/widgets/verdict_badge.dart';
 import 'package:phishguard/features/results/presentation/explainability_panel.dart';
 
-/// The verdict: shape, name, score and the server's summary, on the verdict's tint.
+/// The verdict at a glance: the risk dial, the verdict's shape and name, what
+/// to do in one line, then the server's summary, on the verdict's tint.
 class VerdictHeader extends StatelessWidget {
   const VerdictHeader({super.key, required this.verdict, this.fromHistory = false});
 
@@ -29,53 +30,35 @@ class VerdictHeader extends StatelessWidget {
     final tone = VerdictColors.of(context).tone(verdict.level);
     final reduced = AppMotion.reducedOf(context);
 
-    // The reveal, in one sequence: the badge lands, a ring spreads from it (twice for a
-    // scam, once for suspicious), the name arrives, the meter fills, the summary follows.
-    Widget badge = VerdictBadge(level: verdict.level, size: 68);
+    // The reveal, in one sequence: the dial fills, the badge lands, the name
+    // arrives, the summary follows.
+    final badge = VerdictBadge(level: verdict.level, size: 32);
     Widget title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l.levelLabel(verdict.level),
-            style: theme.textTheme.headlineLarge?.copyWith(color: tone.text)),
-        const SizedBox(height: 2),
+        Row(
+          children: [
+            badge,
+            const SizedBox(width: AppSpace.sm),
+            Flexible(
+              child: Text(
+                l.levelLabel(verdict.level),
+                style: theme.textTheme.headlineMedium?.copyWith(color: tone.text, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.sm),
         Text(l.levelHeadline(verdict.level), style: theme.textTheme.titleSmall),
       ],
     );
     Widget summary = Text(verdict.summary, style: theme.textTheme.bodyLarge);
     if (!reduced) {
-      final rings = switch (verdict.level) {
-        VerdictLevel.fraudulent => 2,
-        VerdictLevel.suspicious => 1,
-        _ => 0,
-      };
-      badge = Stack(
-        alignment: Alignment.center,
-        clipBehavior: Clip.none,
-        children: [
-          for (var i = 0; i < rings; i++)
-            Container(
-              width: 68,
-              height: 68,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: tone.accent, width: 2),
-              ),
-            )
-                .animate(delay: (260 + 420 * i).ms)
-                .scale(begin: const Offset(0.9, 0.9), end: const Offset(1.7, 1.7), duration: 900.ms,
-                    curve: Curves.easeOutCubic)
-                .fadeOut(duration: 900.ms, curve: Curves.easeIn),
-          badge
-              .animate()
-              .scale(begin: const Offset(0.55, 0.55), duration: 520.ms, curve: Curves.easeOutBack)
-              .fadeIn(duration: 200.ms),
-        ],
-      );
       title = title
-          .animate(delay: 140.ms)
+          .animate(delay: 160.ms)
           .fadeIn(duration: 320.ms, curve: AppDurations.enter)
           .slideX(begin: 0.06, end: 0, duration: 420.ms, curve: AppDurations.enter);
-      summary = summary.animate(delay: 650.ms).fadeIn(duration: 400.ms, curve: AppDurations.enter);
+      summary = summary.animate(delay: 600.ms).fadeIn(duration: 400.ms, curve: AppDurations.enter);
     }
 
     return Semantics(
@@ -95,13 +78,11 @@ class VerdictHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                badge,
+                RiskGauge(score: verdict.riskScore, level: verdict.level, label: l.riskScore, size: 112),
                 const SizedBox(width: AppSpace.lg),
                 Expanded(child: title),
               ],
             ),
-            const SizedBox(height: AppSpace.xl),
-            RiskMeter(score: verdict.riskScore, level: verdict.level, label: l.riskScore),
             const SizedBox(height: AppSpace.lg),
             summary,
             const SizedBox(height: AppSpace.md),
@@ -122,8 +103,9 @@ class VerdictHeader extends StatelessWidget {
   }
 }
 
-/// "What to do now": the actions in order, with the official contact when the
-/// server gives one. Only that contact can be opened from the app.
+/// "What to do now": the actions in order. The official contact of the
+/// imitated brand, when the server gives one, gets its own card after them:
+/// it is the only link the app ever opens.
 class AdviceSection extends ConsumerWidget {
   const AdviceSection({super.key, required this.advice, required this.level});
 
@@ -138,63 +120,68 @@ class AdviceSection extends ConsumerWidget {
     final tone = VerdictColors.of(context).tone(level);
 
     if (advice.isEmpty) return Text(l.noAdvice, style: theme.textTheme.bodyMedium);
+    final contacts = {
+      for (final item in advice)
+        if (item.officialContact != null) item.officialContact!,
+    };
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpace.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, item) in advice.indexed) ...[
-              if (i > 0) const SizedBox(height: AppSpace.lg),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: i == 0 ? tone.accent : scheme.surfaceContainerHigh,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      '${i + 1}',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: i == 0 ? tone.onAccent : scheme.onSurface,
-                        fontWeight: FontWeight.w700,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, item) in advice.indexed) ...[
+                  if (i > 0) const SizedBox(height: AppSpace.lg),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: i == 0 ? tone.accent : scheme.surfaceContainerHigh,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '${i + 1}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: i == 0 ? tone.onAccent : scheme.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
+                      const SizedBox(width: AppSpace.md),
+                      Expanded(
+                        child: Padding(
                           padding: const EdgeInsets.only(top: 3),
                           child: Text(
                             item.action,
                             style: i == 0 ? theme.textTheme.titleMedium : theme.textTheme.bodyLarge,
                           ),
                         ),
-                        if (item.officialContact != null) ...[
-                          const SizedBox(height: AppSpace.sm),
-                          _OfficialContact(contact: item.officialContact!),
-                        ],
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ],
-              ),
-            ],
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
+        for (final contact in contacts) ...[
+          const SizedBox(height: AppSpace.md),
+          _OfficialContact(contact: contact),
+        ],
+      ],
     );
   }
 }
 
+/// The official site or number of the brand the message imitates.
 class _OfficialContact extends ConsumerWidget {
   const _OfficialContact({required this.contact});
 
@@ -202,6 +189,8 @@ class _OfficialContact extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final l = context.l10n;
     final opener = ref.read(linkOpenerProvider);
     final phone = LinkOpener.isPhone(contact);
@@ -223,27 +212,69 @@ class _OfficialContact extends ConsumerWidget {
       }
     }
 
-    return Semantics(
-      hint: l.officialContactHint,
-      child: Wrap(
-        spacing: AppSpace.sm,
-        runSpacing: AppSpace.xs,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          OutlinedButton.icon(
-            key: Key('contact-$contact'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(48, 44)),
-            onPressed: canOpen ? open : copy,
-            onLongPress: copy,
-            icon: Icon(phone ? Icons.call_rounded : Icons.verified_outlined, size: 18),
-            label: Text(l.officialContact(label), overflow: TextOverflow.ellipsis),
-          ),
-          IconButton(
-            tooltip: l.copy,
-            onPressed: copy,
-            icon: const Icon(Icons.content_copy_rounded, size: 20),
-          ),
-        ],
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: Icon(phone ? Icons.call_rounded : Icons.verified_outlined,
+                      size: 22, color: scheme.primary),
+                ),
+                const SizedBox(width: AppSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.officialContactTitle, style: theme.textTheme.labelSmall),
+                      const SizedBox(height: 2),
+                      Text(label, style: theme.textTheme.titleMedium),
+                      const SizedBox(height: AppSpace.xs),
+                      Text(l.officialContactHint, style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpace.md),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    hint: l.officialContactHint,
+                    child: FilledButton.tonalIcon(
+                      key: Key('contact-$contact'),
+                      style: FilledButton.styleFrom(minimumSize: const Size(48, 44)),
+                      onPressed: canOpen ? open : copy,
+                      onLongPress: copy,
+                      icon: Icon(phone ? Icons.call_rounded : Icons.open_in_new_rounded, size: 18),
+                      label: Text(
+                        phone ? l.callOfficial : l.openOfficial,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.sm),
+                IconButton(
+                  tooltip: l.copy,
+                  onPressed: copy,
+                  icon: const Icon(Icons.content_copy_rounded, size: 20),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
