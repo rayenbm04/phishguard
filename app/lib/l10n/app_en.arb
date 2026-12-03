@@ -106,14 +106,6 @@
     }
   },
   "nothingHidden": "No personal number found to hide.",
-  "stepClues": "Finding the clues",
-  "stepCluesBody": "Links, numbers, amounts and urgent words, found on your phone.",
-  "stepLinks": "Checking links and reputation",
-  "stepLinksBody": "Phishing lists, the age of each website, imitated brands.",
-  "stepScams": "Comparing with known scams",
-  "stepScamsBody": "Fake parcels, fines, banks, prizes and other known tricks.",
-  "stepVerdict": "Deciding the verdict",
-  "stepVerdictBody": "Fixed rules decide; the explanation is written in your language.",
   "analysisWaitNote": "A check takes a few seconds. Nothing is opened while it runs.",
   "errEmptyTitle": "Nothing to check",
   "errEmptyBody": "Paste or type a message first.",
@@ -450,5 +442,24 @@
   "insightsEmptyTitle": "No figures yet",
   "insightsEmptyBody": "After your first checks, you will see here how many were scams, suspicious or safe.",
   "verdictDistribution": "Verdicts",
-  "insightsLocalNote": "Only the checks kept on this phone are counted (the last 50). Clearing the history resets these figures."
+  "insightsLocalNote": "Only the checks kept on this phone are counted (the last 50). Clearing the history resets these figures.",
+  "modeScreenshot": "Screenshot",
+  "fromAnotherApp": "From another app",
+  "scanStatusPhone": "Hiding your personal numbers…",
+  "scanStatusServer": "Checking on the PhishGuard server…",
+  "scanStatusDone": "Verdict ready",
+  "elapsedSeconds": "{seconds} s",
+  "stepPhone": "On your phone",
+  "stepPhoneBody": "Phone, card and ID numbers are replaced before anything is sent.",
+  "stepServer": "On the PhishGuard server",
+  "stepServerBody": "It checks the links (phishing lists, age of the site, imitated brands), known scams and pressure words. Fixed rules decide the verdict.",
+  "stepResult": "Verdict and explanation",
+  "stepResultBody": "The explanation is written in your language.",
+  "@elapsedSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }
