@@ -2,12 +2,14 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
-## Non publié — Refonte de l'interface (phase 2 : tableau de bord)
+## Non publié — Refonte de l'interface (phases 2 et 3 : tableau de bord, analyse)
 - Nouveau design system : palette navy / bleu, police Inter (Noto Sans Arabic pour l'arabe), rayons 8/12/16/24, une seule ombre de carte.
 - Navigation à 5 onglets : Accueil, Analyser, Historique, Statistiques, Réglages.
 - Accueil devenu tableau de bord : état de sécurité tiré de l'historique réel, bouton « Analyser un message », raccourcis texte / lien / capture, chiffres et dernières analyses.
 - Onglet Analyser : le champ de saisie, avec un mode lien ; un texte partagé arrive ici.
 - Statistiques (première version) : répartition des verdicts calculée sur les analyses gardées sur le téléphone.
+- Onglet Analyser : trois façons d'analyser (message ou lien, capture d'écran, partage depuis une autre app), bouton Vérifier fixé au-dessus du clavier.
+- Écran d'analyse honnête : seulement les étapes réelles (masquage sur le téléphone, vérification sur le serveur, verdict), un indicateur de balayage animé et le temps réellement écoulé, sans pourcentage inventé.
 
 ## Non publié — Base de données Firebase
 - Le serveur garde les statistiques des verdicts, les avis et les signalements dans Firestore (Firebase) au lieu de fichiers perdus à chaque redéploiement ; les fichiers restent utilisés sur un PC et dans les tests.
