@@ -1,5 +1,6 @@
 """LinkReputationCheck (SD3): Safe Browsing first, VirusTotal only when needed."""
 
+from dataclasses import replace
 from urllib.parse import urlsplit
 
 from .cache import ReputationCache
@@ -31,14 +32,13 @@ class LinkReputationCheck:
         evidence: list[Evidence] = []
         for url in clues.links[:MAX_LINKS]:
             key = _cache_key(url)
-            cached = self.cache.get(key)
-            if cached is not None:
-                evidence += cached
-                continue
-            found = await self._check(url)
-            if all(e.status != CheckStatus.FAILED for e in found):
-                self.cache.put(key, found)  # Never cache a failure.
-            evidence += found
+            found = self.cache.get(key)
+            if found is None:
+                found = await self._check(url)
+                if all(e.status != CheckStatus.FAILED for e in found):
+                    self.cache.put(key, found)  # Never cache a failure.
+            # Tagged with the link as written in this message, for highlighting.
+            evidence += [replace(e, matches=(url,)) for e in found]
         return evidence
 
     async def _check(self, url: str) -> list[Evidence]:
