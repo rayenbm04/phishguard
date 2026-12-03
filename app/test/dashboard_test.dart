@@ -101,8 +101,8 @@ void main() {
     await tester.tap(find.byKey(const Key('nav-insights')));
     await tester.pumpAndSettle();
 
-    final summary = find.byKey(const Key('trendSummary'), skipOffstage: false);
-    await tester.ensureVisible(summary);
+    // Bring the period selector to the top: the summary sits just under it.
+    await tester.ensureVisible(find.byKey(const Key('period-30'), skipOffstage: false));
     await tester.pumpAndSettle();
     // Last 7 days: the 3 recent checks, 2 of them a scam or suspicious.
     expect(find.text('3 checks, 2 scams or suspicious'), findsOneWidget);
