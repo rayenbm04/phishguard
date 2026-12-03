@@ -108,6 +108,9 @@ void main() {
     await pumpResult(tester, exampleVerdict());
     final tile = find.byKey(const Key('indicator-dangerous_link'));
     await tester.scrollUntilVisible(tile, 300, scrollable: page);
+    // scrollUntilVisible can stop with the row at the very edge: bring it fully into view.
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(find.text('Found in the message'), findsOneWidget);
@@ -120,8 +123,11 @@ void main() {
     final toggle = find.byKey(const Key('toggleOtherChecks'));
     await tester.scrollUntilVisible(toggle, 300, scrollable: page);
     expect(find.text('Show the 3 other checks'), findsOneWidget);
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
     await tester.tap(toggle);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Could not be checked'));
     expect(find.text('Could not be checked'), findsOneWidget);
     expect(find.text('Not found'), findsNWidgets(2));
   });
