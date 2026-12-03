@@ -9,6 +9,7 @@ import 'package:phishguard/core/utils/l10n.dart';
 import 'package:phishguard/core/widgets/common.dart';
 import 'package:phishguard/core/widgets/motion.dart';
 import 'package:phishguard/features/home/presentation/draft_controller.dart';
+import 'package:phishguard/features/results/presentation/explainability_panel.dart';
 import 'package:phishguard/features/results/presentation/feedback_card.dart';
 import 'package:phishguard/features/results/presentation/result_widgets.dart';
 import 'package:phishguard/features/settings/presentation/settings_controller.dart';
@@ -66,8 +67,18 @@ class ResultScreen extends ConsumerWidget {
                 child: enter(ReasonCard(reason: reason, level: verdict.level, initiallyOpen: easyRead)),
               ),
           ],
+          // Explainability: every sign checked, from the fixed rules' evidence (not the AI).
+          if (verdict.indicators.isNotEmpty) ...[
+            SectionHeader(l.signsChecked),
+            enter(ExplainabilityPanel(verdict: verdict, openDetected: easyRead)),
+          ],
           SectionHeader(l.originalMessage),
-          OriginalMessage(maskedText: args.maskedText, sourceApp: args.sourceApp),
+          OriginalMessage(
+            maskedText: args.maskedText,
+            sourceApp: args.sourceApp,
+            highlights: verdict.highlights,
+            level: verdict.level,
+          ),
           const SizedBox(height: AppSpace.xl),
           FeedbackCard(verdict: verdict, maskedText: args.maskedText),
           const SizedBox(height: AppSpace.xl),

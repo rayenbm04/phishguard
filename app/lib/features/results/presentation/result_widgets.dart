@@ -13,6 +13,7 @@ import 'package:phishguard/core/widgets/masked_text.dart';
 import 'package:phishguard/core/widgets/motion.dart';
 import 'package:phishguard/core/widgets/risk_meter.dart';
 import 'package:phishguard/core/widgets/verdict_badge.dart';
+import 'package:phishguard/features/results/presentation/explainability_panel.dart';
 
 /// The verdict: shape, name, score and the server's summary, on the verdict's tint.
 class VerdictHeader extends StatelessWidget {
@@ -79,6 +80,10 @@ class VerdictHeader extends StatelessWidget {
                   : l.checkedOn(formatMoment(context, verdict.checkedAt)),
               style: theme.textTheme.bodySmall,
             ),
+            if (verdict.decidedBy != null) ...[
+              const SizedBox(height: AppSpace.lg),
+              DecisionLine(rule: verdict.decidedBy!),
+            ],
           ],
         ),
       ),
@@ -322,10 +327,20 @@ class _ReasonCardState extends State<ReasonCard> {
 
 /// The message as it was sent, numbers hidden. Long messages fold.
 class OriginalMessage extends StatefulWidget {
-  const OriginalMessage({super.key, required this.maskedText, this.sourceApp});
+  const OriginalMessage({
+    super.key,
+    required this.maskedText,
+    this.sourceApp,
+    this.highlights = const [],
+    this.level,
+  });
 
   final String maskedText;
   final String? sourceApp;
+
+  /// Parts of the message that raised a sign, marked in the verdict's color.
+  final List<String> highlights;
+  final VerdictLevel? level;
 
   @override
   State<OriginalMessage> createState() => _OriginalMessageState();
@@ -357,11 +372,20 @@ class _OriginalMessageState extends State<OriginalMessage> {
               alignment: AlignmentDirectional.topStart,
               child: MaskedText(
                 widget.maskedText,
+                key: const Key('originalMessageText'),
                 style: theme.textTheme.bodyMedium,
                 maxLines: long && !_all ? 5 : null,
                 overflow: long && !_all ? TextOverflow.fade : null,
+                highlights: widget.highlights,
+                highlightColor: widget.level == null
+                    ? null
+                    : VerdictColors.of(context).tone(widget.level!).accent,
               ),
             ),
+            if (widget.highlights.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.sm),
+              Text(l.highlightLegend, style: theme.textTheme.bodySmall),
+            ],
             if (long)
               TextButton(
                 onPressed: () => setState(() => _all = !_all),
