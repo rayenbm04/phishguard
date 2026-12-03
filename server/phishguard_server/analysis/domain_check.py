@@ -1,5 +1,6 @@
 """DomainCheck (SD3): domain age (RDAP) and comparison with Tunisian brands."""
 
+from dataclasses import replace
 from datetime import datetime, timezone
 
 from .clients import CheckError, RdapClient
@@ -34,9 +35,10 @@ class DomainCheck:
             seen.append(domain)
             if len(seen) > MAX_DOMAINS:
                 break
-            evidence += self._static(host, domain)
+            found = self._static(host, domain)
             if not is_ip(host):
-                evidence.append(await self._age(domain))
+                found.append(await self._age(domain))
+            evidence += [replace(e, matches=(url,)) for e in found]
         return evidence
 
     def _static(self, host: str, domain: str) -> list[Evidence]:
