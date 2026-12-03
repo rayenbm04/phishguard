@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -56,7 +59,11 @@ class ResultScreen extends ConsumerWidget {
         key: const Key('resultList'),
         padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.xxl),
         children: [
-          enter(VerdictHeader(verdict: verdict, fromHistory: args.fromHistory)),
+          _VerdictTouch(
+            level: verdict.level,
+            enabled: !args.fromHistory,
+            child: enter(VerdictHeader(verdict: verdict, fromHistory: args.fromHistory)),
+          ),
           SectionHeader(l.whatToDo),
           enter(AdviceSection(advice: verdict.advice, level: verdict.level)),
           if (reasons.isNotEmpty) ...[
@@ -92,4 +99,54 @@ class ResultScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The phone answers the verdict in the hand: a firm double tap for a scam, a single
+/// one for suspicious, a light one otherwise. Only for a fresh check, once.
+class _VerdictTouch extends StatefulWidget {
+  const _VerdictTouch({required this.level, required this.enabled, required this.child});
+
+  final VerdictLevel level;
+  final bool enabled;
+  final Widget child;
+
+  @override
+  State<_VerdictTouch> createState() => _VerdictTouchState();
+}
+
+class _VerdictTouchState extends State<_VerdictTouch> {
+  Timer? _second;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.enabled) WidgetsBinding.instance.addPostFrameCallback((_) => _buzz());
+  }
+
+  Future<void> _buzz() async {
+    try {
+      switch (widget.level) {
+        case VerdictLevel.fraudulent:
+          await HapticFeedback.heavyImpact();
+          _second = Timer(const Duration(milliseconds: 140), () {
+            HapticFeedback.heavyImpact().catchError((Object _) {});
+          });
+        case VerdictLevel.suspicious:
+          await HapticFeedback.mediumImpact();
+        case VerdictLevel.safe || VerdictLevel.unsure:
+          await HapticFeedback.lightImpact();
+      }
+    } catch (_) {
+      // No vibration on this device (or in tests): nothing to do.
+    }
+  }
+
+  @override
+  void dispose() {
+    _second?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
