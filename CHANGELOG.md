@@ -2,7 +2,7 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
-## Non publié — Refonte de l'interface (phases 2 à 7)
+## v1.2 — Refonte de l'interface
 - Nouveau design system : palette navy / bleu, police Inter (Noto Sans Arabic pour l'arabe), rayons 8/12/16/24, une seule ombre de carte.
 - Navigation à 5 onglets : Accueil, Analyser, Historique, Statistiques, Réglages.
 - Accueil devenu tableau de bord : état de sécurité tiré de l'historique réel, bouton « Analyser un message », raccourcis texte / lien / capture, chiffres et dernières analyses.
@@ -15,16 +15,16 @@ Chaque version correspond à une étape du plan de travail et à une étiquette 
 - Statistiques : anneau de répartition des verdicts, tendance sur 7 ou 30 jours, signes d'alerte les plus fréquents, types de contenu analysés ; tout est calculé sur l'historique du téléphone, avec les chiffres écrits à côté de chaque graphique.
 - Réglages : même style que les autres onglets, icônes dans des pastilles, version réelle de l'app.
 - Une seule ombre de carte dans toute l'app ; graphiques dessinés avec Flutter, sans nouvelle dépendance.
+- L'app attend jusqu'à 30 secondes la réponse du serveur (réveil du serveur gratuit) et explique l'attente au-delà de 8 secondes.
 
-## Non publié — Base de données Firebase
-- Le serveur garde les statistiques des verdicts, les avis et les signalements dans Firestore (Firebase) au lieu de fichiers perdus à chaque redéploiement ; les fichiers restent utilisés sur un PC et dans les tests.
-- L'app ne change pas : pas de compte, aucune clé Firebase dans l'APK, l'historique reste sur le téléphone.
-- Règles Firestore « tout refusé sauf au serveur » (`firebase/firestore.rules`), guide `docs/FIREBASE.md`, `/health` indique le stockage utilisé.
-## Non publié — v1.1 IA explicable
+## v1.1 — IA explicable et base Firebase
 - Chaque verdict dit quelle règle fixe a décidé du niveau (« Comment le niveau a été décidé »).
 - Panneau « Signes vérifiés » : les 12 signes d'alerte, trouvés ou non, avec leurs points dans le score, leur source, leur détail et une mention claire des contrôles impossibles.
 - Le message vérifié surligne les passages qui ont déclenché un signe.
 - Serveur : champs `decidedBy` et `indicators` ajoutés au contrat, construits à partir des contrôles seulement (jamais par l'IA) ; anciens verdicts toujours lisibles.
+- Le serveur garde les statistiques des verdicts, les avis et les signalements dans Firestore (Firebase) au lieu de fichiers perdus à chaque redéploiement ; les fichiers restent utilisés sur un PC et dans les tests.
+- L'app ne change pas : pas de compte, aucune clé Firebase dans l'APK, l'historique reste sur le téléphone.
+- Règles Firestore « tout refusé sauf au serveur » (`firebase/firestore.rules`), guide `docs/FIREBASE.md`, `/health` indique le stockage utilisé.
 
 ## v1.0 — Version finale
 - Nouvelle interface Flutter : Riverpod, GoRouter, Dio, Material 3, flutter_animate, traductions ARB (FR/EN/AR, arabe de droite à gauche).
