@@ -29,12 +29,53 @@ class VerdictHeader extends StatelessWidget {
     final tone = VerdictColors.of(context).tone(verdict.level);
     final reduced = AppMotion.reducedOf(context);
 
+    // The reveal, in one sequence: the badge lands, a ring spreads from it (twice for a
+    // scam, once for suspicious), the name arrives, the meter fills, the summary follows.
     Widget badge = VerdictBadge(level: verdict.level, size: 68);
+    Widget title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.levelLabel(verdict.level),
+            style: theme.textTheme.headlineLarge?.copyWith(color: tone.text)),
+        const SizedBox(height: 2),
+        Text(l.levelHeadline(verdict.level), style: theme.textTheme.titleSmall),
+      ],
+    );
+    Widget summary = Text(verdict.summary, style: theme.textTheme.bodyLarge);
     if (!reduced) {
-      badge = badge
-          .animate()
-          .scale(begin: const Offset(0.6, 0.6), duration: 480.ms, curve: Curves.easeOutBack)
-          .fadeIn(duration: 200.ms);
+      final rings = switch (verdict.level) {
+        VerdictLevel.fraudulent => 2,
+        VerdictLevel.suspicious => 1,
+        _ => 0,
+      };
+      badge = Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          for (var i = 0; i < rings; i++)
+            Container(
+              width: 68,
+              height: 68,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: tone.accent, width: 2),
+              ),
+            )
+                .animate(delay: (260 + 420 * i).ms)
+                .scale(begin: const Offset(0.9, 0.9), end: const Offset(1.7, 1.7), duration: 900.ms,
+                    curve: Curves.easeOutCubic)
+                .fadeOut(duration: 900.ms, curve: Curves.easeIn),
+          badge
+              .animate()
+              .scale(begin: const Offset(0.55, 0.55), duration: 520.ms, curve: Curves.easeOutBack)
+              .fadeIn(duration: 200.ms),
+        ],
+      );
+      title = title
+          .animate(delay: 140.ms)
+          .fadeIn(duration: 320.ms, curve: AppDurations.enter)
+          .slideX(begin: 0.06, end: 0, duration: 420.ms, curve: AppDurations.enter);
+      summary = summary.animate(delay: 650.ms).fadeIn(duration: 400.ms, curve: AppDurations.enter);
     }
 
     return Semantics(
@@ -56,23 +97,13 @@ class VerdictHeader extends StatelessWidget {
               children: [
                 badge,
                 const SizedBox(width: AppSpace.lg),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l.levelLabel(verdict.level),
-                          style: theme.textTheme.headlineLarge?.copyWith(color: tone.text)),
-                      const SizedBox(height: 2),
-                      Text(l.levelHeadline(verdict.level), style: theme.textTheme.titleSmall),
-                    ],
-                  ),
-                ),
+                Expanded(child: title),
               ],
             ),
             const SizedBox(height: AppSpace.xl),
             RiskMeter(score: verdict.riskScore, level: verdict.level, label: l.riskScore),
             const SizedBox(height: AppSpace.lg),
-            Text(verdict.summary, style: theme.textTheme.bodyLarge),
+            summary,
             const SizedBox(height: AppSpace.md),
             Text(
               fromHistory
