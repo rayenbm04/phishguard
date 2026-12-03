@@ -124,9 +124,12 @@ abstract final class AppTheme {
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       extensions: [isDark ? VerdictColors.dark : VerdictColors.light],
+      // Same look as PgCard: a soft shadow in light mode, a thin border in dark mode.
       cardTheme: CardThemeData(
         color: scheme.surfaceContainerLowest,
-        elevation: 0,
+        elevation: isDark ? 0 : 1.5,
+        shadowColor: const Color(0x33101B35),
+        surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
