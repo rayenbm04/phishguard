@@ -2,6 +2,11 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
+## Non publié — Base de données Firebase
+- Le serveur garde les statistiques des verdicts, les avis et les signalements dans Firestore (Firebase) au lieu de fichiers perdus à chaque redéploiement ; les fichiers restent utilisés sur un PC et dans les tests.
+- L'app ne change pas : pas de compte, aucune clé Firebase dans l'APK, l'historique reste sur le téléphone.
+- Règles Firestore « tout refusé sauf au serveur » (`firebase/firestore.rules`), guide `docs/FIREBASE.md`, `/health` indique le stockage utilisé.
+
 ## v1.0 — Version finale
 - Nouvelle interface Flutter : Riverpod, GoRouter, Dio, Material 3, flutter_animate, traductions ARB (FR/EN/AR, arabe de droite à gauche).
 - Thème clair et sombre, polices Readex Pro / IBM Plex Sans / Noto Sans Arabic intégrées, taille du texte, mode lecture facile.
