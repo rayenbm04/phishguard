@@ -263,7 +263,26 @@ class _ContributionBar extends StatelessWidget {
             child: Container(
               height: 12,
               color: scheme.surfaceContainerHighest,
-              child: Row(children: segments),
+              // The segments draw in from the start, one after the other.
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: AppMotion.reducedOf(context) ? 1 : 0, end: 1),
+                duration: AppMotion.reducedOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 900),
+                curve: Curves.easeOutCubic,
+                // The outer Align loosens the width, so widthFactor can shrink the inner one.
+                builder: (context, value, child) => Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ClipRect(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: value,
+                      child: child,
+                    ),
+                  ),
+                ),
+                child: Row(children: segments),
+              ),
             ),
           ),
           if (total > 100) ...[
