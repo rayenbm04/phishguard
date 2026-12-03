@@ -33,8 +33,11 @@ class Settings:
     http_timeout: float = 3.5
     # Link and domain checks stop after this many seconds; the rest is for the AI.
     checks_timeout: float = 5.0
-    # Where verdicts, feedback and reported scams are saved (JSON Lines files).
+    # Where verdicts, feedback and reported scams are saved when Firebase is not set up
+    # (JSON Lines files).
     data_dir: Path = Path(__file__).resolve().parents[1] / "var"
+    # Firebase service account key (JSON text or base64): Firestore keeps the data instead.
+    firebase_service_account: str = ""
 
     @classmethod
     def load(cls, env_file: Path = ENV_FILE) -> "Settings":
@@ -51,4 +54,5 @@ class Settings:
             llm_provider=get("LLM_PROVIDER") or "gemini",
             llm_api_key=get("LLM_API_KEY"),
             llm_model=get("LLM_MODEL"),
+            firebase_service_account=get("FIREBASE_SERVICE_ACCOUNT"),
         )

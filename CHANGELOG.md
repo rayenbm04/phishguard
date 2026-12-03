@@ -2,6 +2,10 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
+## Non publié — Base de données Firebase
+- Le serveur garde les statistiques des verdicts, les avis et les signalements dans Firestore (Firebase) au lieu de fichiers perdus à chaque redéploiement ; les fichiers restent utilisés sur un PC et dans les tests.
+- L'app ne change pas : pas de compte, aucune clé Firebase dans l'APK, l'historique reste sur le téléphone.
+- Règles Firestore « tout refusé sauf au serveur » (`firebase/firestore.rules`), guide `docs/FIREBASE.md`, `/health` indique le stockage utilisé.
 ## Non publié — v1.1 IA explicable
 - Chaque verdict dit quelle règle fixe a décidé du niveau (« Comment le niveau a été décidé »).
 - Panneau « Signes vérifiés » : les 12 signes d'alerte, trouvés ou non, avec leurs points dans le score, leur source, leur détail et une mention claire des contrôles impossibles.
