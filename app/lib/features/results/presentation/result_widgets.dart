@@ -13,15 +13,14 @@ import 'package:phishguard/core/widgets/masked_text.dart';
 import 'package:phishguard/core/widgets/motion.dart';
 import 'package:phishguard/core/widgets/risk_gauge.dart';
 import 'package:phishguard/core/widgets/verdict_badge.dart';
-import 'package:phishguard/features/results/presentation/explainability_panel.dart';
 
-/// The verdict at a glance: the risk dial, the verdict's shape and name, what
-/// to do in one line, then the server's summary, on the verdict's tint.
+/// The verdict at a glance: the risk dial, the verdict's shape and name and
+/// what to do in one line, on the verdict's tint. The server's summary, the
+/// date and the deciding rule are on the details screen.
 class VerdictHeader extends StatelessWidget {
-  const VerdictHeader({super.key, required this.verdict, this.fromHistory = false});
+  const VerdictHeader({super.key, required this.verdict});
 
   final Verdict verdict;
-  final bool fromHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +29,7 @@ class VerdictHeader extends StatelessWidget {
     final tone = VerdictColors.of(context).tone(verdict.level);
     final reduced = AppMotion.reducedOf(context);
 
-    // The reveal, in one sequence: the dial fills, the badge lands, the name
-    // arrives, the summary follows.
+    // The reveal, in one sequence: the dial fills, then the name arrives.
     final badge = VerdictBadge(level: verdict.level, size: 32);
     Widget title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,13 +50,11 @@ class VerdictHeader extends StatelessWidget {
         Text(l.levelHeadline(verdict.level), style: theme.textTheme.titleSmall),
       ],
     );
-    Widget summary = Text(verdict.summary, style: theme.textTheme.bodyLarge);
     if (!reduced) {
       title = title
           .animate(delay: 160.ms)
           .fadeIn(duration: 320.ms, curve: AppDurations.enter)
           .slideX(begin: 0.06, end: 0, duration: 420.ms, curve: AppDurations.enter);
-      summary = summary.animate(delay: 600.ms).fadeIn(duration: 400.ms, curve: AppDurations.enter);
     }
 
     return Semantics(
@@ -83,19 +79,6 @@ class VerdictHeader extends StatelessWidget {
                 Expanded(child: title),
               ],
             ),
-            const SizedBox(height: AppSpace.lg),
-            summary,
-            const SizedBox(height: AppSpace.md),
-            Text(
-              fromHistory
-                  ? l.checkedOnFromHistory(formatMoment(context, verdict.checkedAt))
-                  : l.checkedOn(formatMoment(context, verdict.checkedAt)),
-              style: theme.textTheme.bodySmall,
-            ),
-            if (verdict.decidedBy != null) ...[
-              const SizedBox(height: AppSpace.lg),
-              DecisionLine(rule: verdict.decidedBy!),
-            ],
           ],
         ),
       ),
