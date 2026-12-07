@@ -12,10 +12,9 @@ import 'package:phishguard/core/utils/l10n.dart';
 import 'package:phishguard/core/widgets/common.dart';
 import 'package:phishguard/core/widgets/motion.dart';
 import 'package:phishguard/features/home/presentation/draft_controller.dart';
-import 'package:phishguard/features/results/presentation/explainability_panel.dart';
+import 'package:phishguard/core/widgets/cards.dart';
 import 'package:phishguard/features/results/presentation/feedback_card.dart';
 import 'package:phishguard/features/results/presentation/result_widgets.dart';
-import 'package:phishguard/features/settings/presentation/settings_controller.dart';
 
 /// What the result screen shows: a fresh verdict or one from the history.
 @immutable
@@ -33,6 +32,9 @@ class ResultArgs {
   final bool fromHistory;
 }
 
+/// The answer, kept short: is it a scam, and what to do now. Everything that
+/// explains the verdict (reasons, evidence, signs checked, the analysed
+/// message) is one tap away, on the details screen.
 class ResultScreen extends ConsumerWidget {
   const ResultScreen({super.key, required this.args});
 
@@ -47,8 +49,6 @@ class ResultScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final verdict = args.verdict;
-    final easyRead = ref.watch(settingsProvider.select((s) => s.easyRead));
-    final reasons = [...verdict.reasons]..sort((a, b) => a.rank.compareTo(b.rank));
 
     var i = 0;
     Widget enter(Widget child) => child.entrance(context, index: i++);
@@ -62,30 +62,12 @@ class ResultScreen extends ConsumerWidget {
           _VerdictTouch(
             level: verdict.level,
             enabled: !args.fromHistory,
-            child: enter(VerdictHeader(verdict: verdict, fromHistory: args.fromHistory)),
+            child: enter(VerdictHeader(verdict: verdict)),
           ),
           SectionHeader(l.whatToDo),
           enter(AdviceSection(advice: verdict.advice, level: verdict.level)),
-          if (reasons.isNotEmpty) ...[
-            SectionHeader(l.why),
-            for (final reason in reasons)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpace.sm),
-                child: enter(ReasonCard(reason: reason, level: verdict.level, initiallyOpen: easyRead)),
-              ),
-          ],
-          // Explainability: every sign checked, from the fixed rules' evidence (not the AI).
-          if (verdict.indicators.isNotEmpty) ...[
-            SectionHeader(l.signsChecked),
-            enter(ExplainabilityPanel(verdict: verdict, openDetected: easyRead)),
-          ],
-          SectionHeader(l.originalMessage),
-          OriginalMessage(
-            maskedText: args.maskedText,
-            sourceApp: args.sourceApp,
-            highlights: verdict.highlights,
-            level: verdict.level,
-          ),
+          const SizedBox(height: AppSpace.lg),
+          enter(_DetailsButton(onTap: () => context.push(AppRoutes.resultDetails, extra: args))),
           const SizedBox(height: AppSpace.xl),
           FeedbackCard(verdict: verdict, maskedText: args.maskedText),
           const SizedBox(height: AppSpace.xl),
@@ -96,6 +78,58 @@ class ResultScreen extends ConsumerWidget {
             label: Text(l.checkAnother),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Opens the details screen: why the verdict, with its proof.
+class _DetailsButton extends StatelessWidget {
+  const _DetailsButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l = context.l10n;
+    return Semantics(
+      button: true,
+      child: PgCard(
+        key: const Key('openDetails'),
+        onTap: onTap,
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Icon(Icons.manage_search_rounded, color: scheme.primary, size: 22),
+            ),
+            const SizedBox(width: AppSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.seeDetails, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(l.seeDetailsHint, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpace.sm),
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? Icons.chevron_left_rounded
+                  : Icons.chevron_right_rounded,
+              color: scheme.onSurfaceVariant,
+            ),
+          ],
+        ),
       ),
     );
   }
