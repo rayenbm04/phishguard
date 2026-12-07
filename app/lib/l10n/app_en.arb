@@ -494,5 +494,8 @@
   },
   "legendThreats": "Scam or suspicious",
   "legendOthers": "Other verdicts",
-  "slowServerNote": "The server is waking up after a quiet period: this can take up to 30 seconds. Nothing is opened meanwhile."
+  "slowServerNote": "The server is waking up after a quiet period: this can take up to 30 seconds. Nothing is opened meanwhile.",
+  "seeDetails": "See the details",
+  "seeDetailsHint": "Why this verdict: reasons, proof, signs checked and the message analysed",
+  "detailsTitle": "Analysis details"
 }

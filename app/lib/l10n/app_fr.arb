@@ -277,5 +277,8 @@
   "trendSummary": "{total, plural, =0{Aucune analyse sur cette période} =1{1 analyse, dont {threats} arnaque ou suspect} other{{total} analyses, dont {threats} arnaques ou suspects}}",
   "legendThreats": "Arnaque ou suspect",
   "legendOthers": "Autres verdicts",
-  "slowServerNote": "Le serveur se réveille après une période sans utilisation : cela peut prendre jusqu’à 30 secondes. Rien n’est ouvert pendant ce temps."
+  "slowServerNote": "Le serveur se réveille après une période sans utilisation : cela peut prendre jusqu’à 30 secondes. Rien n’est ouvert pendant ce temps.",
+  "seeDetails": "Voir les détails",
+  "seeDetailsHint": "Pourquoi ce verdict : raisons, preuves, signes vérifiés et message analysé",
+  "detailsTitle": "Détails de l’analyse"
 }
