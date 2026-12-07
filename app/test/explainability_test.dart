@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:phishguard/core/models/models.dart';
 import 'package:phishguard/core/providers.dart';
 import 'package:phishguard/core/widgets/masked_text.dart';
+import 'package:phishguard/features/results/presentation/result_details_screen.dart';
 import 'package:phishguard/features/results/presentation/result_screen.dart';
 import 'package:phishguard/l10n/app_localizations.dart';
 
@@ -31,7 +32,7 @@ Future<void> pumpResult(WidgetTester tester, Verdict verdict, {String locale = '
       locale: Locale(locale),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: ResultScreen(args: ResultArgs(verdict: verdict, maskedText: message)),
+      home: ResultDetailsScreen(args: ResultArgs(verdict: verdict, maskedText: message)),
     ),
   ));
   await tester.pumpAndSettle();

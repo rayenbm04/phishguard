@@ -2,6 +2,10 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
+## Non publié — Résultat plus court
+- L'écran de résultat ne montre plus que l'essentiel : le verdict (jauge, niveau, consigne) et ce qu'il faut faire, avec le contact officiel de la marque imitée.
+- Tout le reste (résumé, règle qui a décidé, raisons et preuves, signes vérifiés, message analysé surligné) est sur un écran « Détails de l'analyse », ouvert par « Voir les détails ».
+
 ## v1.2 — Refonte de l'interface
 - Nouveau design system : palette navy / bleu, police Inter (Noto Sans Arabic pour l'arabe), rayons 8/12/16/24, une seule ombre de carte.
 - Navigation à 5 onglets : Accueil, Analyser, Historique, Statistiques, Réglages.

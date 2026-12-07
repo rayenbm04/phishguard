@@ -14,6 +14,7 @@ import 'package:phishguard/features/onboarding/presentation/intro_screen.dart';
 import 'package:phishguard/features/onboarding/presentation/language_screen.dart';
 import 'package:phishguard/features/onboarding/presentation/privacy_screen.dart';
 import 'package:phishguard/features/onboarding/presentation/splash_screen.dart';
+import 'package:phishguard/features/results/presentation/result_details_screen.dart';
 import 'package:phishguard/features/results/presentation/result_screen.dart';
 import 'package:phishguard/features/screenshot/presentation/screenshot_screen.dart';
 import 'package:phishguard/features/settings/presentation/about_screen.dart';
@@ -32,6 +33,7 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const analysis = '/analysis';
   static const result = '/result';
+  static const resultDetails = '/result/details';
   static const screenshot = '/screenshot';
   static const about = '/about';
 
@@ -92,6 +94,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.result,
         redirect: (_, state) => state.extra is ResultArgs ? null : AppRoutes.home,
         pageBuilder: (_, state) => _rise(state, ResultScreen(args: state.extra! as ResultArgs)),
+      ),
+      GoRoute(
+        path: AppRoutes.resultDetails,
+        redirect: (_, state) => state.extra is ResultArgs ? null : AppRoutes.home,
+        pageBuilder: (_, state) => _rise(state, ResultDetailsScreen(args: state.extra! as ResultArgs)),
       ),
       GoRoute(
         path: AppRoutes.screenshot,

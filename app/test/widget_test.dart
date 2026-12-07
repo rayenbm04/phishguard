@@ -115,7 +115,18 @@ void main() {
     expect(message['text'], isNot(contains('98 123 456')));
     expect(api.bodies.single['replyLanguage'], 'en');
 
-    final page = find.descendant(of: find.byKey(const Key('resultList')), matching: find.byType(Scrollable)).first;
+    // The result keeps only the verdict and what to do: the reasons are behind "See the details".
+    expect(find.text('What to do now'), findsOneWidget);
+    expect(find.text('Why'), findsNothing);
+    expect(find.byKey(const Key('reason-1'), skipOffstage: false), findsNothing);
+    final details = find.byKey(const Key('openDetails'), skipOffstage: false);
+    await tester.ensureVisible(details);
+    await tester.pumpAndSettle();
+    await tester.tap(details);
+    await tester.pumpAndSettle();
+    expect(find.text('Analysis details'), findsOneWidget);
+
+    final page = find.descendant(of: find.byKey(const Key('detailsList')), matching: find.byType(Scrollable)).first;
     // Scroll to the reason itself: the "Why" heading can be visible while the card is not built yet.
     await tester.scrollUntilVisible(find.text('The link is listed as phishing.'), 200, scrollable: page);
     expect(find.text('Why'), findsOneWidget);
