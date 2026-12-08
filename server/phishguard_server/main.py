@@ -12,6 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from . import __version__
 from .analysis import AnalysisPipeline
+from .analysis.community import CommunityIntel, text_id
 from .config import Settings
 from .models import AnalyseRequest, Feedback, Verdict
 from .stats import live_stats
@@ -24,10 +25,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.stores = Stores.from_settings(settings.data_dir, settings.firebase_service_account)
     async with httpx.AsyncClient(timeout=settings.http_timeout) as http:
         app.state.pipeline = AnalysisPipeline(settings, http)
+        community = CommunityIntel(app.state.stores)
+        await run_in_threadpool(community.load)
+        app.state.pipeline.community = community
         llm = app.state.pipeline.explainer.llm
         logging.getLogger("uvicorn.error").info(
             "PhishGuard %s | storage: %s | Safe Browsing key: %s | VirusTotal key: %s | "
-            "AI: %s (%s), key: %s",
+            "AI: %s (%s), key: %s | known scam links: %d, texts: %d",
             __version__,
             app.state.stores.backend,
             "set" if settings.safe_browsing_key else "MISSING",
@@ -35,6 +39,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             llm.provider,
             llm.model,
             "set" if llm.enabled else "MISSING",
+            len(community.links),
+            len(community.texts),
         )
         yield
 
@@ -108,9 +114,11 @@ def _save_feedback(item: Feedback, stores: Stores) -> dict[str, str]:
         }
     )
     if item.reported_as_scam and item.masked_text:
-        # Reviewed by the team before it enters data/known_scams.json (SD6).
+        # Reviewed by the team (python -m phishguard_server.review) before new messages
+        # are compared with it (SD6). Same words, same id: reviewed once.
         stores.scam_candidates.append(
             {
+                "id": text_id(item.masked_text),
                 "verdictId": item.verdict_id,
                 "maskedText": item.masked_text,
                 "receivedAt": now,

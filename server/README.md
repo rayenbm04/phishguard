@@ -31,7 +31,8 @@ RDAP (âge des domaines) ne demande pas de clé. Les domaines `.tn` n'ont pas de
 
 1. `InjectionGuard` retire les instructions cachées destinées à l'IA et les garde comme preuve.
 2. `ClueExtractor` trouve les liens, montants, numéros, expéditeurs et mots urgents.
-3. `KnownScamMatcher` compare avec les campagnes connues (`data/known_scams.json`) et
+3. `KnownScamMatcher` compare avec les campagnes connues (`data/known_scams.json`),
+   `CommunityIntel` avec les arnaques déjà vues (liens confirmés, textes approuvés) et
    `TextHeuristicCheck` cherche les signes dans les mots (code secret demandé, frais à payer,
    menace de blocage, cadeau, « j'ai changé de numéro », urgence).
 4. En parallèle (5 s max) :
@@ -80,6 +81,37 @@ Les tests n'appellent jamais Google, VirusTotal ou RDAP : `tests/fakes.py` les s
 ```
 
 Il affiche précision, rappel, F1, couverture (part de réponses autres que `UNSURE`) et la liste des erreurs.
+
+## Ce que PhishGuard apprend des arnaques passées
+
+`CommunityIntel` (`analysis/community.py`) garde deux listes dans la base, chargées en mémoire
+au démarrage et relues toutes les 10 minutes :
+
+- **liens connus** (`known_links`) : quand Google Safe Browsing ou VirusTotal (2 moteurs ou plus)
+  confirme qu'un lien est dangereux, son site est retenu automatiquement. Le message suivant avec
+  ce site est `FRAUDULENT` même si ces services sont lents, en panne ou ont retiré le lien. Sur un
+  site où tout le monde publie (Google, Facebook, raccourcisseurs, sites officiels des marques),
+  seule la page exacte est retenue ; sur un hébergeur à sous-domaines (`*.netlify.app`…), le
+  sous-domaine. La partie `?…` du lien n'est jamais gardée.
+- **textes connus** (`known_texts`) : un signalement d'utilisateur n'y entre **qu'après relecture**
+  par l'équipe. Un nouveau message identique ou presque (≥ 60 % de triplets de mots en commun,
+  chiffres, liens et masques ignorés) ajoute 70 points : même campagne, autre nom ou montant.
+
+Relecture des signalements (même base que le serveur, Firestore si la clé est dans `.env`) :
+
+```powershell
+.venv\Scripts\python -m phishguard_server.review              # un par un : a = arnaque, r = rejeter
+.venv\Scripts\python -m phishguard_server.review --list
+.venv\Scripts\python -m phishguard_server.review --add-text "texte d'une arnaque vérifiée"
+.venv\Scripts\python -m phishguard_server.review --add-link site-arnaque.top
+.venv\Scripts\python -m phishguard_server.review --summary
+```
+
+Mesurer le gain sans tricher : les textes connus viennent d'un autre jeu que celui mesuré.
+
+```powershell
+.venv\Scripts\python -m phishguard_server.evaluate test.jsonl --seed dev.jsonl
+```
 
 ## Mise en ligne
 
