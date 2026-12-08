@@ -118,6 +118,9 @@ void main() {
     // The result keeps only the verdict and what to do: the reasons are behind "See the details".
     expect(find.text('What to do now'), findsOneWidget);
     expect(find.text('Why'), findsNothing);
+    // The example verdict advises to report to the ANCS: that advice is not shown.
+    expect(find.textContaining('ANCS', skipOffstage: false), findsNothing);
+    expect(find.textContaining('ancs.tn', skipOffstage: false), findsNothing);
     expect(find.byKey(const Key('reason-1'), skipOffstage: false), findsNothing);
     final details = find.byKey(const Key('openDetails'), skipOffstage: false);
     await tester.ensureVisible(details);
