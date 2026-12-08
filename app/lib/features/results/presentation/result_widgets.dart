@@ -102,9 +102,15 @@ class AdviceSection extends ConsumerWidget {
     final l = context.l10n;
     final tone = VerdictColors.of(context).tone(level);
 
-    if (advice.isEmpty) return Text(l.noAdvice, style: theme.textTheme.bodyMedium);
-    final contacts = {
+    // Reporting to the ANCS is not something to do on the spot: it is never shown
+    // (older servers and saved results still send it).
+    final shown = [
       for (final item in advice)
+        if (!_isAncs(item.officialContact)) item,
+    ];
+    if (shown.isEmpty) return Text(l.noAdvice, style: theme.textTheme.bodyMedium);
+    final contacts = {
+      for (final item in shown)
         if (item.officialContact != null) item.officialContact!,
     };
 
@@ -117,7 +123,7 @@ class AdviceSection extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (i, item) in advice.indexed) ...[
+                for (final (i, item) in shown.indexed) ...[
                   if (i > 0) const SizedBox(height: AppSpace.lg),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,6 +169,8 @@ class AdviceSection extends ConsumerWidget {
     );
   }
 }
+
+bool _isAncs(String? contact) => contact != null && contact.toLowerCase().contains('ancs.tn');
 
 /// The official site or number of the brand the message imitates.
 class _OfficialContact extends ConsumerWidget {
