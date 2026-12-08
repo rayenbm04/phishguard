@@ -9,7 +9,7 @@ answers instead (English sentences).
 import re
 
 from ..models import Advice, Language, Reason, VerdictLevel
-from .contacts import ANCS, OfficialContact
+from .contacts import OfficialContact
 from .evidence import CheckStatus, Evidence, Signal
 from .llm import LLMClient, LLMError
 from .rules import Decision
@@ -86,7 +86,7 @@ class TemplateExplainer:
         contacts: list[OfficialContact],
     ) -> tuple[str, list[Reason], list[Advice]]:
         level = decision.level
-        brand = next((c for c in contacts if c is not ANCS), None)
+        brand = contacts[0] if contacts else None
         summary = _SUMMARY[level]
         if brand and level in (VerdictLevel.FRAUDULENT, VerdictLevel.SUSPICIOUS):
             summary = f"This message pretends to come from {brand.name}. " + summary
@@ -109,7 +109,6 @@ class TemplateExplainer:
                         official_contact=brand.url,
                     )
                 )
-            advice.append(Advice(action="Report the scam to the ANCS.", official_contact=ANCS.url))
             return advice
         if level == VerdictLevel.SUSPICIOUS:
             advice = [
@@ -198,7 +197,9 @@ class LLMExplainer:
             )
             or "(no specific evidence)"
         )
-        contact_lines = "\n".join(f"{k} {c.name}: {c.purpose}" for k, c in ct_ids.items())
+        contact_lines = (
+            "\n".join(f"{k} {c.name}: {c.purpose}" for k, c in ct_ids.items()) or "(none)"
+        )
         user = (
             f"VERDICT: {LEVEL_MEANING[decision.level]} (risk {decision.risk_score}/100)\n\n"
             f"EVIDENCE:\n{evidence_lines}\n\nCONTACTS:\n{contact_lines}\n\n"
