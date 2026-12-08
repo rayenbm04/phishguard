@@ -3,6 +3,8 @@
     python -m phishguard_server.evaluate                 # rules only, no network (reproducible)
     python -m phishguard_server.evaluate --online        # with the real services (keys in .env)
     python -m phishguard_server.evaluate my_set.jsonl    # another set
+    python -m phishguard_server.evaluate test.jsonl --seed dev.jsonl
+        # as if the team had approved the "scam" lines of dev.jsonl (never the measured set)
 
 Each line of the set: {"label": "scam" | "legit", "language": "fr" | "ar" | "en", "text": "..."}.
 The default set (data/eval_set.jsonl) is synthetic: add real, anonymised messages to it.
@@ -53,11 +55,18 @@ def load_set(path: Path) -> list[dict]:
     ]
 
 
-async def evaluate(path: Path, online: bool = False) -> tuple[dict, list[dict]]:
+async def evaluate(
+    path: Path, online: bool = False, seed: Path | None = None
+) -> tuple[dict, list[dict]]:
     items = load_set(path)
     results = []
     async with httpx.AsyncClient(timeout=Settings().http_timeout) as http:
         pipeline = AnalysisPipeline(Settings.load(), http) if online else offline_pipeline(http)
+        if seed is not None:
+            # In memory only: the evaluation never writes to the database.
+            for item in load_set(seed):
+                if item["label"] == "scam":
+                    pipeline.community.add_text_in_memory(item["text"])
         for item in items:
             request = AnalyseRequest.model_validate(
                 {
@@ -81,10 +90,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("dataset", nargs="?", type=Path, default=DEFAULT_SET)
     parser.add_argument("--online", action="store_true", help="use the real external services")
+    parser.add_argument(
+        "--seed", type=Path, help="known scam texts (another set than the one measured)"
+    )
     args = parser.parse_args()
     logging.getLogger("uvicorn.error").setLevel(logging.ERROR)  # No "AI not used" lines.
 
-    metrics, results = asyncio.run(evaluate(args.dataset, args.online))
+    metrics, results = asyncio.run(evaluate(args.dataset, args.online, args.seed))
     wrong = [
         r
         for r in results
