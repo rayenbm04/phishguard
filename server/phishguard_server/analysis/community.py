@@ -44,6 +44,8 @@ SUBDOMAIN_HOSTS = {
     "netlify.app", "vercel.app", "pages.dev", "workers.dev", "web.app", "firebaseapp.com",
     "herokuapp.com", "glitch.me", "r2.dev", "duckdns.org", "ngrok.io", "ngrok-free.app",
     "godaddysites.com", "square.site", "webflow.io", "framer.website", "replit.app",
+    "appspot.com", "cloudfunctions.net", "azurewebsites.net", "onrender.com", "fly.dev",
+    "pythonanywhere.com", "surge.sh", "translate.goog", "ipfs.io", "on.fleek.co",
 }  # fmt: skip
 OFFICIAL_DOMAINS = {d for brand in TUNISIAN_BRANDS for d in brand.official}
 
