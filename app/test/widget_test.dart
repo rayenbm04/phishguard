@@ -96,6 +96,27 @@ void main() {
     expect(prefs.getString('settings.themeMode'), 'dark');
   });
 
+  testWidgets('a second message can be checked after the first one', (tester) async {
+    final api = await pumpApp(tester);
+    await openAnalyze(tester);
+    for (final text in ['Premier message à vérifier', 'Deuxième message à vérifier']) {
+      await tester.enterText(find.byKey(const Key('messageField')), text);
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('checkButton')));
+      await settle(tester);
+      expect(find.byKey(const Key('verdict-FRAUDULENT')), findsOneWidget);
+
+      final again = find.byKey(const Key('checkAnother'), skipOffstage: false);
+      await tester.ensureVisible(again);
+      await tester.pumpAndSettle();
+      await tester.tap(again);
+      await settle(tester);
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(api.bodies, hasLength(2));
+    expect((api.bodies.last['message'] as Map)['text'], 'Deuxième message à vérifier');
+  });
+
   testWidgets('type a message, check it, see the verdict (SD1)', (tester) async {
     final api = await pumpApp(tester);
     await openAnalyze(tester);
