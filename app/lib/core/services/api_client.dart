@@ -53,7 +53,7 @@ class ApiClient {
   static const defaultBaseUrl =
       String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:8000');
 
-  static const appVersion = '1.2.0';
+  static const appVersion = '1.3.0';
 
   final Dio _dio;
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -43,6 +45,7 @@ class _AnalyzeScreenState extends ConsumerState<AnalyzeScreen> {
 
   @override
   void dispose() {
+    _doubleTapGuard?.cancel();
     _text.dispose();
     _focus.dispose();
     super.dispose();
@@ -75,17 +78,22 @@ class _AnalyzeScreenState extends ConsumerState<AnalyzeScreen> {
     ref.read(draftProvider.notifier).replace(text);
   }
 
-  /// True while the analysis screen opened by Check is on top: a second tap
-  /// (or a double tap) must not start the same check twice.
+  /// True for a moment after Check: a double tap must not start the same check twice.
+  ///
+  /// Not tied to the end of the push: the analysis screen is replaced by the result,
+  /// so that push never completes and the next message could never be checked.
   bool _checking = false;
+  Timer? _doubleTapGuard;
 
-  Future<void> _check() async {
+  void _check() {
     final draft = ref.read(draftProvider);
     if (_checking || draft.isEmpty) return;
     _checking = true;
+    _doubleTapGuard?.cancel();
+    _doubleTapGuard = Timer(const Duration(milliseconds: 800), () => _checking = false);
     _focus.unfocus();
-    try {
-      await context.push(
+    unawaited(
+      context.push(
         AppRoutes.analysis,
         extra: CheckRequest(
           text: draft.text,
@@ -98,10 +106,8 @@ class _AnalyzeScreenState extends ConsumerState<AnalyzeScreen> {
                 : ContentKind.text,
           },
         ),
-      );
-    } finally {
-      _checking = false;
-    }
+      ),
+    );
   }
 
   @override

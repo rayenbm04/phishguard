@@ -2,16 +2,16 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
-## Non publié — PhishGuard apprend des arnaques passées
+## v1.3 — Résultat plus court, PhishGuard apprend des arnaques passées
+- L'écran de résultat ne montre plus que l'essentiel : le verdict (jauge, niveau, consigne) et ce qu'il faut faire, avec le contact officiel de la marque imitée.
+- Tout le reste (résumé, règle qui a décidé, raisons et preuves, signes vérifiés, message analysé surligné) est sur un écran « Détails de l'analyse », ouvert par « Voir les détails ».
+- Corrigé : après une première vérification, un nouveau message collé n'était plus analysé (le bouton « Vérifier » restait bloqué).
 - Résultat : plus de conseil « signaler à l'ANCS » ni de carte vers www.ancs.tn ; seul le site officiel de la marque imitée est proposé.
 - Serveur : un lien confirmé dangereux par Google Safe Browsing ou VirusTotal est retenu ; le même site est ensuite bloqué même si ces services ne répondent pas.
 - Serveur : les arnaques signalées par les utilisateurs et approuvées par l'équipe (`python -m phishguard_server.review`) servent de référence ; un message presque identique est signalé.
 - Trois nouvelles collections Firestore : `known_links`, `known_texts`, `scam_reviews`. Rien n'entre dans les textes connus sans relecture humaine.
 - `evaluate --seed` mesure le gain avec des textes connus pris dans un autre jeu que celui mesuré.
-
-## Non publié — Résultat plus court
-- L'écran de résultat ne montre plus que l'essentiel : le verdict (jauge, niveau, consigne) et ce qu'il faut faire, avec le contact officiel de la marque imitée.
-- Tout le reste (résumé, règle qui a décidé, raisons et preuves, signes vérifiés, message analysé surligné) est sur un écran « Détails de l'analyse », ouvert par « Voir les détails ».
+- Le serveur prend le même numéro de version que l'app (1.3.0, visible sur `/health`).
 
 ## v1.2 — Refonte de l'interface
 - Nouveau design system : palette navy / bleu, police Inter (Noto Sans Arabic pour l'arabe), rayons 8/12/16/24, une seule ombre de carte.

@@ -51,6 +51,10 @@ def test_link_key_keeps_the_site_or_the_exact_page():
     assert link_key("bit.ly/3xYz") == "url:bit.ly/3xYz"
     assert link_key("https://poste.tn/fake") == "url:poste.tn/fake"  # Official site.
     assert link_key("https://colis-tn.netlify.app/x") == "host:colis-tn.netlify.app"
+    # Google's own test page for Safe Browsing: never the whole of appspot.com.
+    assert link_key("http://testsafebrowsing.appspot.com/s/phishing.html") == (
+        "host:testsafebrowsing.appspot.com"
+    )
 
 
 def test_a_blacklisted_link_is_learned_and_caught_without_the_blacklist(stores):
