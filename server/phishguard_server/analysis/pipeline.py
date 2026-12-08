@@ -13,6 +13,7 @@ from ..models import AnalyseRequest, Verdict
 from .cache import ReputationCache
 from .clients import RdapClient, SafeBrowsingClient, VirusTotalClient
 from .clues import ClueExtractor, Clues, ClueType
+from .community import CommunityIntel
 from .contacts import OfficialContactDirectory
 from .domain_check import DomainCheck
 from .evidence import Evidence
@@ -41,6 +42,8 @@ class AnalysisPipeline:
         )
         self.domains = DomainCheck(RdapClient(http))
         self.known_scams = KnownScamMatcher()
+        # Empty until main.py gives it the database (lists learned from past scams).
+        self.community = CommunityIntel()
         self.text_check = TextHeuristicCheck()
         self.rules = SafetyRules()
         self.indicators = IndicatorReport()
@@ -60,8 +63,11 @@ class AnalysisPipeline:
             evidence.append(self.guard.evidence(found))
 
         clues = self.extractor.extract(text, request.source_app)
+        await self.community.refresh_if_old()
         evidence += self.known_scams.run(text)
+        evidence += self.community.check_text(text)
         evidence += self.text_check.run(text, clues)
+        evidence += self.community.check_links(clues)
         evidence += await self._network_checks(clues)
 
         has_links = bool(clues.links)
@@ -80,6 +86,8 @@ class AnalysisPipeline:
         )
         if self.explainer.last_error:
             log.warning("AI explanation not used: %s", self.explainer.last_error)
+        # After the explanation, so saving a new scam link never eats the time budget.
+        await self.community.learn(evidence)
         return Verdict(
             id=str(uuid4()),
             level=decision.level,
