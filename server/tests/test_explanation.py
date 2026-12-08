@@ -111,7 +111,10 @@ def test_ai_down_falls_back_to_templates():
     verdict, p = run(web, PARCEL)
     assert verdict.level == VerdictLevel.FRAUDULENT
     assert "HTTP 503" in p.explainer.last_error
-    assert any(a.official_contact == "https://www.ancs.tn" for a in verdict.advice)
+    # Only the imitated brand's official site, never "visit the ANCS".
+    assert [a.official_contact for a in verdict.advice if a.official_contact] == [
+        "https://www.poste.tn"
+    ]
 
 
 def test_without_llm_key_the_ai_is_not_called():

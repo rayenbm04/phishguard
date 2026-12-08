@@ -3,6 +3,7 @@
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
 ## Non publié — PhishGuard apprend des arnaques passées
+- Résultat : plus de conseil « signaler à l'ANCS » ni de carte vers www.ancs.tn ; seul le site officiel de la marque imitée est proposé.
 - Serveur : un lien confirmé dangereux par Google Safe Browsing ou VirusTotal est retenu ; le même site est ensuite bloqué même si ces services ne répondent pas.
 - Serveur : les arnaques signalées par les utilisateurs et approuvées par l'équipe (`python -m phishguard_server.review`) servent de référence ; un message presque identique est signalé.
 - Trois nouvelles collections Firestore : `known_links`, `known_texts`, `scam_reviews`. Rien n'entre dans les textes connus sans relecture humaine.
