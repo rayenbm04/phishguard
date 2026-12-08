@@ -102,20 +102,35 @@ def firestore_client(service_account: str) -> Any:
     return firestore.client(app)
 
 
+COLLECTIONS = (
+    "verdicts",  # One line per analysis: level and score, never the message.
+    "feedback",  # Ratings and "this is a scam" reports.
+    "scam_candidates",  # Masked texts reported as scams, waiting for the team's review.
+    "scam_reviews",  # The team's decision on each candidate (approved or rejected).
+    "known_texts",  # Approved scam texts: new messages are compared with them.
+    "known_links",  # Links of confirmed scams (learned from Safe Browsing / VirusTotal).
+)
+
+
 class Stores:
-    """The three collections of the server (SD6: FeedbackRepository and KnownScamRepository)."""
+    """The collections of the server (SD6: FeedbackRepository and KnownScamRepository)."""
+
+    verdicts: Store
+    feedback: Store
+    scam_candidates: Store
+    scam_reviews: Store
+    known_texts: Store
+    known_links: Store
 
     def __init__(self, data_dir: Path, firestore: Any = None) -> None:
-        if firestore is not None:
-            self.backend = "firestore"
-            self.verdicts: Store = FirestoreStore(firestore, "verdicts")
-            self.feedback: Store = FirestoreStore(firestore, "feedback")
-            self.scam_candidates: Store = FirestoreStore(firestore, "scam_candidates")
-        else:
-            self.backend = "files"
-            self.verdicts = JsonlStore(data_dir / "verdicts.jsonl")
-            self.feedback = JsonlStore(data_dir / "feedback.jsonl")
-            self.scam_candidates = JsonlStore(data_dir / "scam_candidates.jsonl")
+        self.backend = "firestore" if firestore is not None else "files"
+        for name in COLLECTIONS:
+            store: Store = (
+                FirestoreStore(firestore, name)
+                if firestore is not None
+                else JsonlStore(data_dir / f"{name}.jsonl")
+            )
+            setattr(self, name, store)
 
     @classmethod
     def from_settings(cls, data_dir: Path, service_account: str) -> "Stores":
