@@ -1,6 +1,6 @@
 # Firebase (Firestore) comme base de données du serveur
 
-Le serveur garde six collections dans Firestore au lieu de fichiers (perdus à chaque
+Le serveur garde huit collections dans Firestore au lieu de fichiers (perdus à chaque
 redéploiement sur Render). L'application ne change pas : pas de compte, pas de clé Firebase
 dans l'APK, l'historique reste sur le téléphone. Seul le serveur parle à Firebase.
 
@@ -11,6 +11,8 @@ dans l'APK, l'historique reste sur le téléphone. Seul le serveur parle à Fire
 | `scam_candidates` | texte **masqué** d'un message signalé comme arnaque, à relire | numéros personnels |
 | `scam_reviews` | décision de l'équipe sur chaque signalement (approuvé / rejeté) | le message |
 | `known_texts` | textes masqués d'arnaques **approuvés par l'équipe** | numéros personnels |
+| `training_examples` | messages masqués **étiquetés** (arnaque / légitime) qui entraînent le LLM de décision, avec leur partition `train` / `test` | numéros personnels |
+| `model_versions` | chaque modèle entraîné : date, jeu utilisé, résultats sur `test` | les messages |
 | `known_links` | site (ou page exacte sur un site partagé) d'une arnaque confirmée par Safe Browsing ou VirusTotal | le message, la partie `?…` du lien |
 
 ## Mise en place (une fois, ~10 minutes, gratuit : offre Spark)

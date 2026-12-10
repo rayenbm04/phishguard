@@ -19,6 +19,8 @@ class FakeWeb:
     llm_reply: dict | str | None = None  # What the fake AI answers (dict = JSON object).
     llm_prompts: list[str] = field(default_factory=list)
     busy_models: set[str] = field(default_factory=set)  # Gemini models answering 503.
+    model_p: float | str = 0.02  # What the decision model answers (a str = a broken answer).
+    model_texts: list[str] = field(default_factory=list)  # Texts the decision model received.
     calls: list[str] = field(default_factory=list)
 
     def handler(self, request: httpx.Request) -> httpx.Response:
@@ -53,6 +55,14 @@ class FakeWeb:
                 return httpx.Response(404)
             events = [{"eventAction": "registration", "eventDate": self.created[domain]}]
             return httpx.Response(200, json={"events": events})
+        if host == "decision.test":
+            self.calls.append("model")
+            if "model" in self.fail:
+                return httpx.Response(503)
+            self.model_texts.append(json.loads(request.content)["text"])
+            return httpx.Response(
+                200, json={"scam_probability": self.model_p, "model_version": "v-test"}
+            )
         if "generativelanguage" in host:
             self.calls.append("llm")
             model = request.url.path.split("/models/")[-1].split(":")[0]
@@ -69,12 +79,16 @@ class FakeWeb:
         return httpx.Response(500)
 
 
-def pipeline(web: FakeWeb, keys: bool = True, llm: bool = False) -> AnalysisPipeline:
+def pipeline(
+    web: FakeWeb, keys: bool = True, llm: bool = False, model: bool = False
+) -> AnalysisPipeline:
     settings = Settings(
         safe_browsing_key="test" if keys else "",
         virustotal_key="test" if keys else "",
         llm_provider="gemini",
         llm_api_key="test" if llm else "",
+        decision_model_url="https://decision.test" if model else "",
+        decision_languages="en,fr,ar",
     )
     http = httpx.AsyncClient(transport=httpx.MockTransport(web.handler))
     return AnalysisPipeline(settings, http)
