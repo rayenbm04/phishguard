@@ -1,4 +1,4 @@
-# Hugging Face Space (SDK: Docker). CPU only: the free "CPU basic" hardware is enough.
+# For a Docker host (Docker Spaces are paid on Hugging Face; the free Space uses the Gradio SDK).
 FROM python:3.11-slim
 
 RUN useradd -m -u 1000 user
@@ -9,8 +9,8 @@ WORKDIR /home/user/app
 # PyTorch for CPU (much smaller than the default GPU build).
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 COPY --chown=user requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt gradio
 COPY --chown=user app.py .
 
 EXPOSE 7860
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]
+CMD ["python", "app.py"]

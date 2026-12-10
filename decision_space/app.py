@@ -1,6 +1,7 @@
-"""PhishGuard decision model API, run by a Hugging Face Space (Docker, CPU).
+"""PhishGuard decision model API, run by a free Hugging Face Space (Gradio SDK, CPU basic).
 
 POST /predict {"text": "..."} -> {"scam_probability": 0.97, "model_version": "v20261210-1200"}
+The Space page (/) also shows a small test form, handy for a demo.
 
 Settings (Space > Settings > Variables and secrets):
 - MODEL_ID: the fine-tuned model on the Hub (training/finetune_decision.py --push ...).
@@ -14,7 +15,9 @@ import os
 import secrets
 from contextlib import asynccontextmanager
 
+import gradio as gr
 import torch
+import uvicorn
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
@@ -43,7 +46,6 @@ class PredictRequest(BaseModel):
     text: str = Field(min_length=1, max_length=5000)
 
 
-@app.get("/")
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "model": MODEL_ID, "model_version": state.get("version")}
@@ -53,9 +55,34 @@ def health() -> dict:
 def predict(body: PredictRequest, authorization: str = Header(default="")) -> dict:
     if API_TOKEN and not secrets.compare_digest(authorization, f"Bearer {API_TOKEN}"):
         raise HTTPException(status_code=401, detail="Invalid token")
+    return {"scam_probability": scam_probability(body.text), "model_version": state["version"]}
+
+
+def scam_probability(text: str) -> float:
     tokenizer, model = state["tokenizer"], state["model"]
-    inputs = tokenizer(body.text, truncation=True, max_length=MAX_LENGTH, return_tensors="pt")
+    inputs = tokenizer(text, truncation=True, max_length=MAX_LENGTH, return_tensors="pt")
     with torch.inference_mode():
         logits = model(**inputs).logits.float()
-    probability = torch.softmax(logits, dim=-1)[0, 1].item()
-    return {"scam_probability": round(probability, 4), "model_version": state["version"]}
+    return round(torch.softmax(logits, dim=-1)[0, 1].item(), 4)
+
+
+def demo_answer(text: str) -> str:
+    if not text.strip():
+        return "Paste a message first."
+    p = scam_probability(text[:5000])
+    return f"Scam probability: {round(p * 100)} % (model {state['version']})"
+
+
+demo = gr.Interface(
+    fn=demo_answer,
+    inputs=gr.Textbox(label="Message (personal numbers already masked)", lines=4),
+    outputs=gr.Textbox(label="Decision model"),
+    title="PhishGuard decision model",
+    description="Only the probability. In PhishGuard, fixed safety rules keep the last word.",
+    flagging_mode="never",
+)
+app = gr.mount_gradio_app(app, demo, path="/")
+
+if __name__ == "__main__":
+    # A Gradio Space runs "python app.py" and expects a web server on port 7860.
+    uvicorn.run(app, host="0.0.0.0", port=7860)
