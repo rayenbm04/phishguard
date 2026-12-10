@@ -22,3 +22,7 @@ dist/
 
 # Données du serveur (verdicts, avis, signalements)
 server/var/
+
+# Entraînement du LLM de décision (exports de la base, modèles)
+training/data/
+training/out/

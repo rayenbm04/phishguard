@@ -7,7 +7,9 @@ enum DecisionRule {
   hiddenInstructions('HIDDEN_INSTRUCTIONS'),
   checkFailed('CHECK_FAILED'),
   noLinkWithSigns('NO_LINK_WITH_SIGNS'),
-  noWarningSign('NO_WARNING_SIGN');
+  noWarningSign('NO_WARNING_SIGN'),
+  decisionModel('DECISION_MODEL'),
+  modelNotSure('MODEL_NOT_SURE');
 
   const DecisionRule(this.code);
   final String code;

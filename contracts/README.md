@@ -11,7 +11,8 @@ et un verdict enregistré avant v1.1 se lit toujours (champs absents = vides).
 
 - `decidedBy` : la règle fixe qui a donné le niveau (`BLACKLISTED_LINK`, `LOOKALIKE_ON_RISKY_SITE`,
   `HIGH_SCORE`, `MEDIUM_SCORE`, `HIDDEN_INSTRUCTIONS`, `CHECK_FAILED`, `NO_LINK_WITH_SIGNS`,
-  `NO_WARNING_SIGN`).
+  `NO_WARNING_SIGN`, et depuis le LLM de décision `DECISION_MODEL`, `MODEL_NOT_SURE`).
+  Une app qui ne connaît pas une règle n'affiche simplement pas la ligne « décidé par ».
 - `indicators` : chaque signe d'alerte vérifié (12, voir `server/phishguard_server/analysis/indicators.py`),
   avec `status` (`DETECTED`, `NOT_DETECTED`, `UNAVAILABLE`, `NOT_APPLICABLE`), `severity`,
   `points` ajoutés au score, `source`, `detail` et `matches` : les passages exacts du message
