@@ -85,7 +85,7 @@ too slow or not enabled for the language, the rules decide exactly as they did w
 | `GET` | `/health` | Status, version and storage backend |
 | `POST` | `/analyse` | `AnalyseRequest` → `Verdict` (level, risk score, reasons, advice, `decidedBy`, indicators) |
 | `POST` | `/feedback` | 1–5 star rating and/or scam report (masked text only with a report) |
-| `GET` | `/stats` | Verdicts by level, average rating, helpful rate, scams reported after a `SAFE` verdict |
+| `GET` | `/stats` | Verdicts by level and by deciding rule, decision-model usage (answers, decisions, versions), average rating, helpful rate, scams reported after a `SAFE` verdict |
 
 Models are in `phishguard_server/models.py`; the JSON examples shared with the app tests
 are in [`../contracts/`](../contracts/README.md).
@@ -97,7 +97,7 @@ Firestore (production) or JSON Lines files (local runs and tests) behind the sam
 
 | Collection | Content | Never stored |
 | --- | --- | --- |
-| `verdicts` | id, level, score, date, language | the message |
+| `verdicts` | id, level, score, date, language, deciding rule, decision-model probability and version | the message |
 | `feedback` | rating, comment, scam report flag | the message |
 | `scam_candidates` | masked text of reported scams, awaiting review | personal numbers |
 | `scam_reviews` | team decision on each report | the message |
@@ -134,7 +134,7 @@ measured, so the gain of `CommunityIntel` is measured without leakage.
 .venv\Scripts\python -m ruff format --check .
 ```
 
-97 tests. No test calls Google, VirusTotal, RDAP or an LLM: `tests/fakes.py` simulates them
+99 tests. No test calls Google, VirusTotal, RDAP or an LLM: `tests/fakes.py` simulates them
 with an `httpx.MockTransport`, including failures, timeouts and malformed answers.
 
 ## Deployment
