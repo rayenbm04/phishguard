@@ -109,6 +109,8 @@ COLLECTIONS = (
     "scam_reviews",  # The team's decision on each candidate (approved or rejected).
     "known_texts",  # Approved scam texts: new messages are compared with them.
     "known_links",  # Links of confirmed scams (learned from Safe Browsing / VirusTotal).
+    "training_examples",  # Labelled, masked texts that train the decision model.
+    "model_versions",  # Each trained decision model: date, data used, test results.
 )
 
 
@@ -121,6 +123,8 @@ class Stores:
     scam_reviews: Store
     known_texts: Store
     known_links: Store
+    training_examples: Store
+    model_versions: Store
 
     def __init__(self, data_dir: Path, firestore: Any = None) -> None:
         self.backend = "firestore" if firestore is not None else "files"

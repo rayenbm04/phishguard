@@ -370,6 +370,8 @@
   "ruleCheckFailed": "A check could not run, so PhishGuard does not say “safe”.",
   "ruleNoLinkWithSigns": "There is no link to check, but the words or a request to call or pay are a warning.",
   "ruleNoWarningSign": "No check found a warning sign.",
+  "ruleDecisionModel": "PhishGuard's trained model recognises this message as a scam.",
+  "ruleModelNotSure": "No check found a warning sign, but PhishGuard's trained model is not sure enough to say “safe”.",
   "indDangerousLink": "Dangerous link",
   "indDangerousLinkHelp": "The link is on a list of phishing or malware sites (Google Safe Browsing, VirusTotal).",
   "indLookalikeLink": "Imitated brand",

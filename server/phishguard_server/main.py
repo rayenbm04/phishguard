@@ -31,7 +31,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         llm = app.state.pipeline.explainer.llm
         logging.getLogger("uvicorn.error").info(
             "PhishGuard %s | storage: %s | Safe Browsing key: %s | VirusTotal key: %s | "
-            "AI: %s (%s), key: %s | known scam links: %d, texts: %d",
+            "AI: %s (%s), key: %s | decision model: %s | known scam links: %d, texts: %d",
             __version__,
             app.state.stores.backend,
             "set" if settings.safe_browsing_key else "MISSING",
@@ -39,6 +39,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             llm.provider,
             llm.model,
             "set" if llm.enabled else "MISSING",
+            f"on ({settings.decision_languages})" if settings.decision_model_url else "off",
             len(community.links),
             len(community.texts),
         )

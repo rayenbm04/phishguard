@@ -10,7 +10,8 @@
     python -m phishguard_server.review --summary        # how much has been learned
 
 Approved texts go to the known_texts collection: new messages that are the same, or almost,
-are flagged at once. Rejected reports are remembered, so they are never shown again.
+are flagged at once. They also become training examples for the decision model.
+Rejected reports are remembered, so they are never shown again.
 It uses the same database as the server (Firestore when FIREBASE_SERVICE_ACCOUNT is set).
 """
 
@@ -23,6 +24,7 @@ from typing import Any
 
 from .analysis.community import MIN_WORDS, link_key, text_id, text_tokens
 from .config import Settings
+from .dataset import add_examples, make_example
 from .storage import Stores
 
 
@@ -58,6 +60,11 @@ def decide(stores: Stores, candidate: dict[str, Any], approve: bool) -> str:
     if approve and add_text(stores, candidate["maskedText"], "user report") is None:
         approve = False  # Too short: nothing could be matched with it.
     decision = "approved" if approve else "rejected"
+    if approve:
+        # An approved report is also a labelled example for the next training of the model.
+        add_examples(
+            stores, [make_example(candidate["maskedText"], "scam", "user report", "team review")]
+        )
     stores.scam_reviews.append({"id": id_, "decision": decision, "reviewedAt": _now()})
     return decision
 
