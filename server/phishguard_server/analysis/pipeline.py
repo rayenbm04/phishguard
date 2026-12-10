@@ -15,6 +15,7 @@ from .clients import RdapClient, SafeBrowsingClient, VirusTotalClient
 from .clues import ClueExtractor, Clues, ClueType
 from .community import CommunityIntel
 from .contacts import OfficialContactDirectory
+from .decision_model import DecisionModelCheck, DecisionModelClient, parse_languages
 from .domain_check import DomainCheck
 from .evidence import Evidence
 from .explainer import LLMExplainer
@@ -45,6 +46,12 @@ class AnalysisPipeline:
         # Empty until main.py gives it the database (lists learned from past scams).
         self.community = CommunityIntel()
         self.text_check = TextHeuristicCheck()
+        # The trained decision LLM; its answer is weighed by SafetyRules, never trusted alone.
+        self.decision = DecisionModelCheck(
+            DecisionModelClient(http, settings.decision_model_url, settings.decision_model_token),
+            settings.decision_timeout,
+            parse_languages(settings.decision_languages),
+        )
         self.rules = SafetyRules()
         self.indicators = IndicatorReport()
         self.contacts = OfficialContactDirectory()
@@ -68,7 +75,11 @@ class AnalysisPipeline:
         evidence += self.community.check_text(text)
         evidence += self.text_check.run(text, clues)
         evidence += self.community.check_links(clues)
-        evidence += await self._network_checks(clues)
+        # Link checks and the decision model run at the same time.
+        network, model = await asyncio.gather(
+            self._network_checks(clues), self.decision.run(text, request.message.language)
+        )
+        evidence += network + model
 
         has_links = bool(clues.links)
         asks = bool(clues.of(ClueType.PHONE) or clues.of(ClueType.AMOUNT))

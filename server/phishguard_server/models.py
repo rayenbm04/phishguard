@@ -38,6 +38,8 @@ class DecisionRule(str, Enum):
     CHECK_FAILED = "CHECK_FAILED"  # A check could not run: never "safe".
     NO_LINK_WITH_SIGNS = "NO_LINK_WITH_SIGNS"  # No link, but warning words or a call/payment.
     NO_WARNING_SIGN = "NO_WARNING_SIGN"  # Nothing found.
+    DECISION_MODEL = "DECISION_MODEL"  # The trained decision model is confident it is a scam.
+    MODEL_NOT_SURE = "MODEL_NOT_SURE"  # Rules found nothing, but the model is not sure it is safe.
 
 
 class IndicatorStatus(str, Enum):
