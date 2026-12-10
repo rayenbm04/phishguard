@@ -57,6 +57,8 @@ extension IndicatorText on AppLocalizations {
         DecisionRule.checkFailed => ruleCheckFailed,
         DecisionRule.noLinkWithSigns => ruleNoLinkWithSigns,
         DecisionRule.noWarningSign => ruleNoWarningSign,
+        DecisionRule.decisionModel => ruleDecisionModel,
+        DecisionRule.modelNotSure => ruleModelNotSure,
       };
 }
 

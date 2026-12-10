@@ -191,6 +191,8 @@
   "ruleCheckFailed": "تعذّر إجراء أحد الفحوص، لذلك لا يقول PhishGuard «آمن».",
   "ruleNoLinkWithSigns": "لا يوجد رابط لفحصه، لكن الكلمات أو طلب الاتصال أو الدفع علامة تحذير.",
   "ruleNoWarningSign": "لم يجد أي فحص علامة تحذير.",
+  "ruleDecisionModel": "يتعرّف نموذج PhishGuard المُدرَّب على هذه الرسالة كاحتيال.",
+  "ruleModelNotSure": "لم يجد أي فحص علامة تحذير، لكن نموذج PhishGuard المُدرَّب ليس متأكدًا بما يكفي ليقول «آمن».",
   "indDangerousLink": "رابط خطير",
   "indDangerousLinkHelp": "الرابط مدرج في قائمة مواقع التصيّد أو البرمجيات الخبيثة (Google Safe Browsing، VirusTotal).",
   "indLookalikeLink": "علامة مقلَّدة",
