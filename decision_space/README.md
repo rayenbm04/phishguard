@@ -2,13 +2,18 @@
 
 Small API that serves the fine-tuned PhishGuard decision model
 ([`../training`](../training/README.md)). The analysis server calls it for every message in an
-enabled language; a test form on `/` is handy for demos.
+enabled language. Its home page is a live usage dashboard: every prediction made for the
+server appears within 2 seconds, with its probability, latency and the device used.
 
 | Endpoint | Description |
 | --- | --- |
 | `GET /health` | Model id, model version and device (`cuda` or `cpu`) |
 | `POST /predict` | `{"text": "..."}` → `{"scam_probability": 0.97, "model_version": "v20261210-2022"}` |
-| `GET /` | Gradio test form |
+| `GET /stats` | Calls served (server / test form), average latency, device, last 25 calls |
+| `GET /` | Gradio page: **Live usage** dashboard and **Try it** form |
+
+Usage is kept in memory only and resets when the service restarts; the texts it shows are
+already masked by the app.
 
 The model is loaded once at startup: in fp16 on an NVIDIA GPU when PyTorch sees one, otherwise
 in fp32 on the CPU (about 2 GB of RAM). When `API_TOKEN` is set, `/predict` requires

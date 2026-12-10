@@ -83,6 +83,10 @@ async def analyse(
         "riskScore": verdict.risk_score,
         "checkedAt": verdict.checked_at.isoformat(),
         "language": request.message.language.value,
+        # Which rule set the level, and what the decision model answered: the audit trail
+        # that shows when the trained model was used and when it decided.
+        "decidedBy": verdict.decided_by.value if verdict.decided_by else None,
+        "decisionModel": verdict._decision_model,
     }
     try:
         # Firestore is a network call: off the event loop.

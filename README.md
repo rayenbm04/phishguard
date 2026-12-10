@@ -42,6 +42,8 @@ with a design that generalises to any market.
 - **Learns under human control.** Links confirmed by Google Safe Browsing or VirusTotal are
   remembered automatically; user-reported scams enter the knowledge base and the training set
   only after team review, which guards against data poisoning.
+- **Auditable model usage.** Every verdict records which rule decided and what the decision
+  LLM answered; the model service shows each prediction live on a usage dashboard.
 - **Measured, not claimed.** Reproducible offline evaluation, dated online evaluation, and a
   model test split that is fixed by message campaign so near-duplicates cannot leak into it.
 
@@ -138,7 +140,7 @@ A signed APK is attached to every [release](https://github.com/rayenbm04/phishgu
 | Check | Command |
 | --- | --- |
 | App static analysis and tests (81 test cases) | `cd app; flutter analyze; flutter test` |
-| Server tests (97), lint and format | `cd server; pytest -q; ruff check .; ruff format --check .` |
+| Server tests (99), lint and format | `cd server; pytest -q; ruff check .; ruff format --check .` |
 | Detection accuracy on a labelled set | `python -m phishguard_server.evaluate [file] [--online]` |
 
 All external services (Google Safe Browsing, VirusTotal, RDAP, LLMs, decision model) are faked
