@@ -38,6 +38,13 @@ class Settings:
     data_dir: Path = Path(__file__).resolve().parents[1] / "var"
     # Firebase service account key (JSON text or base64): Firestore keeps the data instead.
     firebase_service_account: str = ""
+    # Trained decision model (a Hugging Face Space, training/README.md). Empty: rules only.
+    decision_model_url: str = ""
+    decision_model_token: str = ""
+    # Its answer is waited for this long, in parallel with the link checks.
+    decision_timeout: float = 4.0
+    # Languages it is used for: only those with enough training examples (see its test results).
+    decision_languages: str = "en"
 
     @classmethod
     def load(cls, env_file: Path = ENV_FILE) -> "Settings":
@@ -55,4 +62,7 @@ class Settings:
             llm_api_key=get("LLM_API_KEY"),
             llm_model=get("LLM_MODEL"),
             firebase_service_account=get("FIREBASE_SERVICE_ACCOUNT"),
+            decision_model_url=get("DECISION_MODEL_URL"),
+            decision_model_token=get("DECISION_MODEL_TOKEN"),
+            decision_languages=get("DECISION_LANGUAGES") or cls.decision_languages,
         )

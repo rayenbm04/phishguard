@@ -191,6 +191,8 @@
   "ruleCheckFailed": "Un contrôle n’a pas pu être fait : PhishGuard ne dit donc pas « sûr ».",
   "ruleNoLinkWithSigns": "Il n’y a pas de lien à vérifier, mais les mots ou une demande d’appel ou de paiement alertent.",
   "ruleNoWarningSign": "Aucun contrôle n’a trouvé de signe d’alerte.",
+  "ruleDecisionModel": "Le modèle entraîné de PhishGuard reconnaît ce message comme une arnaque.",
+  "ruleModelNotSure": "Aucun contrôle n’a trouvé de signe d’alerte, mais le modèle entraîné de PhishGuard n’est pas assez sûr pour dire « sûr ».",
   "indDangerousLink": "Lien dangereux",
   "indDangerousLinkHelp": "Le lien figure sur une liste de sites d’hameçonnage ou de logiciels malveillants (Google Safe Browsing, VirusTotal).",
   "indLookalikeLink": "Marque imitée",
