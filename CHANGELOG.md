@@ -2,6 +2,13 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
+## Non publié — Deux LLM : un qui décide, un qui explique
+- Serveur : un **LLM de décision** (Qwen2.5-0.5B affiné avec LoRA, servi par un Space Hugging Face) donne la probabilité qu'un message soit une arnaque. Les règles fixes gardent le dernier mot : il peut rendre un verdict plus sévère, jamais plus doux, et ne contredit jamais un lien sur liste noire. Sans lui, les règles décident seules, comme avant.
+- Le LLM qui explique (Groq) ne change pas.
+- Base d'entraînement dans Firestore : `training_examples` (messages masqués étiquetés, partition `train` / `test` fixe) et `model_versions`. `python -m phishguard_server.dataset` l'alimente et l'exporte ; les signalements approuvés y entrent aussi.
+- Jeu de départ de 6 466 messages publics masqués et dédoublonnés (`training_seed.jsonl`), entraînement sur Colab (`training/`), API du modèle (`decision_space/`).
+- Deux nouvelles règles affichées dans « Détails de l'analyse » : décidé par le modèle entraîné, ou modèle pas assez sûr pour dire « sûr ».
+
 ## v1.3 — Résultat plus court, PhishGuard apprend des arnaques passées
 - L'écran de résultat ne montre plus que l'essentiel : le verdict (jauge, niveau, consigne) et ce qu'il faut faire, avec le contact officiel de la marque imitée.
 - Tout le reste (résumé, règle qui a décidé, raisons et preuves, signes vérifiés, message analysé surligné) est sur un écran « Détails de l'analyse », ouvert par « Voir les détails ».

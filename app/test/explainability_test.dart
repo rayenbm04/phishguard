@@ -42,6 +42,12 @@ Finder get page => find.byType(Scrollable).first;
 
 void main() {
   group('Verdict explainability fields', () {
+    test('the rules of the decision model are known, an unknown rule is ignored', () {
+      expect(DecisionRule.tryParse('DECISION_MODEL'), DecisionRule.decisionModel);
+      expect(DecisionRule.tryParse('MODEL_NOT_SURE'), DecisionRule.modelNotSure);
+      expect(DecisionRule.tryParse('A_FUTURE_RULE'), isNull);
+    });
+
     test('the example verdict carries the rule and the indicators', () {
       final verdict = exampleVerdict();
       expect(verdict.decidedBy, DecisionRule.blacklistedLink);

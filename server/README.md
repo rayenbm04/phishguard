@@ -36,18 +36,25 @@ RDAP (âge des domaines) ne demande pas de clé. Les domaines `.tn` n'ont pas de
    `TextHeuristicCheck` cherche les signes dans les mots (code secret demandé, frais à payer,
    menace de blocage, cadeau, « j'ai changé de numéro », urgence).
 4. En parallèle (5 s max) :
+   - `DecisionModelCheck` : le **LLM de décision** affiné sur notre base (Space Hugging Face,
+     4 s max) donne la probabilité d'arnaque ; voir `../training/README.md` ;
    - `LinkReputationCheck` : Google Safe Browsing, puis VirusTotal seulement si le lien n'est pas
      listé ; résultats gardés 6 h dans `ReputationCache` ;
    - `DomainCheck` : âge du domaine (RDAP), imitation d'une marque tunisienne, extension risquée,
      lien raccourci, adresse IP.
-5. `SafetyRules` décide (jamais l'IA) :
-   - lien sur liste noire → `FRAUDULENT` ;
+5. `SafetyRules` décide, avec le LLM de décision mais jamais l'IA qui explique :
+   - lien sur liste noire → `FRAUDULENT`, quoi que dise le modèle ;
    - imitation d'une marque sur un site neuf ou risqué → `FRAUDULENT` ;
    - sinon le score de risque décide (≥ 70 `FRAUDULENT`, ≥ 35 `SUSPICIOUS`) ;
    - des instructions cachées pour l'IA → au moins `SUSPICIOUS` ;
    - un contrôle `FAILED` ne donne jamais `SAFE` → `UNSURE` ;
    - un message sans lien n'est `SAFE` que s'il ne montre aucun signe et ne demande ni appel
-     ni paiement ; sinon `UNSURE`.
+     ni paiement ; sinon `UNSURE` ;
+   - le LLM de décision peut rendre le niveau plus sévère (≥ 85 % `FRAUDULENT`, ≥ 50 %
+     `SUSPICIOUS`, règle `DECISION_MODEL`), jamais plus doux ; `SAFE` n'est gardé que s'il est
+     sûr à 85 % que c'est légitime, sinon `UNSURE` (`MODEL_NOT_SURE`) ;
+   - sans réponse du modèle (non configuré, endormi, langue non activée), les règles décident
+     seules, comme avant.
 6. `LLMExplainer` rédige le résumé, les 3 raisons et les conseils dans la langue du message.
    Il ne peut que reformuler : chaque raison doit citer une preuve, chaque contact vient de
    `OfficialContactDirectory`, les liens écrits par l'IA sont supprimés, le texte du message

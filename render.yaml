@@ -21,3 +21,10 @@ services:
       # Firestore keeps verdict statistics, feedback and reports across redeploys.
       - key: FIREBASE_SERVICE_ACCOUNT
         sync: false
+      # Trained decision model (training/README.md). Empty URL: fixed rules only.
+      - key: DECISION_MODEL_URL
+        sync: false
+      - key: DECISION_MODEL_TOKEN
+        sync: false
+      - key: DECISION_LANGUAGES
+        value: en
