@@ -105,3 +105,40 @@ def test_settings_default_to_rules_only():
     assert settings.decision_model_url == ""
     assert parse_languages(settings.decision_languages) == {Language.ENGLISH}
     assert parse_languages("fr, AR ,xx") == {Language.FRENCH, Language.ARABIC}
+
+
+def test_each_verdict_records_who_decided_and_what_the_model_said(stores):
+    from fastapi.testclient import TestClient
+
+    from phishguard_server.main import app, get_pipeline
+
+    before = app.dependency_overrides.get(get_pipeline)
+    app.dependency_overrides[get_pipeline] = lambda: pipeline(FakeWeb(model_p=0.97), model=True)
+    try:
+        client = TestClient(app)
+        for text in (HI_MUM, HARMLESS):
+            body = {
+                "message": {"text": text, "maskedItems": 0, "language": "en"},
+                "appVersion": "t",
+            }
+            verdict = client.post("/analyse", json=body).json()
+            assert "decisionModel" not in verdict  # Never sent to the app.
+        saved = stores.verdicts.all()
+        assert saved[0]["decidedBy"] == "DECISION_MODEL"
+        assert saved[0]["decisionModel"] == {"probability": 0.97, "version": "v-test"}
+        stats = client.get("/stats").json()
+        assert stats["decisionModel"]["answered"] == 2
+        assert stats["decisionModel"]["decided"] == 2
+        assert stats["decisionModel"]["versions"] == {"v-test": 2}
+        assert stats["verdicts"]["byDecidedBy"]["DECISION_MODEL"] == 2
+    finally:
+        if before is None:
+            app.dependency_overrides.pop(get_pipeline, None)
+        else:
+            app.dependency_overrides[get_pipeline] = before
+
+
+def test_without_the_model_the_record_says_so(stores):
+    p = pipeline(FakeWeb(fail={"model"}), model=True)
+    verdict = asyncio.run(p.run(request(HARMLESS, "en")))
+    assert verdict._decision_model is None

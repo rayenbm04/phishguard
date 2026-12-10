@@ -6,7 +6,7 @@ JSON uses camelCase keys so the Flutter app and the server read the same payload
 from datetime import datetime
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
 from pydantic.alias_generators import to_camel
 
 
@@ -111,6 +111,9 @@ class Verdict(ApiModel):
     # Explainability (added in v1.1, optional so older apps and saved verdicts still parse).
     decided_by: DecisionRule | None = None
     indicators: list[Indicator] = Field(default_factory=list)
+    # The decision model's answer for this message, kept by the server for its usage
+    # statistics (never sent to the app): {"probability": 0.97, "version": "v..."} or None.
+    _decision_model: dict | None = PrivateAttr(default=None)
 
 
 class Feedback(ApiModel):

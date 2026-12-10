@@ -30,7 +30,9 @@ def live_stats(verdicts: list[dict], feedback: list[dict]) -> dict[str, Any]:
             "total": len(verdicts),
             "byLevel": {level: by_level.get(level, 0) for level in LEVELS},
             "unsureRate": _ratio(by_level.get("UNSURE", 0), len(verdicts)),
+            "byDecidedBy": dict(Counter(v.get("decidedBy") or "unknown" for v in verdicts)),
         },
+        "decisionModel": _model_usage(verdicts),
         "feedback": {
             "total": len(feedback),
             "ratings": len(ratings),
@@ -40,6 +42,23 @@ def live_stats(verdicts: list[dict], feedback: list[dict]) -> dict[str, Any]:
             "reportedAsScam": len(reports),
             "missedScams": len(missed),
         },
+    }
+
+
+def _model_usage(verdicts: list[dict]) -> dict[str, Any]:
+    """How often the trained decision model answered, and how often it set the level."""
+    answered = [v for v in verdicts if isinstance(v.get("decisionModel"), dict)]
+    probabilities = [v["decisionModel"]["probability"] for v in answered]
+    decided = sum(v.get("decidedBy") == "DECISION_MODEL" for v in verdicts)
+    return {
+        "answered": len(answered),
+        "usageRate": _ratio(len(answered), len(verdicts)),
+        "decided": decided,
+        "notSureEnoughForSafe": sum(v.get("decidedBy") == "MODEL_NOT_SURE" for v in verdicts),
+        "averageProbability": round(sum(probabilities) / len(probabilities), 3)
+        if probabilities
+        else None,
+        "versions": dict(Counter(v["decisionModel"].get("version") for v in answered)),
     }
 
 
