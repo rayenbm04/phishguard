@@ -65,8 +65,8 @@ La collection `model_versions` garde chaque modèle : date, jeu utilisé, résul
 
 ## 5. Publier le Space (une fois)
 
-Voir `decision_space/README.md` : nouveau Space Docker, les 4 fichiers du dossier, la variable
-`MODEL_ID` et le secret `API_TOKEN`. Son adresse est `https://<utilisateur>-<nom-du-space>.hf.space`.
+Voir `decision_space/README.md` : nouveau Space **Gradio** (gratuit ; Docker est payant),
+`app.py` et `requirements.txt`, la variable `MODEL_ID` et le secret `API_TOKEN`. Son adresse est `https://<utilisateur>-<nom-du-space>.hf.space`.
 
 ## 6. Brancher le serveur
 
