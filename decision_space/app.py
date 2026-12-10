@@ -9,6 +9,7 @@ Settings (Space > Settings > Variables and secrets):
 - API_TOKEN (secret): when set, callers must send "Authorization: Bearer <API_TOKEN>";
   the PhishGuard server sends DECISION_MODEL_TOKEN.
 - HF_TOKEN (secret): only if the model repo is private.
+- DEVICE: "cuda" or "cpu"; by default the NVIDIA GPU when PyTorch sees one, else the CPU.
 """
 
 import os
@@ -26,6 +27,7 @@ MODEL_ID = os.environ.get("MODEL_ID", "rayenbm04/phishguard-decision")
 MODEL_REVISION = os.environ.get("MODEL_REVISION") or None
 API_TOKEN = os.environ.get("API_TOKEN", "")
 MAX_LENGTH = 256
+DEVICE = os.environ.get("DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu")
 state: dict = {}
 
 
@@ -34,7 +36,9 @@ async def lifespan(_app: FastAPI):
     torch.set_num_threads(max(1, os.cpu_count() or 1))
     state["tokenizer"] = AutoTokenizer.from_pretrained(MODEL_ID, revision=MODEL_REVISION)
     model = AutoModelForSequenceClassification.from_pretrained(MODEL_ID, revision=MODEL_REVISION)
-    state["model"] = model.float().eval()
+    # fp16 on a GPU (fast, about 1 GB of video memory), fp32 on a CPU (fp16 is slow there).
+    model = model.half() if DEVICE == "cuda" else model.float()
+    state["model"] = model.to(DEVICE).eval()
     state["version"] = getattr(model.config, "phishguard_version", MODEL_REVISION or "unknown")
     yield
 
@@ -48,7 +52,12 @@ class PredictRequest(BaseModel):
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "model": MODEL_ID, "model_version": state.get("version")}
+    return {
+        "status": "ok",
+        "model": MODEL_ID,
+        "model_version": state.get("version"),
+        "device": DEVICE,
+    }
 
 
 @app.post("/predict")
@@ -61,6 +70,7 @@ def predict(body: PredictRequest, authorization: str = Header(default="")) -> di
 def scam_probability(text: str) -> float:
     tokenizer, model = state["tokenizer"], state["model"]
     inputs = tokenizer(text, truncation=True, max_length=MAX_LENGTH, return_tensors="pt")
+    inputs = inputs.to(DEVICE)
     with torch.inference_mode():
         logits = model(**inputs).logits.float()
     return round(torch.softmax(logits, dim=-1)[0, 1].item(), 4)
