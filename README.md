@@ -140,7 +140,7 @@ A signed APK is attached to every [release](https://github.com/rayenbm04/phishgu
 | Check | Command |
 | --- | --- |
 | App static analysis and tests (81 test cases) | `cd app; flutter analyze; flutter test` |
-| Server tests (97), lint and format | `cd server; pytest -q; ruff check .; ruff format --check .` |
+| Server tests (99), lint and format | `cd server; pytest -q; ruff check .; ruff format --check .` |
 | Detection accuracy on a labelled set | `python -m phishguard_server.evaluate [file] [--online]` |
 
 All external services (Google Safe Browsing, VirusTotal, RDAP, LLMs, decision model) are faked
