@@ -184,6 +184,10 @@ def main() -> None:
         id2label={v: k for k, v in LABELS.items()},
         label2id=LABELS,
     )
+    # Recent transformers load Qwen in bfloat16 (its saved dtype). The T4 GPU trains in fp16
+    # mixed precision, whose gradient scaler refuses bfloat16 weights: keep fp32 master
+    # weights (the 0.5B model then takes about 2 GB, far below the T4's 15 GB).
+    model = model.float()
     model.config.pad_token_id = tokenizer.pad_token_id
     model = get_peft_model(
         model,
@@ -246,7 +250,8 @@ def main() -> None:
     test_metrics = evaluate(test_rows, probabilities)
     print(json.dumps(test_metrics, indent=2))
 
-    merged = model.merge_and_unload()
+    # Saved in fp16: half the size to upload (about 1 GB); the Space loads it back in fp32.
+    merged = model.merge_and_unload().to(torch.float16)
     merged.config.phishguard_version = args.version
     model_dir = args.out / "model"
     merged.save_pretrained(model_dir)
