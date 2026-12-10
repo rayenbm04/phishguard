@@ -70,6 +70,15 @@ class DecisionModelCheck:
     ) -> None:
         self.client, self.timeout, self.languages = client, timeout, languages
 
+    @staticmethod
+    def answer_of(evidence: list[Evidence]) -> dict | None:
+        """What the model answered for this message (for the usage statistics), or None."""
+        for e in evidence:
+            if e.kind in (SCAM_KIND, LEGIT_KIND) and e.probability is not None:
+                version = (e.detail or "").removeprefix("Model ").split(":", 1)[0]
+                return {"probability": round(e.probability, 4), "version": version}
+        return None
+
     async def run(self, text: str, language: Language) -> list[Evidence]:
         if not self.client.enabled:
             return []
