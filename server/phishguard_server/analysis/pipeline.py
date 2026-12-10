@@ -99,7 +99,7 @@ class AnalysisPipeline:
             log.warning("AI explanation not used: %s", self.explainer.last_error)
         # After the explanation, so saving a new scam link never eats the time budget.
         await self.community.learn(evidence)
-        return Verdict(
+        verdict = Verdict(
             id=str(uuid4()),
             level=decision.level,
             risk_score=decision.risk_score,
@@ -111,6 +111,8 @@ class AnalysisPipeline:
             # Highlights point into the text the app sent (before injection cleaning).
             indicators=self.indicators.build(evidence, has_links, request.message.text),
         )
+        verdict._decision_model = self.decision.answer_of(evidence)
+        return verdict
 
     async def _network_checks(self, clues: Clues) -> list[Evidence]:
         if not clues.links:

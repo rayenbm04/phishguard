@@ -42,6 +42,8 @@ with a design that generalises to any market.
 - **Learns under human control.** Links confirmed by Google Safe Browsing or VirusTotal are
   remembered automatically; user-reported scams enter the knowledge base and the training set
   only after team review, which guards against data poisoning.
+- **Auditable model usage.** Every verdict records which rule decided and what the decision
+  LLM answered; the model service shows each prediction live on a usage dashboard.
 - **Measured, not claimed.** Reproducible offline evaluation, dated online evaluation, and a
   model test split that is fixed by message campaign so near-duplicates cannot leak into it.
 
