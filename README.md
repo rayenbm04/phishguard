@@ -87,13 +87,13 @@ flowchart LR
 
 | Evaluation | Data | Precision | Recall | Notes |
 | --- | --- | --- | --- | --- |
-| Decision LLM, test split | 1,293 messages never seen in training | 0.975 | 0.973 | 1.1 % false alarms; English: 0.977 / 0.991 |
+| Decision LLM `v20261211-1155`, test split | 1,611 real messages never seen in training | 0.975 | 0.980 | 0.8 % false alarms; English 0.991 / 0.988; French 0.977 / 0.977 |
 | Full pipeline, online (8 Dec 2026) | 435-message multilingual public benchmark | 0.974 | 0.638 | Rules + external services, before the decision LLM |
 | Full pipeline, offline | Same benchmark, no network | 0.917 | 0.190 | Reproducible lower bound |
 
 The model is enabled per language only when its test split shows enough legitimate messages
-and a false-alarm rate of 3 % or less. Today that is English; French and Arabic need more
-legitimate examples before activation. Details in [`training/README.md`](training/README.md).
+and a false-alarm rate of 3 % or less. Today that is English and French; Arabic stays on the
+rules alone (88 % of scams caught, but 3.9 % false alarms). Details in [`training/README.md`](training/README.md).
 
 ## Repository
 
@@ -142,7 +142,7 @@ to serve it, and [`decision_space/deploy/oracle`](decision_space/deploy/oracle/R
 | Check | Command |
 | --- | --- |
 | App static analysis and tests (81 test cases) | `cd app; flutter analyze; flutter test` |
-| Server tests (107), lint and format | `cd server; pytest -q; ruff check .; ruff format --check .` |
+| Server tests (108), lint and format | `cd server; pytest -q; ruff check .; ruff format --check .` |
 | Detection accuracy on a labelled set | `python -m phishguard_server.evaluate [file] [--online]` |
 
 All external services (Google Safe Browsing, VirusTotal, RDAP, LLMs, decision model) are faked

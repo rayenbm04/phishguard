@@ -8,7 +8,7 @@ server appears within 2 seconds, with its probability, latency and the device us
 | Endpoint | Description |
 | --- | --- |
 | `GET /health` | Model id, model version and device (`cuda` or `cpu`) |
-| `POST /predict` | `{"text": "..."}` → `{"scam_probability": 0.97, "model_version": "v20261210-2022"}` |
+| `POST /predict` | `{"text": "..."}` → `{"scam_probability": 0.97, "model_version": "v20261211-1155"}` |
 | `GET /stats` | Calls served (server / test form), average latency, device, last 25 calls |
 | `GET /` | Gradio page: **Live usage** dashboard and **Try it** form |
 

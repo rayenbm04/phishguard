@@ -28,10 +28,10 @@ DECISION_MODEL_URL=https://<hf-user>-<space-name>.hf.space
 DECISION_MODEL_API=gradio
 DECISION_MODEL_TOKEN=hf_...            # the Read token
 DECISION_TIMEOUT=15
-DECISION_LANGUAGES=en
+DECISION_LANGUAGES=en,fr
 ```
 
-The server log line shows `decision model: on (en)`; every verdict in Firestore records the
+The server log line shows `decision model: on (en,fr)`; every verdict in Firestore records the
 model's probability and version (`decisionModel`), and `GET /stats` counts its answers.
 
 ## Limits
