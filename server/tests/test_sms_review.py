@@ -51,6 +51,8 @@ def test_iphone_backup_to_review_sheet(tmp_path):
     assert "[CARD]" in texts[0] and "4111" not in texts[0]
     assert texts[1] == SCAM
     assert rows[1]["suggestion"] == "scam?" and rows[0]["label"] == ""
+    assert [r["sender"] for r in rows] == ["BIAT", "85001"]
+    assert "(person)" in [r["sender"] for r in sms_review.build_rows(messages, True)]
     assert len(sms_review.build_rows(messages, include_people=True)) == 3
 
 

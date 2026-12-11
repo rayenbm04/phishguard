@@ -201,7 +201,8 @@ def build_rows(messages: list[Sms], include_people: bool) -> list[dict[str, str]
                 "label": "",
                 "suggestion": "",
                 "language": guess_language(text),
-                "sender_type": "person" if sms.from_person else "service",
+                # A service's name helps the review; a person's number is never written.
+                "sender": "(person)" if sms.from_person else sms.sender,
                 "text": text,
             }
         )
@@ -213,9 +214,7 @@ def build_rows(messages: list[Sms], include_people: bool) -> list[dict[str, str]
 def write_sheet(rows: list[dict[str, str]], out: Path) -> None:
     # utf-8-sig: Excel then shows accents and Arabic correctly.
     with out.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(
-            f, fieldnames=["label", "suggestion", "language", "sender_type", "text"]
-        )
+        writer = csv.DictWriter(f, fieldnames=["label", "suggestion", "language", "sender", "text"])
         writer.writeheader()
         writer.writerows(rows)
 
