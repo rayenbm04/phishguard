@@ -1,6 +1,7 @@
 """Turns the SMS of a phone into a review sheet for the training set, on your own PC.
 
     python -m phishguard_server.sms_review --iphone-backup "<backup folder>" -o review.csv
+    (encrypted backup: pip install iphone_backup_decrypt; the password is asked for)
     python -m phishguard_server.sms_review --android-xml sms-20261211.xml -o review.csv
 
 Then open review.csv (Excel, LibreOffice, Google Sheets), fill the "label" column with
@@ -22,9 +23,13 @@ Nothing leaves the PC.
 import argparse
 import asyncio
 import csv
+import getpass
 import logging
+import os
+import plistlib
 import re
 import sqlite3
+import tempfile
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
@@ -84,8 +89,45 @@ def find_iphone_db(backup: Path) -> Path:
     return found[0]
 
 
-def read_iphone(backup: Path) -> list[Sms]:
-    db = sqlite3.connect(f"file:{find_iphone_db(backup)}?mode=ro", uri=True)
+def is_encrypted(backup: Path) -> bool:
+    manifest = backup / "Manifest.plist"
+    if not manifest.is_file():
+        return False
+    with manifest.open("rb") as f:
+        return bool(plistlib.load(f).get("IsEncrypted"))
+
+
+def decrypt_messages_db(backup: Path, password: str, out: Path) -> None:
+    """Decrypts only the Messages database of an encrypted backup (iphone_backup_decrypt)."""
+    try:
+        from iphone_backup_decrypt import EncryptedBackup, RelativePath
+    except ImportError as exc:
+        raise SystemExit(
+            "This backup is encrypted. Install the decryption library first:\n"
+            "  .venv\\Scripts\\python -m pip install iphone_backup_decrypt"
+        ) from exc
+    try:
+        EncryptedBackup(backup_directory=str(backup), passphrase=password).extract_file(
+            relative_path=RelativePath.TEXT_MESSAGES, output_filename=str(out)
+        )
+    except Exception as exc:  # The library raises several kinds of errors.
+        raise SystemExit(f"Could not decrypt the backup (wrong password?): {exc}") from exc
+
+
+def read_iphone(backup: Path, password: str | None = None) -> list[Sms]:
+    if not is_encrypted(backup):
+        return _read_messages_db(find_iphone_db(backup))
+    if not password:
+        raise SystemExit("This backup is encrypted: its password is needed.")
+    # The decrypted copy lives only in a temporary folder, deleted right after reading.
+    with tempfile.TemporaryDirectory() as folder:
+        plain = Path(folder) / "sms.db"
+        decrypt_messages_db(backup, password, plain)
+        return _read_messages_db(plain)
+
+
+def _read_messages_db(path: Path) -> list[Sms]:
+    db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
         rows = db.execute(
             """SELECT m.text, m.attributedBody, COALESCE(h.id, '')
@@ -191,9 +233,16 @@ def main(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
 
-    messages = (
-        read_iphone(args.iphone_backup) if args.iphone_backup else read_android(args.android_xml)
-    )
+    if args.iphone_backup:
+        password = None
+        if is_encrypted(args.iphone_backup):
+            # Asked without echo, never written anywhere.
+            password = os.environ.get("IPHONE_BACKUP_PASSWORD") or getpass.getpass(
+                "This backup is encrypted. Backup password: "
+            )
+        messages = read_iphone(args.iphone_backup, password)
+    else:
+        messages = read_android(args.android_xml)
     rows = build_rows(messages, args.include_people)
     write_sheet(rows, args.out)
     by_language: dict[str, int] = {}
