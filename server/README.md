@@ -116,6 +116,7 @@ Firestore (production) or JSON Lines files (local runs and tests) behind the sam
 .venv\Scripts\python -m phishguard_server.review --summary
 
 # Training set for the decision LLM (see ../training/README.md)
+.venv\Scripts\python -m phishguard_server.sms_review --iphone-backup "<folder>" -o review.csv
 .venv\Scripts\python -m phishguard_server.dataset import phishguard_server/data/training_seed.jsonl
 .venv\Scripts\python -m phishguard_server.dataset export ..\training\data
 .venv\Scripts\python -m phishguard_server.dataset register-model metrics.json
@@ -136,7 +137,7 @@ measured, so the gain of `CommunityIntel` is measured without leakage.
 .venv\Scripts\python -m ruff format --check .
 ```
 
-102 tests. No test calls Google, VirusTotal, RDAP or an LLM: `tests/fakes.py` simulates them
+107 tests. No test calls Google, VirusTotal, RDAP or an LLM: `tests/fakes.py` simulates them
 with an `httpx.MockTransport`, including failures, timeouts and malformed answers.
 
 ## Deployment

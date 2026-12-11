@@ -92,6 +92,26 @@ link-free "Hi mum, new number" message scores 5 %. Adding a few dozen such examp
 .venv\Scripts\python -m phishguard_server.dataset summary
 ```
 
+**Add your own SMS** (the fastest way to get real French and Arabic messages). Everything runs
+on your PC; nothing is uploaded:
+
+```powershell
+# iPhone: unencrypted backup made with Apple Devices / iTunes
+.venv\Scripts\python -m phishguard_server.sms_review --iphone-backup "<backup folder>" -o review.csv
+# Android: XML from the "SMS Backup & Restore" app
+.venv\Scripts\python -m phishguard_server.sms_review --android-xml sms.xml -o review.csv
+```
+
+It keeps received messages from services (bank, operator, delivery...), masks numbers, removes
+duplicates and adds PhishGuard's own verdict as a hint. Open `review.csv`, write `scam` or `legit`
+in the `label` column (other rows are left out), remove any name, then import it:
+
+```powershell
+.venv\Scripts\python -m phishguard_server.dataset import review.csv --source "team SMS" --by "<name>"
+```
+
+Machine-translated texts are imported with `--train-only`, so the test split only holds real messages.
+
 **2. Export** `train.jsonl`, `test.jsonl` and `dataset_info.json` (fingerprint of the exact set):
 
 ```powershell
