@@ -133,14 +133,16 @@ On a physical phone on the same network: `flutter run --dart-define=API_URL=http
 A signed APK is attached to every [release](https://github.com/rayenbm04/phishguard/releases).
 
 **Decision LLM** (optional; without it the rules decide alone): see
-[`training/README.md`](training/README.md) to train it and [`decision_space/README.md`](decision_space/README.md) to serve it.
+[`training/README.md`](training/README.md) to train it, [`decision_space/README.md`](decision_space/README.md)
+to serve it, and [`decision_space/deploy/oracle`](decision_space/deploy/oracle/README.md) to run it
+24/7 on a free Oracle Cloud VM with HTTPS.
 
 ## Quality
 
 | Check | Command |
 | --- | --- |
 | App static analysis and tests (81 test cases) | `cd app; flutter analyze; flutter test` |
-| Server tests (99), lint and format | `cd server; pytest -q; ruff check .; ruff format --check .` |
+| Server tests (97), lint and format | `cd server; pytest -q; ruff check .; ruff format --check .` |
 | Detection accuracy on a labelled set | `python -m phishguard_server.evaluate [file] [--online]` |
 
 All external services (Google Safe Browsing, VirusTotal, RDAP, LLMs, decision model) are faked

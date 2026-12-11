@@ -1,0 +1,19 @@
+# Generated into "Caddyfile" by install.sh (DOMAIN, DASHBOARD_USER, DASHBOARD_HASH).
+# Caddy gets and renews the HTTPS certificate by itself.
+DOMAIN {
+	encode gzip
+
+	# Called by the PhishGuard server: protected by its own bearer token (API_TOKEN).
+	@api path /predict /health
+	handle @api {
+		reverse_proxy model:7860
+	}
+
+	# Usage dashboard and /stats show message excerpts: password required.
+	handle {
+		basic_auth {
+			DASHBOARD_USER DASHBOARD_HASH
+		}
+		reverse_proxy model:7860
+	}
+}
