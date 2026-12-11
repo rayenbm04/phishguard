@@ -11,12 +11,15 @@ alone, exactly as before: its absence never makes a verdict "safe".
 
 import asyncio
 import json
+import logging
 from dataclasses import dataclass
 
 import httpx
 
 from ..models import Language
 from .evidence import CheckStatus, Evidence, Signal
+
+log = logging.getLogger("uvicorn.error")
 
 SOURCE = "PhishGuard decision model"
 SCAM_KIND = "model_scam"
@@ -142,6 +145,8 @@ class DecisionModelCheck:
             prediction = await asyncio.wait_for(self.client.predict(text), self.timeout)
         except (DecisionModelError, asyncio.TimeoutError) as exc:
             reason = str(exc) or "no answer in time"
+            # In the server log: why the rules decided alone (unreachable, timeout, error...).
+            log.warning("Decision model not used: %s", reason)
             return [_not_used(f"The model did not answer ({reason}): the fixed rules decided")]
         p = prediction.scam_probability
         detail = f"Model {prediction.version}: {round(p * 100)}% probability of a scam"

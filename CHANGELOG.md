@@ -2,11 +2,15 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
-## Non publié — Deux LLM : un qui décide, un qui explique
+## v1.4 — Deux LLM : un qui décide, un qui explique
 - Serveur : un **LLM de décision** (Qwen2.5-0.5B affiné avec LoRA, servi par un Space Hugging Face) donne la probabilité qu'un message soit une arnaque. Les règles fixes gardent le dernier mot : il peut rendre un verdict plus sévère, jamais plus doux, et ne contredit jamais un lien sur liste noire. Sans lui, les règles décident seules, comme avant.
 - Le LLM qui explique (Groq) ne change pas.
 - Base d'entraînement dans Firestore : `training_examples` (messages masqués étiquetés, partition `train` / `test` fixe) et `model_versions`. `python -m phishguard_server.dataset` l'alimente et l'exporte ; les signalements approuvés y entrent aussi.
 - Jeu de départ de 6 466 messages publics masqués et dédoublonnés (`training_seed.jsonl`), entraînement sur Colab (`training/`), API du modèle (`decision_space/`).
+- Utilisation du modèle traçable : chaque verdict enregistré dans Firestore indique la règle qui a décidé et la probabilité donnée par le modèle ; `/stats` les compte ; le service du modèle affiche un tableau de bord d'utilisation en direct (appels, latence, GPU utilisé).
+- Hébergement du modèle sans PC : Space Hugging Face ZeroGPU gratuit (`decision_space/zerogpu`, `DECISION_MODEL_API=gradio`) ou machine Oracle Cloud / Azure for Students avec HTTPS (`decision_space/deploy/oracle`). Sur un PC, le modèle utilise la carte NVIDIA s'il y en a une.
+- Le journal du serveur indique pourquoi le modèle n'a pas été utilisé (injoignable, délai dépassé, erreur).
+- README du dépôt réécrits en anglais (architecture, résultats, reproduction).
 - Deux nouvelles règles affichées dans « Détails de l'analyse » : décidé par le modèle entraîné, ou modèle pas assez sûr pour dire « sûr ».
 
 ## v1.3 — Résultat plus court, PhishGuard apprend des arnaques passées
