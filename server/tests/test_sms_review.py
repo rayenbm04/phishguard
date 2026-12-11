@@ -101,3 +101,42 @@ def test_people_and_services_are_told_apart():
     assert sms_review.is_person("98123456")
     assert not sms_review.is_person("BIAT")
     assert not sms_review.is_person("85001")
+
+
+def test_encrypted_backup_is_decrypted_with_its_password(tmp_path, monkeypatch):
+    import plistlib
+    import shutil
+    import sys
+    import types
+
+    plain_backup = iphone_backup(tmp_path)
+    plain_db = plain_backup / sms_review.IPHONE_SMS_DB[:2] / sms_review.IPHONE_SMS_DB
+    encrypted = tmp_path / "encrypted"
+    encrypted.mkdir()
+    with (encrypted / "Manifest.plist").open("wb") as f:
+        plistlib.dump({"IsEncrypted": True}, f)
+
+    class FakeBackup:  # Stands for iphone_backup_decrypt.EncryptedBackup.
+        def __init__(self, *, backup_directory, passphrase):
+            if passphrase != "right":
+                raise ValueError("bad passphrase")
+
+        def extract_file(self, *, relative_path, output_filename):
+            assert relative_path == "Library/SMS/sms.db"
+            shutil.copy(plain_db, output_filename)
+
+    fake = types.SimpleNamespace(
+        EncryptedBackup=FakeBackup,
+        RelativePath=types.SimpleNamespace(TEXT_MESSAGES="Library/SMS/sms.db"),
+    )
+    monkeypatch.setitem(sys.modules, "iphone_backup_decrypt", fake)
+
+    assert sms_review.is_encrypted(encrypted)
+    assert len(sms_review.read_iphone(encrypted, "right")) == 4
+    for password in ("wrong", None):
+        try:
+            sms_review.read_iphone(encrypted, password)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError("an encrypted backup needs the right password")
