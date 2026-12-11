@@ -27,7 +27,8 @@ class Settings:
     llm_provider: str = "gemini"  # gemini or groq (free), anthropic or openai
     llm_api_key: str = ""
     llm_model: str = ""  # Empty: the provider's default model (see analysis/llm.py).
-    # The app gives up after 8 s, so the server answers within this budget.
+    # Time for one analysis; the app waits up to 30 s. A slower decision model (ZeroGPU)
+    # adds its extra time to it, so the AI explanation still has its share.
     total_budget: float = 7.3
     # Each external call stops after this many seconds.
     http_timeout: float = 3.5
@@ -43,6 +44,9 @@ class Settings:
     decision_model_token: str = ""
     # Its answer is waited for this long, in parallel with the link checks.
     decision_timeout: float = 4.0
+    # "rest": our own /predict API (local, Docker, VM). "gradio": a Hugging Face ZeroGPU Space
+    # (decision_space/zerogpu), called through the Gradio API with a Hugging Face token.
+    decision_model_api: str = "rest"
     # Languages it is used for: only those with enough training examples (see its test results).
     decision_languages: str = "en"
 
@@ -65,4 +69,6 @@ class Settings:
             decision_model_url=get("DECISION_MODEL_URL"),
             decision_model_token=get("DECISION_MODEL_TOKEN"),
             decision_languages=get("DECISION_LANGUAGES") or cls.decision_languages,
+            decision_model_api=get("DECISION_MODEL_API") or cls.decision_model_api,
+            decision_timeout=float(get("DECISION_TIMEOUT") or cls.decision_timeout),
         )
