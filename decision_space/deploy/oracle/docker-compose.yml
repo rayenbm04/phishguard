@@ -1,0 +1,36 @@
+# PhishGuard decision model behind Caddy (automatic HTTPS). Started by install.sh.
+services:
+  model:
+    build: ../..
+    env_file: .env
+    environment:
+      DEVICE: cpu
+    volumes:
+      - hf-cache:/home/user/.cache/huggingface
+    expose:
+      - "7860"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15m
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - model
+    restart: unless-stopped
+
+volumes:
+  hf-cache:
+  caddy-data:
+  caddy-config:

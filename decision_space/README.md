@@ -50,6 +50,8 @@ Check that `/health` reports `"device": "cuda"` when a GPU is expected.
 
 - **Hugging Face Space (Gradio SDK):** upload `app.py` and `requirements.txt`, keep the Space's own
   `README.md`, and set the variables above. CPU hardware now requires a paid plan.
+- **Oracle Cloud Always Free** (2 Arm cores, 12 GB): ready-made kit with HTTPS and a
+  password-protected dashboard in [`deploy/oracle`](deploy/oracle/README.md). Recommended.
 - **Any Docker host** with about 2 GB of memory: `Dockerfile` in this folder.
 
 When the service is unreachable, asleep or slower than 4 s, the PhishGuard server lets its fixed
