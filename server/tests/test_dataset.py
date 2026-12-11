@@ -9,9 +9,14 @@ SCAM = "Your parcel is held at the depot, pay the 2 dollar fee today to receive 
 
 
 def test_texts_are_masked_like_in_the_app():
-    text = "Call +216 98 123 456 or 22333444, card 4111 1111 1111 1111, CIN 01234567 https://x.tn/98123456"
+    text = (
+        "Call +216 98 123 456 or 22333444 or 21625069123, card 4111 1111 1111 1111, "
+        "CIN 01234567 https://x.tn/98123456"
+    )
     masked = dataset.mask(text)
-    assert masked == ("Call [PHONE] or [PHONE], card [CARD], CIN [CIN] https://x.tn/98123456")
+    assert masked == (
+        "Call [PHONE] or [PHONE] or [PHONE], card [CARD], CIN [CIN] https://x.tn/98123456"
+    )
 
 
 def test_language_is_guessed_when_missing():

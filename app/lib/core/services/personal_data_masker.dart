@@ -21,8 +21,8 @@ class PersonalDataMasker {
   static final _rules = <(RegExp, String)>[
     // RIB / IBAN-like: 20 digits or more (spaces or dashes allowed).
     (RegExp(r'(?<![\d\[])(?:TN\d{2}[ -]?)?(?:\d[ -]?){19,29}\d(?!\d)'), accountTag),
-    // Phone with +216 / 00216 (before cards: 00216 + 8 digits is 13 digits long).
-    (RegExp(r'(?<!\d)(?:\+|00)216[ .-]?[2-9]\d[ .-]?\d{3}[ .-]?\d{3}(?!\d)'), phoneTag),
+    // Phone with +216 / 00216 / 216 (before cards: 00216 + 8 digits is 13 digits long).
+    (RegExp(r'(?<!\d)(?:\+|00)?216[ .-]?[2-9]\d[ .-]?\d{3}[ .-]?\d{3}(?!\d)'), phoneTag),
     // Bank card: 13 to 19 digits.
     (RegExp(r'(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)'), cardTag),
     // Tunisian phone, with or without +216 / 00216, 8 digits starting with 2-9.
