@@ -18,15 +18,20 @@ What it does:
 
 import argparse
 import json
+import os
 import random
 from datetime import datetime, timezone
 from pathlib import Path
 
-import numpy as np
-import torch
-from datasets import Dataset
-from peft import LoraConfig, TaskType, get_peft_model
-from transformers import (
+# Recent transformers swap layers for "Hub kernels" while training; some need Triton,
+# which does not exist on Windows. The plain PyTorch layers are fast enough for this model.
+os.environ.setdefault("USE_HUB_KERNELS", "NO")
+
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+from datasets import Dataset  # noqa: E402
+from peft import LoraConfig, TaskType, get_peft_model  # noqa: E402
+from transformers import (  # noqa: E402
     AutoModelForSequenceClassification,
     AutoTokenizer,
     DataCollatorWithPadding,

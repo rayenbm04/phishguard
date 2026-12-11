@@ -29,3 +29,6 @@ training/out/
 
 # Oracle deployment: generated on the VM (secrets)
 decision_space/deploy/oracle/Caddyfile
+
+# SMS review sheets (personal messages): never commit
+server/review*.csv
