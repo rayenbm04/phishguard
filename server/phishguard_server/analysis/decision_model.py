@@ -1,4 +1,4 @@
-"""DecisionModelCheck: the trained decision LLM, served by a Hugging Face Space.
+"""DecisionModelCheck: the trained decision LLM, served by decision_space/.
 
 The model reads the masked text and answers the probability that it is a scam. It is trained
 on the training_examples collection (python -m phishguard_server.dataset, training/README.md).
@@ -10,6 +10,7 @@ alone, exactly as before: its absence never makes a verdict "safe".
 """
 
 import asyncio
+import json
 from dataclasses import dataclass
 
 import httpx
@@ -34,8 +35,22 @@ class DecisionModelError(Exception):
 
 
 class DecisionModelClient:
-    def __init__(self, http: httpx.AsyncClient, url: str, token: str = "") -> None:
+    """api="rest": POST {url}/predict. api="gradio": the Gradio API of a ZeroGPU Space
+    (POST /gradio_api/call/predict, then read the result event); the token is then a
+    Hugging Face token, so the GPU time counts against that account's free quota."""
+
+    def __init__(
+        self,
+        http: httpx.AsyncClient,
+        url: str,
+        token: str = "",
+        api: str = "rest",
+        timeout: float = 4.0,
+    ) -> None:
         self.http, self.url, self.token = http, url.rstrip("/"), token
+        self.api = api if api in ("rest", "gradio") else "rest"
+        # Per request: the shared client's 3.5 s would cut a ZeroGPU call waiting for its GPU.
+        self.timeout = httpx.Timeout(timeout)
 
     @property
     def enabled(self) -> bool:
@@ -46,15 +61,23 @@ class DecisionModelClient:
             raise DecisionModelError("DECISION_MODEL_URL is not set")
         headers = {"Authorization": f"Bearer {self.token}"} if self.token else {}
         try:
-            response = await self.http.post(
-                f"{self.url}/predict", json={"text": text[:MAX_CHARS]}, headers=headers
-            )
+            if self.api == "gradio":
+                data = await self._gradio(text[:MAX_CHARS], headers)
+            else:
+                response = await self.http.post(
+                    f"{self.url}/predict",
+                    json={"text": text[:MAX_CHARS]},
+                    headers=headers,
+                    timeout=self.timeout,
+                )
+                if response.status_code != 200:
+                    raise DecisionModelError(f"model answered HTTP {response.status_code}")
+                data = response.json()
         except httpx.HTTPError as exc:
             raise DecisionModelError(f"model unreachable: {type(exc).__name__}") from exc
-        if response.status_code != 200:
-            raise DecisionModelError(f"model answered HTTP {response.status_code}")
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
+            raise DecisionModelError("model answer is not valid") from exc
         try:
-            data = response.json()
             probability = float(data["scam_probability"])
             version = str(data.get("model_version") or "unknown")
         except (ValueError, KeyError, TypeError) as exc:
@@ -62,6 +85,32 @@ class DecisionModelClient:
         if not 0.0 <= probability <= 1.0:
             raise DecisionModelError("model probability is out of range")
         return Prediction(probability, version)
+
+    async def _gradio(self, text: str, headers: dict[str, str]) -> dict:
+        """Gradio API: start a call, then read its events until "complete" (or "error")."""
+        start = await self.http.post(
+            f"{self.url}/gradio_api/call/predict",
+            json={"data": [text]},
+            headers=headers,
+            timeout=self.timeout,
+        )
+        if start.status_code != 200:
+            raise DecisionModelError(f"model answered HTTP {start.status_code}")
+        event_id = start.json()["event_id"]
+        result = await self.http.get(
+            f"{self.url}/gradio_api/call/predict/{event_id}", headers=headers, timeout=self.timeout
+        )
+        if result.status_code != 200:
+            raise DecisionModelError(f"model answered HTTP {result.status_code}")
+        event = ""
+        for line in result.text.splitlines():
+            if line.startswith("event:"):
+                event = line.removeprefix("event:").strip()
+            elif line.startswith("data:") and event in ("complete", "error"):
+                if event == "error":
+                    raise DecisionModelError("model returned an error")
+                return json.loads(line.removeprefix("data:").strip())[0]
+        raise DecisionModelError("model gave no result")
 
 
 class DecisionModelCheck:

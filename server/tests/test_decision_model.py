@@ -142,3 +142,46 @@ def test_without_the_model_the_record_says_so(stores):
     p = pipeline(FakeWeb(fail={"model"}), model=True)
     verdict = asyncio.run(p.run(request(HARMLESS, "en")))
     assert verdict._decision_model is None
+
+
+def gradio_pipeline(web: FakeWeb):
+    from phishguard_server.analysis.pipeline import AnalysisPipeline
+
+    p = pipeline(web, model=True)
+    settings = Settings(
+        decision_model_url="https://gradio.test",
+        decision_model_token="hf_test",
+        decision_model_api="gradio",
+        decision_timeout=12.0,
+        decision_languages="en",
+    )
+    return AnalysisPipeline(settings, p.decision.client.http)
+
+
+def test_a_zerogpu_space_is_called_through_the_gradio_api():
+    web = FakeWeb(model_p=0.97)
+    verdict = asyncio.run(gradio_pipeline(web).run(request(HI_MUM, "en")))
+    assert verdict.decided_by == DecisionRule.DECISION_MODEL
+    assert web.model_texts == [HI_MUM]
+    assert web.model_auth == "Bearer hf_test"  # GPU time counted on our Hugging Face account.
+
+
+def test_a_gradio_error_lets_the_rules_decide():
+    verdict = asyncio.run(gradio_pipeline(FakeWeb(fail={"model"})).run(request(HARMLESS, "en")))
+    assert verdict.level == VerdictLevel.SAFE
+    assert verdict.decided_by == DecisionRule.NO_WARNING_SIGN
+
+
+def test_a_slower_model_extends_the_time_left_for_the_explanation():
+    p = gradio_pipeline(FakeWeb())
+    given = {}
+    explain = p.explainer.explain
+
+    async def spy(*args, timeout, **kwargs):
+        given["timeout"] = timeout
+        return await explain(*args, timeout=timeout, **kwargs)
+
+    p.explainer.explain = spy
+    asyncio.run(p.run(request(HARMLESS, "en")))
+    # 7.3 s budget + 8 s more for a 12 s model timeout (instead of 4 s).
+    assert 14.0 < given["timeout"] <= 15.3
