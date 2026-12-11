@@ -32,7 +32,7 @@ All settings come from environment variables or `server/.env` (never committed).
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` | Explanation LLM: `groq` or `gemini` (free), `anthropic`, `openai` | Template sentences in English; same verdict |
 | `FIREBASE_SERVICE_ACCOUNT` | Firestore service account (JSON or base64), see [`../docs/FIREBASE.md`](../docs/FIREBASE.md) | JSON Lines files under `server/var/` |
 | `DECISION_MODEL_URL`, `DECISION_MODEL_TOKEN` | Decision LLM endpoint and its bearer token ([`../decision_space`](../decision_space/README.md)) | Fixed rules decide alone |
-| `DECISION_LANGUAGES` | Languages the decision LLM is used for (default `en`) | — |
+| `DECISION_LANGUAGES` | Languages the decision LLM is used for (default `en`; production: `en,fr`, as recommended by the training results) | — |
 | `DECISION_MODEL_API` | `rest` (our `/predict` service, default) or `gradio` (Hugging Face ZeroGPU Space) | — |
 | `DECISION_TIMEOUT` | Seconds to wait for the decision LLM (default 4; about 15 for ZeroGPU) | — |
 | `DATA_DIR` | Folder for the file backend | `server/var/` |
@@ -48,7 +48,7 @@ Domain age uses public RDAP and needs no key (`.tn` has no public RDAP).
 3. **Local checks:** `KnownScamMatcher` (curated Tunisian campaigns), `CommunityIntel`
    (links and texts learned from confirmed scams) and `TextHeuristicCheck` (secret code
    requested, fee to pay, account threat, prize, "new number", pressure).
-4. **In parallel** (5 s for links, 4 s for the model):
+4. **In parallel** (5 s for links; 4 s for the model, or `DECISION_TIMEOUT`):
    - `LinkReputationCheck`: Google Safe Browsing, then VirusTotal only if needed; 6 h cache,
      failures are never cached;
    - `DomainCheck`: domain age (RDAP), look-alikes of Tunisian brands, risky TLDs,
@@ -116,8 +116,10 @@ Firestore (production) or JSON Lines files (local runs and tests) behind the sam
 .venv\Scripts\python -m phishguard_server.review --summary
 
 # Training set for the decision LLM (see ../training/README.md)
-.venv\Scripts\python -m phishguard_server.sms_review --iphone-backup "<folder>" -o review.csv
+.venv\Scripts\python -m phishguard_server.sms_review --iphone-backup "<folder>" -o review.csv   # or --android-xml
 .venv\Scripts\python -m phishguard_server.dataset import phishguard_server/data/training_seed.jsonl
+.venv\Scripts\python -m phishguard_server.dataset import review.csv --source "team SMS" --by "<name>"
+.venv\Scripts\python -m phishguard_server.dataset import written.csv --train-only       # never in the test split
 .venv\Scripts\python -m phishguard_server.dataset export ..\training\data
 .venv\Scripts\python -m phishguard_server.dataset register-model metrics.json
 
