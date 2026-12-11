@@ -2,6 +2,14 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
+## v1.5 — Le modèle de décision parle aussi français
+- Nouveau modèle de décision `v20261211-1155`, utilisé en **anglais et en français** (`DECISION_LANGUAGES=en,fr`). Sur les 1 611 messages de test : 98,0 % des arnaques reconnues, 0,8 % de fausses alertes ; en français 97,7 % / 0,5 %.
+- Base d'entraînement : 1 683 SMS réels d'un membre de l'équipe (sauvegarde iPhone), masqués et relus un par un (1 639 légitimes, 2 arnaques ; les messages contenant des données personnelles sont exclus), et 92 exemples rédigés au style tunisien (fausses offres d'emploi, faux colis, faux conseiller bancaire…), utilisés seulement pour l'entraînement : le test ne contient que de vrais messages.
+- `python -m phishguard_server.sms_review` : transforme les SMS d'un téléphone (sauvegarde iPhone, chiffrée ou non, ou export Android) en tableau à relire, avec l'expéditeur des services ; les personnes restent cachées.
+- Les numéros écrits `216XXXXXXXX` (sans `+` ni `00`) sont maintenant masqués, dans l'app comme dans la base.
+- L'entraînement tourne aussi sous Windows sur une carte NVIDIA locale (environ 10 minutes sur une RTX 4070).
+- L'arabe reste traité par les règles seules : le modèle y reconnaît 88 % des arnaques mais avec 3,9 % de fausses alertes, au-dessus du seuil de 3 %.
+
 ## v1.4 — Deux LLM : un qui décide, un qui explique
 - Serveur : un **LLM de décision** (Qwen2.5-0.5B affiné avec LoRA, servi par un Space Hugging Face) donne la probabilité qu'un message soit une arnaque. Les règles fixes gardent le dernier mot : il peut rendre un verdict plus sévère, jamais plus doux, et ne contredit jamais un lien sur liste noire. Sans lui, les règles décident seules, comme avant.
 - Le LLM qui explique (Groq) ne change pas.
