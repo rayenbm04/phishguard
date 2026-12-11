@@ -20,6 +20,8 @@ flowchart LR
     S[Public labelled sets] -->|build_seed.py| J[training_seed.jsonl]
     J -->|dataset import| F[(Firestore<br/>training_examples)]
     R[Reviewed user reports] -->|review| F
+    P[Team phones' SMS] -->|sms_review + labelling| F
+    W[Written examples] -->|import --train-only| F
     T[Team-checked messages] -->|dataset add| F
     F -->|dataset export| E[train.jsonl / test.jsonl]
     E -->|finetune_decision.py| M[Model + metrics.json]
@@ -39,8 +41,9 @@ validated it and its split. Design choices that keep the evaluation honest:
   amounts) land on the same side and a test message never appears in training.
 - **De-duplicated and capped.** Identical wordings are stored once, and at most 3 copies of
   one campaign are kept, so a template sent thousands of times does not dominate.
-- **Human-validated only.** Examples come from public labelled sets, team checks, or user
-  reports approved in review. Nothing enters automatically.
+- **Human-validated only.** Examples come from public labelled sets, team checks, SMS labelled
+  one by one, or user reports approved in review. Nothing enters automatically. Examples written
+  by the team are imported with `--train-only`, so the test split holds real messages only.
 
 The seed set (`server/phishguard_server/data/training_seed.jsonl`, 6,466 messages) is built by
 [`build_seed.py`](build_seed.py) from:
@@ -126,17 +129,27 @@ Machine-translated texts are imported with `--train-only`, so the test split onl
 ```
 
 **3. Train**, either on Google Colab (free T4 GPU, about 15 minutes) with
-[`PhishGuard_decision_colab.ipynb`](PhishGuard_decision_colab.ipynb), or on a local NVIDIA GPU:
+[`PhishGuard_decision_colab.ipynb`](PhishGuard_decision_colab.ipynb), or on a local NVIDIA GPU
+(Windows works; about 10 minutes on an RTX 4070 laptop GPU). Local training keeps the team's
+SMS on the PC:
 
 ```powershell
 pip install torch --index-url https://download.pytorch.org/whl/cu128
 pip install transformers peft datasets accelerate huggingface_hub
-python finetune_decision.py --train data/train.jsonl --test data/test.jsonl --out out --push <hf-user>/phishguard-decision
+$env:HF_HOME = "D:\hf-cache"        # where the base model is cached (about 1 GB)
+python finetune_decision.py --train data/train.jsonl --test data/test.jsonl --out out
 ```
 
 The script holds out 10 % of the training set to pick the best epoch, weights the loss by
 class, measures on the test split at the server's thresholds, merges the LoRA adapters, and
-uploads the model with a model card.
+writes the model with a model card and `metrics.json`. It ends with the recommended
+`DECISION_LANGUAGES`. Compare `metrics.json` with the current model, then publish (or train
+with `--push <hf-user>/phishguard-decision`):
+
+```powershell
+hf auth login                        # a token with Write access
+hf upload <hf-user>/phishguard-decision out\model . --commit-message "<version>"
+```
 
 **4. Register** the version and its results in Firestore:
 
@@ -144,8 +157,9 @@ uploads the model with a model card.
 .venv\Scripts\python -m phishguard_server.dataset register-model ..\training\out\metrics.json
 ```
 
-**5. Serve and connect** it: see [`../decision_space/README.md`](../decision_space/README.md), then set
-`DECISION_MODEL_URL`, `DECISION_MODEL_TOKEN` and `DECISION_LANGUAGES` for the server.
+**5. Serve and connect** it: see [`../decision_space/README.md`](../decision_space/README.md) (restart
+the Space so it loads the new version), then set `DECISION_MODEL_URL`, `DECISION_MODEL_TOKEN`
+and `DECISION_LANGUAGES` (the recommended languages) for the server.
 
 **6. Evaluate in PhishGuard**, always on the test split:
 

@@ -48,12 +48,12 @@ Check that `/health` reports `"device": "cuda"` when a GPU is expected.
 
 ## Host it
 
-- **Hugging Face ZeroGPU Space (free, no bank card):** use the dedicated version in
-  [`zerogpu/`](zerogpu/README.md); the server calls it with `DECISION_MODEL_API=gradio`.
-  (CPU Spaces now require a paid plan.)
-- **Oracle Cloud Always Free** (2 Arm cores, 12 GB): ready-made kit with HTTPS and a
-  password-protected dashboard in [`deploy/oracle`](deploy/oracle/README.md). Recommended.
+- **Hugging Face ZeroGPU Space (free, no bank card):** used by PhishGuard in production. Use the
+  dedicated version in [`zerogpu/`](zerogpu/README.md); the server calls it with
+  `DECISION_MODEL_API=gradio`. (CPU Spaces now require a paid plan.)
+- **Oracle Cloud Always Free** (2 Arm cores, 12 GB; sign-up needs a bank card): ready-made kit with
+  HTTPS and a password-protected dashboard in [`deploy/oracle`](deploy/oracle/README.md).
 - **Any Docker host** with about 2 GB of memory: `Dockerfile` in this folder.
 
-When the service is unreachable, asleep or slower than 4 s, the PhishGuard server lets its fixed
+When the service is unreachable, asleep or slower than `DECISION_TIMEOUT` (4 s by default), the PhishGuard server lets its fixed
 rules decide alone: the model's absence never makes a verdict "safe".
