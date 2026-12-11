@@ -48,8 +48,9 @@ Check that `/health` reports `"device": "cuda"` when a GPU is expected.
 
 ## Host it
 
-- **Hugging Face Space (Gradio SDK):** upload `app.py` and `requirements.txt`, keep the Space's own
-  `README.md`, and set the variables above. CPU hardware now requires a paid plan.
+- **Hugging Face ZeroGPU Space (free, no bank card):** use the dedicated version in
+  [`zerogpu/`](zerogpu/README.md); the server calls it with `DECISION_MODEL_API=gradio`.
+  (CPU Spaces now require a paid plan.)
 - **Oracle Cloud Always Free** (2 Arm cores, 12 GB): ready-made kit with HTTPS and a
   password-protected dashboard in [`deploy/oracle`](deploy/oracle/README.md). Recommended.
 - **Any Docker host** with about 2 GB of memory: `Dockerfile` in this folder.

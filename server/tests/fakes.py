@@ -21,6 +21,7 @@ class FakeWeb:
     busy_models: set[str] = field(default_factory=set)  # Gemini models answering 503.
     model_p: float | str = 0.02  # What the decision model answers (a str = a broken answer).
     model_texts: list[str] = field(default_factory=list)  # Texts the decision model received.
+    model_auth: str = ""  # Authorization header the Gradio Space received.
     calls: list[str] = field(default_factory=list)
 
     def handler(self, request: httpx.Request) -> httpx.Response:
@@ -55,6 +56,16 @@ class FakeWeb:
                 return httpx.Response(404)
             events = [{"eventAction": "registration", "eventDate": self.created[domain]}]
             return httpx.Response(200, json={"events": events})
+        if host == "gradio.test":  # A ZeroGPU Space, through the Gradio API.
+            self.calls.append("model")
+            if "model" in self.fail:
+                return httpx.Response(200, text="event: error\ndata: null\n\n")
+            if request.method == "POST":
+                self.model_texts.append(json.loads(request.content)["data"][0])
+                self.model_auth = request.headers.get("authorization", "")
+                return httpx.Response(200, json={"event_id": "e1"})
+            answer = {"scam_probability": self.model_p, "model_version": "v-test"}
+            return httpx.Response(200, text=f"event: complete\ndata: {json.dumps([answer])}\n\n")
         if host == "decision.test":
             self.calls.append("model")
             if "model" in self.fail:

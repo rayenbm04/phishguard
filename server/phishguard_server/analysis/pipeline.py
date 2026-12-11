@@ -48,7 +48,13 @@ class AnalysisPipeline:
         self.text_check = TextHeuristicCheck()
         # The trained decision LLM; its answer is weighed by SafetyRules, never trusted alone.
         self.decision = DecisionModelCheck(
-            DecisionModelClient(http, settings.decision_model_url, settings.decision_model_token),
+            DecisionModelClient(
+                http,
+                settings.decision_model_url,
+                settings.decision_model_token,
+                settings.decision_model_api,
+                settings.decision_timeout,
+            ),
             settings.decision_timeout,
             parse_languages(settings.decision_languages),
         )
@@ -85,7 +91,10 @@ class AnalysisPipeline:
         asks = bool(clues.of(ClueType.PHONE) or clues.of(ClueType.AMOUNT))
         decision = self.rules.decide(evidence, has_links, asks)
 
-        time_left = self.settings.total_budget - (time.monotonic() - started)
+        budget = self.settings.total_budget
+        if self.decision.client.enabled:
+            budget += max(0.0, self.decision.timeout - Settings.decision_timeout)
+        time_left = budget - (time.monotonic() - started)
         summary, reasons, advice = await self.explainer.explain(
             decision,
             evidence,

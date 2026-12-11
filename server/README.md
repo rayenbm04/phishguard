@@ -33,6 +33,8 @@ All settings come from environment variables or `server/.env` (never committed).
 | `FIREBASE_SERVICE_ACCOUNT` | Firestore service account (JSON or base64), see [`../docs/FIREBASE.md`](../docs/FIREBASE.md) | JSON Lines files under `server/var/` |
 | `DECISION_MODEL_URL`, `DECISION_MODEL_TOKEN` | Decision LLM endpoint and its bearer token ([`../decision_space`](../decision_space/README.md)) | Fixed rules decide alone |
 | `DECISION_LANGUAGES` | Languages the decision LLM is used for (default `en`) | — |
+| `DECISION_MODEL_API` | `rest` (our `/predict` service, default) or `gradio` (Hugging Face ZeroGPU Space) | — |
+| `DECISION_TIMEOUT` | Seconds to wait for the decision LLM (default 4; about 15 for ZeroGPU) | — |
 | `DATA_DIR` | Folder for the file backend | `server/var/` |
 
 Domain age uses public RDAP and needs no key (`.tn` has no public RDAP).
@@ -134,7 +136,7 @@ measured, so the gain of `CommunityIntel` is measured without leakage.
 .venv\Scripts\python -m ruff format --check .
 ```
 
-99 tests. No test calls Google, VirusTotal, RDAP or an LLM: `tests/fakes.py` simulates them
+102 tests. No test calls Google, VirusTotal, RDAP or an LLM: `tests/fakes.py` simulates them
 with an `httpx.MockTransport`, including failures, timeouts and malformed answers.
 
 ## Deployment
