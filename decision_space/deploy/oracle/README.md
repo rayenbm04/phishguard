@@ -55,10 +55,10 @@ In Render → your service → **Environment** (and in `server/.env` to use it l
 ```text
 DECISION_MODEL_URL=https://<public-ip-with-dashes>.sslip.io
 DECISION_MODEL_TOKEN=<API_TOKEN printed by install.sh>
-DECISION_LANGUAGES=en
+DECISION_LANGUAGES=en,fr
 ```
 
-Render redeploys; its log line then shows `decision model: on (en)`. Analyse a message from the
+Render redeploys; its log line then shows `decision model: on (en,fr)`. Analyse a message from the
 phone and watch it appear on the dashboard (`https://<domain>/`).
 
 ## Operate
