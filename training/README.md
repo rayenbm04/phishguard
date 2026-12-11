@@ -51,36 +51,43 @@ The seed set (`server/phishguard_server/data/training_seed.jsonl`, 6,466 message
 | [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) (Almeida & Gómez Hidalgo) | CC BY 4.0 | Legitimate SMS, and prize scams only (marketing excluded) |
 | [Bilingual spam teaching dataset](https://github.com/Intisar3/spam-rules-ml-dl-llm) (Al Hinai) | CC BY 4.0 | Arabic and English scams and legitimate messages |
 | PhishGuard team messages (`eval_set.jsonl`) | — | French examples |
+| A team member's own SMS (iPhone backup, `sms_review`) | private, not in the repository | Real French and Arabic messages, masked and reviewed one by one |
+| Tunisian-style examples written for PhishGuard | — | Job, parcel, bank and prize scams with look-alike legitimate messages; training split only |
+
+The seed set alone is mostly English. With the reviewed SMS and the written examples, the
+training base used for `v20261211-1155` holds 8,195 messages:
 
 | Language | Scam | Legitimate |
 | --- | --- | --- |
-| English | 1,715 | 4,313 |
-| Arabic | 108 | 151 |
-| French | 168 | 11 |
+| English | 1,715 | 4,362 |
+| Arabic | 138 | 812 |
+| French | 210 | 958 |
 
-## Results (model `v20261210-2022`)
+## Results (model `v20261211-1155`)
 
-Measured on the 1,293 test messages, never seen during training.
+Measured on the 1,611 test messages: real messages only, never seen during training.
 
 | Threshold | Precision | Recall | False-alarm rate |
 | --- | --- | --- | --- |
-| 50 % (server: `SUSPICIOUS`) | 0.975 | 0.973 | 1.1 % |
-| 85 % (server: `FRAUDULENT`) | 0.987 | 0.973 | — |
+| 50 % (server: `SUSPICIOUS`) | 0.975 | 0.980 | 0.8 % |
+| 85 % (server: `FRAUDULENT`) | 0.985 | 0.966 | 0.5 % |
 
-| Language | Test messages | Precision | Recall | False alarms | Enabled |
+| Language | Test messages (legitimate) | Precision | Recall | False alarms | Enabled |
 | --- | --- | --- | --- | --- | --- |
-| English | 1,198 | 0.977 | 0.991 | 0.9 % | yes |
-| Arabic | 52 | 0.895 | 0.680 | 7.4 % | no |
-| French | 43 | 1.000 | 1.000 | not measurable | no |
+| English | 1,205 (868) | 0.991 | 0.988 | 0.3 % | yes |
+| French | 226 (182) | 0.977 | 0.977 | 0.5 % | yes |
+| Arabic | 180 (155) | 0.786 | 0.880 | 3.9 % | no |
 
 A language is enabled (`DECISION_LANGUAGES`) only with at least 30 legitimate test messages and
-a false-alarm rate of 3 % or less. French has no legitimate message in its test split yet, so
-its false-alarm rate cannot be measured.
+a false-alarm rate of 3 % or less.
 
-**Known limits.** The English test data comes from the same public sources as the training
-data, so real-world accuracy will be lower. Scam styles absent from training are missed: a
-link-free "Hi mum, new number" message scores 5 %. Adding a few dozen such examples, and
-100 to 200 legitimate French messages, then retraining, are the next steps.
+**What the French data changed.** The previous model (`v20261210-2022`, English only) gave a
+French "work from home, 200 DT a day, contact us on WhatsApp" message a 0.04 % scam probability;
+this one gives 99.6 %. Arabic false alarms moved from 7.4 % to 3.9 %, still above the limit.
+
+**Known limits.** Most legitimate French and Arabic test messages come from one mobile operator,
+so false-alarm rates on other senders may be higher. Arabic needs more real scams before it can
+be enabled. The English test data comes from the same public sources as its training data.
 
 ## Reproduce
 
@@ -96,7 +103,7 @@ link-free "Hi mum, new number" message scores 5 %. Adding a few dozen such examp
 on your PC; nothing is uploaded:
 
 ```powershell
-# iPhone: unencrypted backup made with Apple Devices / iTunes
+# iPhone: backup made with Apple Devices / iTunes (if it is encrypted, the password is asked)
 .venv\Scripts\python -m phishguard_server.sms_review --iphone-backup "<backup folder>" -o review.csv
 # Android: XML from the "SMS Backup & Restore" app
 .venv\Scripts\python -m phishguard_server.sms_review --android-xml sms.xml -o review.csv

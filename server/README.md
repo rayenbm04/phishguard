@@ -137,7 +137,7 @@ measured, so the gain of `CommunityIntel` is measured without leakage.
 .venv\Scripts\python -m ruff format --check .
 ```
 
-107 tests. No test calls Google, VirusTotal, RDAP or an LLM: `tests/fakes.py` simulates them
+108 tests. No test calls Google, VirusTotal, RDAP or an LLM: `tests/fakes.py` simulates them
 with an `httpx.MockTransport`, including failures, timeouts and malformed answers.
 
 ## Deployment
