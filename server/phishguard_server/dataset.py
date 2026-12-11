@@ -14,6 +14,7 @@ Nothing enters without a human decision: public labelled sets, or the team (revi
 """
 
 import argparse
+import csv
 import hashlib
 import json
 import re
@@ -43,7 +44,7 @@ _LINK = re.compile(
 )
 _MASKS = (
     (re.compile(r"(?<![\d\[])(?:TN\d{2}[ -]?)?(?:\d[ -]?){19,29}\d(?!\d)"), "[ACCOUNT]"),
-    (re.compile(r"(?<!\d)(?:\+|00)216[ .-]?[2-9]\d[ .-]?\d{3}[ .-]?\d{3}(?!\d)"), "[PHONE]"),
+    (re.compile(r"(?<!\d)(?:\+|00)?216[ .-]?[2-9]\d[ .-]?\d{3}[ .-]?\d{3}(?!\d)"), "[PHONE]"),
     (re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)"), "[CARD]"),
     (re.compile(r"(?<!\d)(?:(?:\+|00)216[ .-]?)?[2-9]\d[ .-]?\d{3}[ .-]?\d{3}(?!\d)"), "[PHONE]"),
     (re.compile(r"(?<!\d)[01]\d{7}(?!\d)"), "[CIN]"),
@@ -93,9 +94,17 @@ def _now() -> str:
 
 
 def make_example(
-    text: str, label: str, source: str, validated_by: str, language: str | None = None
+    text: str,
+    label: str,
+    source: str,
+    validated_by: str,
+    language: str | None = None,
+    split: str | None = None,
 ) -> dict[str, Any] | None:
-    """A new example, or None when the text is too short or the label unknown."""
+    """A new example, or None when the text is too short or the label unknown.
+
+    split="train" forces the training side: for machine-made texts (translations), so the
+    test split only ever holds real messages."""
     text = mask(" ".join(text.split()))
     if label not in LABELS or len(text.split()) < MIN_WORDS:
         return None
@@ -108,7 +117,7 @@ def make_example(
         "language": language if language in LANGUAGES else guess_language(text),
         "source": source,
         "validatedBy": validated_by,
-        "split": split_of(group),
+        "split": split if split in ("train", "test") else split_of(group),
         "addedAt": _now(),
     }
 
@@ -132,21 +141,37 @@ def add_examples(stores: Stores, examples: list[dict[str, Any] | None]) -> int:
     return added
 
 
-def import_file(stores: Stores, path: Path, source: str | None, validated_by: str) -> int:
-    examples = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        item = json.loads(line)
-        examples.append(
-            make_example(
-                item["text"],
-                item.get("label", ""),
-                source or item.get("source") or path.name,
-                validated_by,
-                item.get("language"),
-            )
+def read_rows(path: Path) -> list[dict[str, str]]:
+    """JSON Lines, or a CSV with at least the columns "text" and "label" (a reviewed sheet).
+    Rows whose label is not "scam" or "legit" (empty, "skip"...) are left out."""
+    if path.suffix.lower() == ".csv":
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            return [
+                {k.strip(): (v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(f)
+            ]
+    return [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
+
+
+def import_file(
+    stores: Stores,
+    path: Path,
+    source: str | None,
+    validated_by: str,
+    split: str | None = None,
+) -> int:
+    examples = [
+        make_example(
+            item.get("text", ""),
+            item.get("label", "").lower(),
+            source or item.get("source") or path.name,
+            validated_by,
+            item.get("language") or None,
+            split,
         )
+        for item in read_rows(path)
+    ]
     return add_examples(stores, examples)
 
 
@@ -195,10 +220,15 @@ def register_model(stores: Stores, metrics_path: Path) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    p_import = sub.add_parser("import", help="add the lines of a labelled JSON Lines file")
+    p_import = sub.add_parser("import", help="add a labelled JSON Lines or reviewed CSV file")
     p_import.add_argument("file", type=Path)
     p_import.add_argument("--source", help="where the messages come from")
     p_import.add_argument("--by", default="public labelled set", help="who validated them")
+    p_import.add_argument(
+        "--train-only",
+        action="store_true",
+        help="machine-made texts (translations): never put them in the test split",
+    )
     p_add = sub.add_parser("add", help="add one message you checked yourself")
     p_add.add_argument("--text", required=True)
     p_add.add_argument("--label", required=True, choices=LABELS)
@@ -216,7 +246,8 @@ def main(argv: list[str] | None = None) -> None:
     print(f"Database: {stores.backend}", file=sys.stderr)
 
     if args.command == "import":
-        print(f"{import_file(stores, args.file, args.source, args.by)} example(s) added")
+        split = "train" if args.train_only else None
+        print(f"{import_file(stores, args.file, args.source, args.by, split)} example(s) added")
     elif args.command == "add":
         example = make_example(args.text, args.label, "team", args.by, args.language)
         if example is None:

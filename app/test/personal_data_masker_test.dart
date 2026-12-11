@@ -6,7 +6,7 @@ void main() {
   const masker = PersonalDataMasker();
 
   test('masks Tunisian phone numbers in every common format', () {
-    for (final phone in ['98123456', '98 123 456', '+216 98 123 456', '0021698123456', '22.123.456']) {
+    for (final phone in ['98123456', '98 123 456', '+216 98 123 456', '0021698123456', '21698123456', '22.123.456']) {
       final m = masker.mask('Appelez le $phone vite');
       expect(m.text, 'Appelez le [PHONE] vite', reason: phone);
       expect(m.maskedItems, 1);
