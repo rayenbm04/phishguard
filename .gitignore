@@ -26,3 +26,6 @@ server/var/
 # Entraînement du LLM de décision (exports de la base, modèles)
 training/data/
 training/out/
+
+# Oracle deployment: generated on the VM (secrets)
+decision_space/deploy/oracle/Caddyfile
