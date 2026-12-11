@@ -31,17 +31,19 @@ with a design that generalises to any market.
 - **Hybrid decision engine.** Deterministic safety rules and a fine-tuned LLM decide together:
   the model can make a verdict stricter, never milder, and never overrules hard evidence such
   as a blacklisted link. A failed check never yields "safe".
-- **Two LLMs, two jobs.** A small multilingual LLM (Qwen2.5-0.5B + LoRA) trained on our own
-  labelled data decides; a hosted LLM (Groq, `gpt-oss-120b`) only writes the explanation and
+- **Two LLMs, two jobs.** A small multilingual LLM (Qwen2.5-0.5B + LoRA), fine-tuned on public
+  labelled sets and real Tunisian SMS reviewed by the team, decides; a hosted LLM (Groq, `gpt-oss-120b`) only writes the explanation and
   is constrained to cite evidence IDs, so it cannot invent reasons, links or contacts.
 - **Explainable by design.** Every verdict carries the rule that decided it, the top reasons
   with their source and timestamp, a 12-point checklist of warning signs, and the exact words
   of the message that triggered them.
 - **Privacy first.** Card, account, phone and national ID numbers are masked on the device
-  before anything is sent. No user account. The server stores statistics, never message text.
+  before anything is sent. No user account. Verdict statistics never contain the message; only
+  masked texts reviewed by the team enter the training set.
 - **Learns under human control.** Links confirmed by Google Safe Browsing or VirusTotal are
   remembered automatically; user-reported scams enter the knowledge base and the training set
-  only after team review, which guards against data poisoning.
+  only after team review, which guards against data poisoning. Real SMS from team phones are
+  read from a phone backup on the PC, masked, and labelled one by one before training.
 - **Auditable model usage.** Every verdict records which rule decided and what the decision
   LLM answered; the model service shows each prediction live on a usage dashboard.
 - **Measured, not claimed.** Reproducible offline evaluation, dated online evaluation, and a
@@ -63,7 +65,7 @@ flowchart LR
         P --> L[Link reputation<br/>Safe Browsing, VirusTotal]
         P --> D[Domain analysis<br/>RDAP age, look-alikes]
         P --> T[Text signals and<br/>known campaigns]
-        P --> DM[Decision LLM<br/>fine-tuned Qwen2.5]
+        P --> DM[Decision LLM<br/>fine-tuned Qwen2.5<br/>HF ZeroGPU Space]
         L & D & T & DM --> R[Safety rules<br/>final level]
         R --> X[Explanation LLM<br/>Groq gpt-oss]
     end
@@ -78,10 +80,10 @@ flowchart LR
 | --- | --- | --- |
 | Mobile app | Input (share, text selection, OCR), on-device masking, history, statistics, accessibility, FR/EN/AR | Flutter, Riverpod, GoRouter, Dio, ML Kit, Material 3 |
 | Analysis service | Evidence gathering, rule-based decision, explanation, feedback, statistics | Python, FastAPI, Pydantic v2, httpx (async) |
-| Decision LLM | Scam probability from the masked text | Qwen2.5-0.5B-Instruct, LoRA (PEFT), Transformers |
+| Decision LLM | Scam probability from the masked text (English and French) | Qwen2.5-0.5B-Instruct, LoRA (PEFT), Transformers, Hugging Face ZeroGPU Space |
 | Explanation LLM | User-facing summary, reasons and advice in the user's language | Groq `gpt-oss-120b` (fallback `gpt-oss-20b`), template fallback |
 | Data | Verdict statistics, feedback, reviewed scams, training set, model registry | Cloud Firestore (server-only access) |
-| Delivery | Tests, lint, signed APK on every tag, container deployment | GitHub Actions, Docker, Render |
+| Delivery | Tests, lint, signed APK on every tag, container deployment, model hosting | GitHub Actions, Docker, Render, Hugging Face Hub and Spaces |
 
 ## Results
 
@@ -99,7 +101,7 @@ rules alone (88 % of scams caught, but 3.9 % false alarms). Details in [`trainin
 
 ```text
 app/             Flutter Android app (features: analyze, results, history, insights, settings)
-server/          FastAPI service: analysis pipeline, storage, review and dataset tools
+server/          FastAPI service: analysis pipeline, storage, review, dataset and SMS-review tools
 training/        Dataset builder, LoRA fine-tuning script, Colab notebook
 decision_space/  Inference API for the decision LLM (GPU or CPU, Hugging Face Space or local)
 contracts/       JSON examples shared by the app and server tests (API contract)
@@ -133,9 +135,10 @@ On a physical phone on the same network: `flutter run --dart-define=API_URL=http
 A signed APK is attached to every [release](https://github.com/rayenbm04/phishguard/releases).
 
 **Decision LLM** (optional; without it the rules decide alone): see
-[`training/README.md`](training/README.md) to train it, [`decision_space/README.md`](decision_space/README.md)
-to serve it, and [`decision_space/deploy/oracle`](decision_space/deploy/oracle/README.md) to run it
-24/7 on a free Oracle Cloud VM with HTTPS.
+[`training/README.md`](training/README.md) to train it (Colab or a local NVIDIA GPU) and
+[`decision_space/zerogpu`](decision_space/zerogpu/README.md) to serve it for free on a Hugging Face
+ZeroGPU Space, as PhishGuard does in production. [`decision_space`](decision_space/README.md) also
+runs it on a PC or any Docker host.
 
 ## Quality
 
