@@ -1,0 +1,119 @@
+{
+  "version": "v20261210-2022",
+  "trainedAt": "2026-12-10T20:25:06.671187+00:00",
+  "baseModel": "Qwen/Qwen2.5-0.5B-Instruct",
+  "repo": "rayenbm/phishguard-decision",
+  "hyperparameters": {
+    "epochs": 2,
+    "learningRate": 0.0002,
+    "batch": 16,
+    "maxLength": 256,
+    "loraR": 16
+  },
+  "trainMessages": 4656,
+  "validationMessages": 517,
+  "dataset": {
+    "exportedAt": "2026-12-10T19:38:53.590351+00:00",
+    "datasetHash": "87a3b264964f5420",
+    "total": 6466,
+    "bySplit": {
+      "train": 5173,
+      "test": 1293
+    },
+    "byLabel": {
+      "legit": 4475,
+      "scam": 1991
+    },
+    "byLanguageAndLabel": {
+      "ar/legit": 151,
+      "ar/scam": 108,
+      "en/legit": 4313,
+      "en/scam": 1715,
+      "fr/legit": 11,
+      "fr/scam": 168
+    }
+  },
+  "test": {
+    "messages": 1293,
+    "suspicious": {
+      "threshold": 0.5,
+      "precision": 0.975,
+      "recall": 0.973,
+      "f1": 0.974,
+      "falseAlarmRate": 0.011,
+      "confusion": {
+        "truePositive": 394,
+        "falsePositive": 10,
+        "falseNegative": 11,
+        "trueNegative": 878
+      }
+    },
+    "scam": {
+      "threshold": 0.85,
+      "precision": 0.987,
+      "recall": 0.973,
+      "f1": 0.98,
+      "falseAlarmRate": 0.006,
+      "confusion": {
+        "truePositive": 394,
+        "falsePositive": 5,
+        "falseNegative": 11,
+        "trueNegative": 883
+      }
+    },
+    "legitConfidentlySafe": 0.988,
+    "byLanguage": {
+      "ar": {
+        "messages": 52,
+        "legitMessages": 27,
+        "threshold": 0.5,
+        "precision": 0.895,
+        "recall": 0.68,
+        "f1": 0.773,
+        "falseAlarmRate": 0.074,
+        "confusion": {
+          "truePositive": 17,
+          "falsePositive": 2,
+          "falseNegative": 8,
+          "trueNegative": 25
+        },
+        "recommended": false
+      },
+      "en": {
+        "messages": 1198,
+        "legitMessages": 861,
+        "threshold": 0.5,
+        "precision": 0.977,
+        "recall": 0.991,
+        "f1": 0.984,
+        "falseAlarmRate": 0.009,
+        "confusion": {
+          "truePositive": 334,
+          "falsePositive": 8,
+          "falseNegative": 3,
+          "trueNegative": 853
+        },
+        "recommended": true
+      },
+      "fr": {
+        "messages": 43,
+        "legitMessages": 0,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "falseAlarmRate": null,
+        "confusion": {
+          "truePositive": 43,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "trueNegative": 0
+        },
+        "recommended": false
+      }
+    },
+    "recommendedLanguages": [
+      "en"
+    ]
+  }
+}
