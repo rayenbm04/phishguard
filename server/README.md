@@ -41,7 +41,7 @@ Domain age uses public RDAP and needs no key (`.tn` has no public RDAP).
 
 ## Analysis pipeline
 
-`AnalysisPipeline` (`phishguard_server/analysis/`), within a 7.3 s budget:
+`AnalysisPipeline` (`phishguard_server/analysis/`), within a 7.3 s budget; the explanation always gets at least 5 s, even after slow checks:
 
 1. **`InjectionGuard`** strips instructions aimed at an AI from the text and keeps them as evidence.
 2. **`ClueExtractor`** finds links, phone numbers, amounts, senders and urgency words.
