@@ -2,6 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- image_picker: reads a chosen screenshot. App Store builds are rejected without these keys. -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>PhishGuard reads the screenshot you pick to check the message in it.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>PhishGuard does not use the camera.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>PhishGuard does not use the microphone.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

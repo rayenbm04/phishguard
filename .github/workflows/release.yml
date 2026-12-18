@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag like v1.0 builds the Android APK and publishes it on the GitHub release page.
+# Pushing a tag like v1.0 builds the Android APK and the iOS IPA and publishes them on the GitHub release page.
 on:
   push:
     tags: ["v*"]
@@ -62,3 +62,33 @@ jobs:
         with:
           files: app/PhishGuard-${{ github.ref_name }}.apk
           generate_release_notes: true
+
+  ipa:
+    name: Build and publish the iOS IPA
+    needs: apk # the APK job creates the release; running in parallel can create it twice
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+      - run: flutter pub get
+
+      # shortcut: unsigned build, installable only by re-signing (Sideloadly, AltStore); for TestFlight/App Store add an Apple Developer certificate + provisioning profile and use flutter build ipa.
+      - name: Build the app
+        run: flutter build ios --release --no-codesign --dart-define=API_URL=${{ vars.API_URL }}
+
+      - name: Package the IPA
+        run: |
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr "PhishGuard-${GITHUB_REF_NAME}-unsigned.ipa" Payload
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: app/PhishGuard-${{ github.ref_name }}-unsigned.ipa
