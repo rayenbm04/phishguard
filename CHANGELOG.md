@@ -2,6 +2,23 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
+## v1.6 — Nouvelle identité émeraude
+- Nouvelle palette émeraude et blanc chaud, en thème clair et sombre, qui remplace le navy / bleu de la v1.2.
+- Couleurs de verdict revues : rouge pour une arnaque, ambre pour suspect, vert feuille pour sûr (distinct de l'émeraude de la marque), ocre pour incertain. Un verdict est toujours accompagné de son icône et de son mot, jamais de la couleur seule.
+- Boutons et bordures dans le style Astryx : bouton principal émeraude plein, bouton secondaire à fond gris translucide sans bordure, survol et appui en léger voile (sans ondulation), coins de 10 px. Cartes avec un filet de 1 px et sans ombre ; champs avec une bordure fine et un anneau émeraude quand on écrit.
+- Barre de navigation redessinée : une pastille menthe glisse vers l'onglet choisi (immobile si les animations sont réduites sur le téléphone).
+- Accueil : carte d'état vert forêt. Analyser : zone de saisie et bouton « Coller » restylés ; « Message / Lien / Capture » restent sur une ligne.
+- Le serveur passe aussi en 1.6.0 (même numéro que l'app), sans autre changement.
+
+## v1.5.2 — Délai mobile et explication
+- L'app attend jusqu'à 75 s (au lieu de 30 s) : un serveur Render gratuit endormi met 50 s ou plus à se réveiller.
+- L'explication par l'IA a toujours au moins 5 s, même après des vérifications de liens lentes.
+- L'explication de secours répond aussi en français et en arabe, pas seulement en anglais.
+- `render.yaml` : `DECISION_LANGUAGES=en,fr` (l'arabe n'est pas recommandé d'après les résultats d'entraînement).
+
+## v1.5.1 — Version iOS
+- Le workflow de publication construit aussi une version iOS non signée (`.ipa`), à côté de l'APK.
+
 ## v1.5 — Le modèle de décision parle aussi français
 - Nouveau modèle de décision `v20261211-1155`, utilisé en **anglais et en français** (`DECISION_LANGUAGES=en,fr`). Sur les 1 611 messages de test : 98,0 % des arnaques reconnues, 0,8 % de fausses alertes ; en français 97,7 % / 0,5 %.
 - Base d'entraînement : 1 683 SMS réels d'un membre de l'équipe (sauvegarde iPhone), masqués et relus un par un (1 639 légitimes, 2 arnaques ; les messages contenant des données personnelles sont exclus), et 92 exemples rédigés au style tunisien (fausses offres d'emploi, faux colis, faux conseiller bancaire…), utilisés seulement pour l'entraînement : le test ne contient que de vrais messages.
