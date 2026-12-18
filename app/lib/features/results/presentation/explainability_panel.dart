@@ -366,7 +366,7 @@ class _IndicatorTileState extends State<_IndicatorTile> {
         ),
       IndicatorStatus.notDetected => (Icons.check_circle_outline_rounded, colors.safe.accent),
       IndicatorStatus.unavailable => (Icons.cloud_off_rounded, colors.suspicious.text),
-      IndicatorStatus.notApplicable => (Icons.remove_circle_outline_rounded, scheme.outline),
+      IndicatorStatus.notApplicable => (Icons.remove_circle_outline_rounded, scheme.onSurfaceVariant),
     };
 
     return Semantics(
