@@ -5,27 +5,33 @@ import 'package:phishguard/core/models/models.dart';
 /// Brand and verdict colours. Components read them through the theme
 /// ([ColorScheme] and [VerdictColors]), never as raw hex values.
 abstract final class AppColors {
-  // Brand.
-  static const navy = Color(0xFF101B35);
-  static const primary = Color(0xFF2563EB);
-  static const background = Color(0xFFF5F7FB);
-  static const surface = Color(0xFFFFFFFF);
-  static const textSecondary = Color(0xFF64748B);
+  // Brand: deep emerald on warm white. [navy] keeps its name for its callers;
+  // it is now the deep forest of the brand card and the splash.
+  static const navy = Color(0xFF0E2E23);
+  static const navyEnd = Color(0xFF134A37);
+  static const primary = Color(0xFF006346);
+  static const background = Color(0xFFFCFAF6);
+  static const surface = Color(0xFFFEFEFB);
+  static const textSecondary = Color(0xFF46504B);
 
   // Verdicts (light theme): fills, icons and meters.
-  static const safe = Color(0xFF16A36A);
-  static const suspicious = Color(0xFFF59E0B);
-  static const fraudulent = Color(0xFFDC3545);
-  static const unsure = Color(0xFF64748B);
+  static const safe = Color(0xFF45961F);
+  static const suspicious = Color(0xFFED8D1E);
+  static const fraudulent = Color(0xFFC92324);
+  static const unsure = Color(0xFF948464);
 
-  // Dark theme counterparts, lighter so they keep their contrast on navy.
-  static const primaryDark = Color(0xFF6B9BFF);
-  static const backgroundDark = Color(0xFF0B1224);
-  static const surfaceDark = navy;
-  static const safeDark = Color(0xFF34D399);
-  static const suspiciousDark = Color(0xFFFBBF24);
-  static const fraudulentDark = Color(0xFFFF6B78);
-  static const unsureDark = Color(0xFF94A3B8);
+  // Dark theme counterparts, lighter so they keep their contrast.
+  static const primaryDark = Color(0xFF52C399);
+  static const backgroundDark = Color(0xFF0A130F);
+  static const surfaceDark = Color(0xFF121C18);
+  static const safeDark = Color(0xFF86CF57);
+  static const suspiciousDark = Color(0xFFFAAB3F);
+  static const fraudulentDark = Color(0xFFF75D59);
+  static const unsureDark = Color(0xFFB9A987);
+
+  /// Astryx's translucent neutral fill: secondary buttons, chips, tracks.
+  static const neutral = Color(0x0F19211E);
+  static const neutralDark = Color(0x1AEAF0EB);
 }
 
 /// The colours of one verdict level: [accent] for the badge and the meter,
@@ -54,6 +60,9 @@ class VerdictTone {
 }
 
 /// Verdict colours as a theme extension: `VerdictColors.of(context).of(level)`.
+/// Red for a scam, amber for suspicious, a leaf green for safe (apart from the
+/// brand emerald) and a muted ochre for unsure. A verdict is never shown by
+/// colour alone: its icon and word go with it.
 @immutable
 class VerdictColors extends ThemeExtension<VerdictColors> {
   const VerdictColors({
@@ -68,59 +77,58 @@ class VerdictColors extends ThemeExtension<VerdictColors> {
   final VerdictTone safe;
   final VerdictTone unsure;
 
-  // [text] is darker than [accent] where the accent fails 4.5:1 on white
-  // (orange #F59E0B is 2.2:1, green #16A36A is 3.2:1).
+  // [text] is darker (lighter in dark mode) than [accent], so words keep 4.5:1.
   static const light = VerdictColors(
     fraudulent: VerdictTone(
       accent: AppColors.fraudulent,
-      onAccent: Colors.white,
-      text: Color(0xFFC02A3A),
-      container: Color(0xFFFDECEE),
+      onAccent: Color(0xFFFFF8F7),
+      text: Color(0xFFA91518),
+      container: Color(0xFFFFEAE8),
     ),
     suspicious: VerdictTone(
       accent: AppColors.suspicious,
-      onAccent: AppColors.navy,
-      text: Color(0xFFB45309),
-      container: Color(0xFFFEF5E4),
+      onAccent: Color(0xFF2E1604),
+      text: Color(0xFF924A03),
+      container: Color(0xFFFFEDD3),
     ),
     safe: VerdictTone(
       accent: AppColors.safe,
-      onAccent: Colors.white,
-      text: Color(0xFF12834F),
-      container: Color(0xFFE7F6EF),
+      onAccent: Color(0xFF081B05),
+      text: Color(0xFF226310),
+      container: Color(0xFFE2F8D7),
     ),
     unsure: VerdictTone(
       accent: AppColors.unsure,
-      onAccent: Colors.white,
-      text: Color(0xFF475569),
-      container: Color(0xFFEEF1F6),
+      onAccent: Color(0xFF1F1A10),
+      text: Color(0xFF61533C),
+      container: Color(0xFFF3EEE3),
     ),
   );
 
   static const dark = VerdictColors(
     fraudulent: VerdictTone(
       accent: AppColors.fraudulentDark,
-      onAccent: AppColors.backgroundDark,
-      text: AppColors.fraudulentDark,
-      container: Color(0xFF3A1C2A),
+      onAccent: Color(0xFF200A08),
+      text: Color(0xFFFF8880),
+      container: Color(0xFF3F1917),
     ),
     suspicious: VerdictTone(
       accent: AppColors.suspiciousDark,
-      onAccent: AppColors.backgroundDark,
-      text: AppColors.suspiciousDark,
-      container: Color(0xFF34291A),
+      onAccent: Color(0xFF260F00),
+      text: Color(0xFFFFBC64),
+      container: Color(0xFF3A230B),
     ),
     safe: VerdictTone(
       accent: AppColors.safeDark,
-      onAccent: AppColors.backgroundDark,
-      text: AppColors.safeDark,
-      container: Color(0xFF12302A),
+      onAccent: Color(0xFF051702),
+      text: Color(0xFF9CDD76),
+      container: Color(0xFF192D0C),
     ),
     unsure: VerdictTone(
       accent: AppColors.unsureDark,
-      onAccent: AppColors.backgroundDark,
-      text: AppColors.unsureDark,
-      container: Color(0xFF1E2A40),
+      onAccent: Color(0xFF161107),
+      text: Color(0xFFCABCA1),
+      container: Color(0xFF2A261E),
     ),
   );
 

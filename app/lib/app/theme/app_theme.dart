@@ -3,32 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:phishguard/app/theme/app_colors.dart';
 import 'package:phishguard/app/theme/app_typography.dart';
 
-/// Shape scale: the radius grows with the size and importance of the element.
+/// Shape scale (Astryx roles): inner 8, element 10, container 16, page 24.
 abstract final class AppRadius {
   static const sm = 8.0; // chips, small tags
-  static const md = 12.0; // buttons, inputs, list rows
+  static const md = 10.0; // buttons, inputs, list rows
   static const lg = 16.0; // cards
   static const xl = 24.0; // verdict header, bottom sheets, dialogs
 }
 
-/// One elevation for the whole app: cards lift a little on light backgrounds.
-/// On dark backgrounds shadows do not read, so cards get a thin border instead.
+/// Astryx's card: a 1 px hairline and no resting shadow, in both themes.
+/// Shadows are kept for things that float (sheets, snack bars).
 abstract final class AppShadows {
-  static const _card = [
-    BoxShadow(color: Color(0x0F101B35), blurRadius: 8, offset: Offset(0, 2)),
-  ];
+  static List<BoxShadow> card(BuildContext context) => const [];
 
-  static List<BoxShadow> card(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? const [] : _card;
-
-  /// The border that replaces the shadow in dark mode (none in light mode).
-  static BoxBorder? cardBorder(BuildContext context) {
-    final theme = Theme.of(context);
-    return theme.brightness == Brightness.dark
-        ? Border.all(color: theme.colorScheme.outlineVariant)
-        : null;
-  }
+  static BoxBorder? cardBorder(BuildContext context) =>
+      Border.all(color: Theme.of(context).colorScheme.outlineVariant);
 }
+
+/// Astryx's translucent neutral fill (secondary buttons, chips, tracks).
+Color neutralFill(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark ? AppColors.neutralDark : AppColors.neutral;
 
 /// Spacing scale (4 pt grid).
 abstract final class AppSpace {
@@ -64,45 +58,47 @@ abstract final class AppTheme {
     final scheme = isDark
         ? seed.copyWith(
             primary: AppColors.primaryDark,
-            onPrimary: AppColors.backgroundDark,
-            primaryContainer: const Color(0xFF1C2E5C),
-            onPrimaryContainer: const Color(0xFFDCE6FF),
-            secondary: const Color(0xFFB8C4DE),
+            onPrimary: const Color(0xFF03160F),
+            primaryContainer: const Color(0xFF123226),
+            onPrimaryContainer: const Color(0xFF71D4AD),
+            secondary: const Color(0xFFBCC3BD),
             surface: AppColors.backgroundDark,
-            onSurface: const Color(0xFFE8ECF5),
-            onSurfaceVariant: easyRead ? const Color(0xFFCBD5E1) : const Color(0xFF94A3B8),
+            onSurface: const Color(0xFFF1F0EC),
+            onSurfaceVariant: easyRead ? const Color(0xFFDCE1DC) : const Color(0xFFBCC3BD),
             surfaceContainerLowest: AppColors.surfaceDark,
-            surfaceContainerLow: const Color(0xFF15213F),
-            surfaceContainer: const Color(0xFF1A2747),
-            surfaceContainerHigh: const Color(0xFF213052),
-            surfaceContainerHighest: const Color(0xFF293A60),
-            outline: const Color(0xFF5B6B8C),
-            outlineVariant: const Color(0xFF22304F),
+            surfaceContainerLow: const Color(0xFF19231F),
+            surfaceContainer: const Color(0xFF1E2925),
+            surfaceContainerHigh: const Color(0xFF25302B),
+            surfaceContainerHighest: const Color(0xFF2C3833),
+            // Astryx: control border for inputs, a translucent hairline for cards.
+            outline: const Color(0xFF38433E),
+            outlineVariant: const Color(0x17EAF0EB),
             error: AppColors.fraudulentDark,
-            onError: AppColors.backgroundDark,
-            inverseSurface: const Color(0xFFE8ECF5),
-            onInverseSurface: AppColors.navy,
+            onError: const Color(0xFF200A08),
+            inverseSurface: const Color(0xFFEAECE5),
+            onInverseSurface: const Color(0xFF121E18),
           )
         : seed.copyWith(
             primary: AppColors.primary,
-            onPrimary: Colors.white,
-            primaryContainer: const Color(0xFFE7EEFE),
-            onPrimaryContainer: const Color(0xFF1E3A8A),
-            secondary: AppColors.navy,
+            onPrimary: const Color(0xFFF6FDFA),
+            primaryContainer: const Color(0xFFD8F5E7),
+            onPrimaryContainer: const Color(0xFF00402E),
+            secondary: const Color(0xFF19211E),
             surface: AppColors.background,
-            onSurface: AppColors.navy,
-            onSurfaceVariant: easyRead ? const Color(0xFF334155) : AppColors.textSecondary,
+            onSurface: const Color(0xFF19211E),
+            onSurfaceVariant: easyRead ? const Color(0xFF2F3834) : AppColors.textSecondary,
             surfaceContainerLowest: AppColors.surface,
-            surfaceContainerLow: const Color(0xFFEFF2F8),
-            surfaceContainer: const Color(0xFFE9EDF4),
-            surfaceContainerHigh: const Color(0xFFE2E7F0),
-            surfaceContainerHighest: const Color(0xFFDAE0EA),
-            outline: const Color(0xFF94A3B8),
-            outlineVariant: const Color(0xFFE2E8F0),
-            error: const Color(0xFFC02A3A),
-            onError: Colors.white,
-            inverseSurface: AppColors.navy,
-            onInverseSurface: const Color(0xFFF1F2F8),
+            surfaceContainerLow: const Color(0xFFF0F2EB),
+            surfaceContainer: const Color(0xFFE7ECE3),
+            surfaceContainerHigh: const Color(0xFFDFE4DA),
+            surfaceContainerHighest: const Color(0xFFD6DCD1),
+            // Astryx: control border for inputs, a translucent hairline for cards.
+            outline: const Color(0xFFCED3CA),
+            outlineVariant: const Color(0x1A19211E),
+            error: AppColors.fraudulent,
+            onError: const Color(0xFFFFF8F7),
+            inverseSurface: const Color(0xFF19251F),
+            onInverseSurface: const Color(0xFFF6F5F1),
           );
 
     final text = AppTypography.textTheme(
@@ -113,6 +109,17 @@ abstract final class AppTheme {
     );
     final buttonHeight = easyRead ? 60.0 : 52.0;
     final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md));
+    final neutral = isDark ? AppColors.neutralDark : AppColors.neutral;
+    // Astryx paints hover and press as a light overlay on the fill, no ripple.
+    WidgetStateProperty<Color?> overlay(Color ink) => WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.pressed)) return ink.withValues(alpha: 0.14);
+          if (states.contains(WidgetState.hovered) || states.contains(WidgetState.focused)) {
+            return ink.withValues(alpha: 0.08);
+          }
+          return null;
+        });
+    final disabledBg = neutral;
+    final disabledFg = scheme.onSurfaceVariant;
 
     return ThemeData(
       brightness: brightness,
@@ -124,48 +131,58 @@ abstract final class AppTheme {
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       extensions: [isDark ? VerdictColors.dark : VerdictColors.light],
-      // Same look as PgCard: a soft shadow in light mode, a thin border in dark mode.
+      splashFactory: NoSplash.splashFactory,
+      // Same look as PgCard: Astryx's 1 px hairline, no resting shadow.
       cardTheme: CardThemeData(
         color: scheme.surfaceContainerLowest,
-        elevation: isDark ? 0 : 1.5,
-        shadowColor: const Color(0x33101B35),
+        elevation: 0,
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: isDark ? BorderSide(color: scheme.outlineVariant) : BorderSide.none,
+          side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
+      // Astryx Button. Primary: solid emerald.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: Size(64, buttonHeight),
-          padding: const EdgeInsets.symmetric(horizontal: 22),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: buttonShape,
+          elevation: 0,
           textStyle: text.labelLarge,
-          disabledBackgroundColor: scheme.surfaceContainerHigh,
-          disabledForegroundColor: scheme.onSurfaceVariant,
-        ),
+          disabledBackgroundColor: disabledBg,
+          disabledForegroundColor: disabledFg,
+        ).copyWith(overlayColor: overlay(scheme.onPrimary)),
       ),
+      // Secondary: a translucent neutral fill, no border.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: Size(64, buttonHeight),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: buttonShape,
-          side: BorderSide(color: scheme.outlineVariant, width: 1.5),
+          side: BorderSide.none,
+          backgroundColor: neutral,
           foregroundColor: scheme.onSurface,
+          disabledForegroundColor: disabledFg,
           textStyle: text.labelLarge,
-        ),
+        ).copyWith(overlayColor: overlay(scheme.onSurface)),
       ),
+      // Ghost: no fill until hovered or pressed.
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           shape: buttonShape,
           textStyle: text.labelLarge,
-        ),
+        ).copyWith(overlayColor: overlay(scheme.onSurface)),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+        style: IconButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          shape: buttonShape,
+        ).copyWith(overlayColor: overlay(scheme.onSurface)),
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: easyRead ? 76 : 68,
@@ -188,21 +205,31 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      // Astryx toggle buttons: neutral fill, the selected one inverts.
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
-        side: BorderSide(color: scheme.outlineVariant),
-        backgroundColor: scheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+        side: BorderSide.none,
+        color: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? scheme.inverseSurface : neutral,
+        ),
         showCheckmark: false,
-        selectedColor: scheme.primaryContainer,
-        labelStyle: text.labelMedium,
+        checkmarkColor: scheme.onInverseSurface,
+        labelStyle: text.labelMedium?.copyWith(color: scheme.onSurface),
+        secondaryLabelStyle: text.labelMedium?.copyWith(color: scheme.onInverseSurface),
+        iconTheme: IconThemeData(size: 16, color: scheme.onSurfaceVariant),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
       ),
+      // Astryx segmented control: a neutral track, the selected item on the surface.
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           textStyle: text.labelMedium,
-          selectedBackgroundColor: scheme.primaryContainer,
-          selectedForegroundColor: scheme.onPrimaryContainer,
+          backgroundColor: neutral,
+          foregroundColor: scheme.onSurfaceVariant,
+          selectedBackgroundColor: scheme.surfaceContainerLowest,
+          selectedForegroundColor: scheme.onSurface,
           side: BorderSide(color: scheme.outlineVariant),
+          shape: buttonShape,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -216,7 +243,7 @@ abstract final class AppTheme {
         backgroundColor: scheme.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
-        dragHandleColor: scheme.outline,
+        dragHandleColor: scheme.onSurfaceVariant.withValues(alpha: 0.4),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
         ),
@@ -226,6 +253,7 @@ abstract final class AppTheme {
         backgroundColor: scheme.inverseSurface,
         contentTextStyle: text.bodyMedium?.copyWith(color: scheme.onInverseSurface),
         actionTextColor: isDark ? AppColors.primary : AppColors.primaryDark,
+        elevation: 4,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       ),
       listTileTheme: ListTileThemeData(
@@ -239,17 +267,17 @@ abstract final class AppTheme {
       dividerTheme: DividerThemeData(color: scheme.outlineVariant, thickness: 1, space: 1),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: scheme.primary,
-        linearTrackColor: scheme.surfaceContainerHigh,
+        linearTrackColor: neutral,
         circularTrackColor: Colors.transparent,
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: scheme.primary,
-        inactiveTrackColor: scheme.surfaceContainerHighest,
+        inactiveTrackColor: neutral,
         thumbColor: scheme.primary,
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        side: BorderSide(color: scheme.outline, width: 1.6),
+        side: BorderSide(color: scheme.onSurfaceVariant, width: 1.6),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
@@ -285,8 +313,9 @@ abstract final class AppInputs {
       fillColor: scheme.surfaceContainerLowest,
       hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
       contentPadding: padding ?? const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      border: border(scheme.outlineVariant),
-      enabledBorder: border(scheme.outlineVariant),
+      // Astryx field: surface fill, the 1 px control border, emerald on focus.
+      border: border(scheme.outline),
+      enabledBorder: border(scheme.outline),
       focusedBorder: border(scheme.primary, 2),
       errorBorder: border(scheme.error),
       focusedErrorBorder: border(scheme.error, 2),
