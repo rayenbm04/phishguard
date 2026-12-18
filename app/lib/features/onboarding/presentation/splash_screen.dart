@@ -61,7 +61,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         Text(
           context.l10n.splashTagline,
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFFB9C0DA)),
+          style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFFBCC3BD)),
         ),
       ],
     );

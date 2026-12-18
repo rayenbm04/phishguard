@@ -213,16 +213,15 @@ class _StatusCard extends StatelessWidget {
       key: const Key('statusCard'),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        // The one gradient of the app: a quiet depth on the navy brand card.
+        // The one gradient of the app: a quiet depth on the forest brand card.
         gradient: const LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: [AppColors.navy, Color(0xFF1A2B55)],
+          colors: [AppColors.navyEnd, AppColors.navy],
         ),
         border: theme.brightness == Brightness.dark
             ? Border.all(color: theme.colorScheme.outlineVariant)
             : null,
-        boxShadow: AppShadows.card(context),
       ),
       padding: const EdgeInsets.all(AppSpace.xl),
       child: Column(
@@ -247,7 +246,7 @@ class _StatusCard extends StatelessWidget {
                   children: [
                     Text(
                       l.securityStatus,
-                      style: theme.textTheme.labelSmall?.copyWith(color: const Color(0xFFB8C4DE)),
+                      style: theme.textTheme.labelSmall?.copyWith(color: const Color(0xFFBCC3BD)),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -259,7 +258,7 @@ class _StatusCard extends StatelessWidget {
                       const SizedBox(height: AppSpace.xs),
                       Text(
                         body,
-                        style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFFCBD5E1)),
+                        style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFFDCE1DC)),
                       ),
                     ],
                   ],
