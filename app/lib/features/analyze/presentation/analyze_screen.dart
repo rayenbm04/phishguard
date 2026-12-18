@@ -101,9 +101,7 @@ class _AnalyzeScreenState extends ConsumerState<AnalyzeScreen> {
           kind: switch (draft.via) {
             ShareVia.selection => ContentKind.selected,
             ShareVia() => ContentKind.shared,
-            null => ref.read(analyzeIntentProvider).mode == ComposerMode.link
-                ? ContentKind.link
-                : ContentKind.text,
+            null => ref.read(analyzeIntentProvider).mode == ComposerMode.link ? ContentKind.link : ContentKind.text,
           },
         ),
       ),
@@ -148,9 +146,10 @@ class _AnalyzeScreenState extends ConsumerState<AnalyzeScreen> {
               child: Text(l.homeHeadline, style: theme.textTheme.headlineMedium),
             ).entrance(context),
             const SizedBox(height: AppSpace.xs),
-            Text(l.homeSubtitle,
-                    style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant))
-                .entrance(context, index: 1),
+            Text(
+              l.homeSubtitle,
+              style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+            ).entrance(context, index: 1),
             const SizedBox(height: AppSpace.xl),
             SizedBox(
               width: double.infinity,
@@ -161,17 +160,29 @@ class _AnalyzeScreenState extends ConsumerState<AnalyzeScreen> {
                   ButtonSegment(
                     value: ComposerMode.message,
                     icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
-                    label: Text(l.modeMessage, key: const Key('mode-message')),
+                    // One line: a long label (French, a large text size) shrinks instead of wrapping.
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l.modeMessage, key: const Key('mode-message')),
+                    ),
                   ),
                   ButtonSegment(
                     value: ComposerMode.link,
                     icon: const Icon(Icons.link_rounded, size: 18),
-                    label: Text(l.modeLink, key: const Key('mode-link')),
+                    // One line: a long label (French, a large text size) shrinks instead of wrapping.
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l.modeLink, key: const Key('mode-link')),
+                    ),
                   ),
                   ButtonSegment(
                     value: ComposerMode.screenshot,
                     icon: const Icon(Icons.image_outlined, size: 18),
-                    label: Text(l.modeScreenshot, key: const Key('mode-screenshot')),
+                    // One line: a long label (French, a large text size) shrinks instead of wrapping.
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l.modeScreenshot, key: const Key('mode-screenshot')),
+                    ),
                   ),
                 ],
                 selected: {mode},
@@ -212,13 +223,7 @@ class _AnalyzeScreenState extends ConsumerState<AnalyzeScreen> {
         ),
       ),
       // The Check button stays in reach, above the keyboard.
-      bottomNavigationBar: writing
-          ? _CheckBar(
-              enabled: hasText,
-              hidden: hidden,
-              onCheck: _check,
-            )
-          : null,
+      bottomNavigationBar: writing ? _CheckBar(enabled: hasText, hidden: hidden, onCheck: _check) : null,
     );
   }
 }
@@ -331,10 +336,7 @@ class _ShareCard extends StatelessWidget {
     final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(AppSpace.lg),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
+      decoration: BoxDecoration(color: neutralFill(context), borderRadius: BorderRadius.circular(AppRadius.lg)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -391,17 +393,13 @@ class _Composer extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.lg),
+        // Astryx field: the 1 px control border; on focus an emerald edge and a
+        // mint ring, so the field clearly "listens" while typing.
         border: Border.all(
-          color: focusNode.hasFocus ? scheme.primary : scheme.outlineVariant,
-          width: 1.5,
+          color: focusNode.hasFocus ? scheme.primary : scheme.outline,
+          width: focusNode.hasFocus ? 2 : 1,
         ),
-        // A soft focus ring, so the field clearly "listens" while typing.
-        boxShadow: [
-          if (focusNode.hasFocus)
-            BoxShadow(color: scheme.primary.withValues(alpha: 0.14), spreadRadius: 4)
-          else
-            ...AppShadows.card(context),
-        ],
+        boxShadow: [if (focusNode.hasFocus) BoxShadow(color: scheme.primaryContainer, spreadRadius: 3)],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -421,8 +419,11 @@ class _Composer extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(draft.via == ShareVia.selection ? Icons.text_fields_rounded : Icons.share_rounded,
-                          size: 14, color: scheme.onPrimaryContainer),
+                      Icon(
+                        draft.via == ShareVia.selection ? Icons.text_fields_rounded : Icons.share_rounded,
+                        size: 14,
+                        color: scheme.onPrimaryContainer,
+                      ),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
@@ -451,8 +452,8 @@ class _Composer extends StatelessWidget {
             // The counter shows only near the limit the server accepts.
             buildCounter: (context, {required currentLength, required isFocused, maxLength}) =>
                 currentLength < (maxLength ?? 0) - 500
-                    ? null
-                    : Text('$currentLength / $maxLength', style: theme.textTheme.bodySmall),
+                ? null
+                : Text('$currentLength / $maxLength', style: theme.textTheme.bodySmall),
             maxLines: 9,
             keyboardType: link ? TextInputType.url : TextInputType.multiline,
             textCapitalization: link ? TextCapitalization.none : TextCapitalization.sentences,
@@ -465,13 +466,18 @@ class _Composer extends StatelessWidget {
               contentPadding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.lg, AppSpace.lg, AppSpace.sm),
             ),
           ),
-          Divider(height: 1, indent: AppSpace.lg, endIndent: AppSpace.lg, color: scheme.outlineVariant),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.xs),
+            padding: const EdgeInsets.fromLTRB(AppSpace.md, 0, AppSpace.sm, AppSpace.sm),
             child: Row(
               children: [
-                TextButton.icon(
+                // Astryx secondary, small: a neutral fill, 36 tall (48 touch target).
+                OutlinedButton.icon(
                   key: const Key('pasteButton'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+                    textStyle: theme.textTheme.labelMedium,
+                  ),
                   onPressed: onPaste,
                   icon: const Icon(Icons.content_paste_rounded, size: 20),
                   label: Text(l.paste),
