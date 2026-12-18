@@ -94,7 +94,8 @@ class AnalysisPipeline:
         budget = self.settings.total_budget
         if self.decision.client.enabled:
             budget += max(0.0, self.decision.timeout - Settings.decision_timeout)
-        time_left = budget - (time.monotonic() - started)
+        # At least explain_min: slow link checks must not leave the AI too little time to answer.
+        time_left = max(budget - (time.monotonic() - started), self.settings.explain_min)
         summary, reasons, advice = await self.explainer.explain(
             decision,
             evidence,

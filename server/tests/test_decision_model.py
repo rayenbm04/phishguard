@@ -185,3 +185,34 @@ def test_a_slower_model_extends_the_time_left_for_the_explanation():
     asyncio.run(p.run(request(HARMLESS, "en")))
     # 7.3 s budget + 8 s more for a 12 s model timeout (instead of 4 s).
     assert 14.0 < given["timeout"] <= 15.3
+
+
+def test_slow_checks_still_leave_the_explanation_its_minimum_time():
+    from phishguard_server.analysis.pipeline import AnalysisPipeline
+
+    p = pipeline(FakeWeb(), model=False)
+    p = AnalysisPipeline(Settings(total_budget=0.0), p.decision.client.http)
+    given = {}
+    explain = p.explainer.explain
+
+    async def spy(*args, timeout, **kwargs):
+        given["timeout"] = timeout
+        return await explain(*args, timeout=timeout, **kwargs)
+
+    p.explainer.explain = spy
+    asyncio.run(p.run(request(HARMLESS, "en")))
+    assert given["timeout"] == Settings.explain_min
+
+
+def test_the_template_answers_in_the_reply_language():
+    from phishguard_server.analysis.explainer import _TEXT, TemplateExplainer
+    from phishguard_server.analysis.rules import Decision
+
+    for language in Language:
+        assert set(_TEXT[language]) == set(_TEXT[Language.ENGLISH])
+    summary, reasons, advice = TemplateExplainer().explain(
+        Decision(VerdictLevel.FRAUDULENT, 90), [], False, [], Language.FRENCH
+    )
+    assert summary == _TEXT[Language.FRENCH][VerdictLevel.FRAUDULENT]
+    assert reasons[0].text == _TEXT[Language.FRENCH]["no_sign"]
+    assert advice[0].action.startswith("N'ouvrez pas")
