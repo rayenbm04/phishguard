@@ -27,9 +27,11 @@ class Settings:
     llm_provider: str = "gemini"  # gemini or groq (free), anthropic or openai
     llm_api_key: str = ""
     llm_model: str = ""  # Empty: the provider's default model (see analysis/llm.py).
-    # Time for one analysis; the app waits up to 30 s. A slower decision model (ZeroGPU)
+    # Time for one analysis; the app waits up to 75 s. A slower decision model (ZeroGPU)
     # adds its extra time to it, so the AI explanation still has its share.
     total_budget: float = 7.3
+    # The AI explanation always gets at least this long, even after slow checks.
+    explain_min: float = 5.0
     # Each external call stops after this many seconds.
     http_timeout: float = 3.5
     # Link and domain checks stop after this many seconds; the rest is for the AI.

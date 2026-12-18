@@ -26,5 +26,6 @@ services:
         sync: false
       - key: DECISION_MODEL_TOKEN
         sync: false
+      # Only the languages training/metrics.json recommends (Arabic: too few examples yet).
       - key: DECISION_LANGUAGES
-        value: en
+        value: en,fr
