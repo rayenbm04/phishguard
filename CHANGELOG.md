@@ -2,6 +2,13 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
+## v1.7 — Nouveau logo
+- Nouveau logo : une bulle de message blanche avec une coche découpée, sur l'émeraude de l'app. Il remplace le bouclier sur l'écran de démarrage, l'introduction, l'accueil et la page « À propos ».
+- Icône de l'app enfin personnalisée (plus l'icône Flutter par défaut) : icône adaptative Android avec version monochrome pour les icônes à thème (Android 13 et plus), et icônes iOS.
+- Les sources du logo sont dans `app/brand/`, avec la commande pour régénérer les icônes.
+- Dépôt : maquette émeraude (`design/mockup/`) et outils de design Astryx (`package.json`), hors de l'app.
+- Le serveur passe aussi en 1.7.0 (même numéro que l'app), sans autre changement.
+
 ## v1.6 — Nouvelle identité émeraude
 - Nouvelle palette émeraude et blanc chaud, en thème clair et sombre, qui remplace le navy / bleu de la v1.2.
 - Couleurs de verdict revues : rouge pour une arnaque, ambre pour suspect, vert feuille pour sûr (distinct de l'émeraude de la marque), ocre pour incertain. Un verdict est toujours accompagné de son icône et de son mot, jamais de la couleur seule.
