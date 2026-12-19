@@ -214,7 +214,13 @@ abstract final class AppTheme {
         ),
         showCheckmark: false,
         checkmarkColor: scheme.onInverseSurface,
-        labelStyle: text.labelMedium?.copyWith(color: scheme.onSurface),
+        // The selected chip has a dark fill, so its label must turn light.
+        labelStyle: text.labelMedium?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? scheme.onInverseSurface : scheme.onSurface,
+          ),
+        ),
         secondaryLabelStyle: text.labelMedium?.copyWith(color: scheme.onInverseSurface),
         iconTheme: IconThemeData(size: 16, color: scheme.onSurfaceVariant),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),

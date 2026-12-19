@@ -2,6 +2,10 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
+## v1.7.1 — Correctif des filtres
+- Historique : le filtre sélectionné (« Tout », « Arnaque », « Semble sûr »…) devenait illisible, son texte restait foncé sur le fond foncé. Le texte passe maintenant en clair quand le filtre est choisi, pour tous les filtres de l'app.
+- L'app passe en 1.7.1 ; le serveur reste en 1.7.0, inchangé.
+
 ## v1.7 — Nouveau logo
 - Nouveau logo : une bulle de message blanche avec une coche découpée, sur l'émeraude de l'app. Il remplace le bouclier sur l'écran de démarrage, l'introduction, l'accueil et la page « À propos ».
 - Icône de l'app enfin personnalisée (plus l'icône Flutter par défaut) : icône adaptative Android avec version monochrome pour les icônes à thème (Android 13 et plus), et icônes iOS.
