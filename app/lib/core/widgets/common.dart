@@ -173,12 +173,17 @@ class InfoLine extends StatelessWidget {
   }
 }
 
-/// PhishGuard's mark: a shield whose inner line is a tick.
+/// PhishGuard's mark: a message bubble with a check cut out of it
+/// (same drawing as the app icon, see brand/mark.svg).
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 48, this.color, this.onColor});
 
   final double size;
+
+  /// The bubble.
   final Color? color;
+
+  /// The check, usually the colour behind the mark.
   final Color? onColor;
 
   @override
@@ -187,45 +192,43 @@ class BrandMark extends StatelessWidget {
     return ExcludeSemantics(
       child: CustomPaint(
         size: Size.square(size),
-        painter: _ShieldPainter(color ?? scheme.primary, onColor ?? scheme.onPrimary),
+        painter: _BubblePainter(color ?? scheme.primary, onColor ?? scheme.onPrimary),
       ),
     );
   }
 }
 
-class _ShieldPainter extends CustomPainter {
-  const _ShieldPainter(this.color, this.onColor);
+class _BubblePainter extends CustomPainter {
+  const _BubblePainter(this.color, this.onColor);
 
   final Color color;
   final Color onColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final shield = Path()
-      ..moveTo(w * 0.5, h * 0.04)
-      ..cubicTo(w * 0.66, h * 0.13, w * 0.8, h * 0.16, w * 0.92, h * 0.17)
-      ..cubicTo(w * 0.92, h * 0.55, w * 0.8, h * 0.8, w * 0.5, h * 0.96)
-      ..cubicTo(w * 0.2, h * 0.8, w * 0.08, h * 0.55, w * 0.08, h * 0.17)
-      ..cubicTo(w * 0.2, h * 0.16, w * 0.34, h * 0.13, w * 0.5, h * 0.04)
+    // brand/mark.svg uses a 108-unit grid; the mark spans x 26..82 and y 28..86.
+    final s = size.width / 58;
+    Offset p(double x, double y) => Offset((x - 25) * s, (y - 28) * s);
+    final r = Radius.circular(15 * s);
+    final bubble = Path()
+      ..moveTo(p(41, 28).dx, p(41, 28).dy)
+      ..lineTo(p(67, 28).dx, p(67, 28).dy)
+      ..arcToPoint(p(82, 43), radius: r)
+      ..lineTo(p(82, 59).dx, p(82, 59).dy)
+      ..arcToPoint(p(67, 74), radius: r)
+      ..lineTo(p(52, 74).dx, p(52, 74).dy)
+      ..lineTo(p(32, 86).dx, p(32, 86).dy)
+      ..quadraticBezierTo(p(33.5, 78).dx, p(33.5, 78).dy, p(30, 70.5).dx, p(30, 70.5).dy)
+      ..arcToPoint(p(26, 59), radius: r)
+      ..lineTo(p(26, 43).dx, p(26, 43).dy)
+      ..arcToPoint(p(41, 28), radius: r)
       ..close();
-    canvas.drawPath(shield, Paint()..color = color);
-    final tick = Path()
-      ..moveTo(w * 0.31, h * 0.5)
-      ..lineTo(w * 0.45, h * 0.63)
-      ..lineTo(w * 0.70, h * 0.37);
-    canvas.drawPath(
-      tick,
-      Paint()
-        ..color = onColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.085
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
+    canvas.drawPath(bubble, Paint()..color = color);
+    final check = Path()
+      ..addPolygon([p(38.5, 52.5), p(43.5, 47.5), p(50, 54), p(64.5, 39.5), p(69.5, 44.5), p(50, 64)], true);
+    canvas.drawPath(check, Paint()..color = onColor);
   }
 
   @override
-  bool shouldRepaint(_ShieldPainter old) => old.color != color || old.onColor != onColor;
+  bool shouldRepaint(_BubblePainter old) => old.color != color || old.onColor != onColor;
 }
