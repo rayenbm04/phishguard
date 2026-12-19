@@ -32,3 +32,6 @@ decision_space/deploy/oracle/Caddyfile
 
 # SMS review sheets (personal messages): never commit
 server/review*.csv
+
+# npm (design tooling)
+node_modules/
