@@ -37,7 +37,7 @@ from pathlib import Path
 import httpx
 
 from .analysis.community import text_id
-from .dataset import guess_language, mask
+from .dataset import FORMULA_STARTS, guess_language, mask
 from .evaluate import offline_pipeline
 from .models import AnalyseRequest
 
@@ -216,7 +216,11 @@ def write_sheet(rows: list[dict[str, str]], out: Path) -> None:
     with out.open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=["label", "suggestion", "language", "sender", "text"])
         writer.writeheader()
-        writer.writerows(rows)
+        # A leading apostrophe: Excel shows the text instead of running it as a formula
+        # (dataset.read_rows removes it).
+        writer.writerows(
+            {k: "'" + v if v.startswith(FORMULA_STARTS) else v for k, v in r.items()} for r in rows
+        )
 
 
 def main(argv: list[str] | None = None) -> None:

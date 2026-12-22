@@ -24,22 +24,23 @@ class DomainCheck:
     def __init__(self, rdap: RdapClient) -> None:
         self.rdap = rdap
 
-    async def run(self, clues: Clues) -> list[Evidence]:
-        evidence: list[Evidence] = []
-        seen: list[str] = []
+    async def run(self, clues: Clues, evidence: list[Evidence]) -> None:
+        """Adds to [evidence] as it goes: a timeout keeps what was already found."""
+        first_links: dict[str, str] = {}  # Domain -> its first link in the message.
         for url in clues.links:
-            host = host_of(url)
-            domain = registered_domain(host)
-            if not host or domain in seen:
-                continue
-            seen.append(domain)
-            if len(seen) > MAX_DOMAINS:
-                break
-            found = self._static(host, domain)
-            if not is_ip(host):
-                found.append(await self._age(domain))
-            evidence += [replace(e, matches=(url,)) for e in found]
-        return evidence
+            if host := host_of(url):
+                first_links.setdefault(registered_domain(host), url)
+        checked = list(first_links.items())[:MAX_DOMAINS]
+        if skipped := len(first_links) - len(checked):  # Never SAFE when a site was left out.
+            evidence.append(
+                Evidence.failed("Domain check", "domain_age", f"{skipped} more site(s) not checked")
+            )
+        # Names first: these signs need no network.
+        for domain, url in checked:
+            evidence += [replace(e, matches=(url,)) for e in self._static(host_of(url), domain)]
+        for domain, url in checked:
+            if not is_ip(domain):
+                evidence.append(replace(await self._age(domain), matches=(url,)))
 
     def _static(self, host: str, domain: str) -> list[Evidence]:
         found: list[Evidence] = []

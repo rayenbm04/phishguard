@@ -51,25 +51,57 @@ class JsonlStore:
         return rows
 
 
+WRITE_SECONDS = 5.0
+READ_SECONDS = 30.0
+
+
+class RememberedStore:
+    """Reads [store] once, then keeps its records in memory: /stats never reads the whole
+    database again. Right while this server is the only one that writes them."""
+
+    def __init__(self, store: Store) -> None:
+        self._store = store
+        self._rows: list[dict[str, Any]] | None = None
+        self._lock = threading.Lock()
+
+    def append(self, record: dict[str, Any]) -> None:
+        self._store.append(record)
+        with self._lock:
+            if self._rows is not None:
+                self._rows.append(record)
+
+    def all(self) -> list[dict[str, Any]]:
+        with self._lock:
+            if self._rows is None:
+                self._rows = self._store.all()
+            return list(self._rows)
+
+
 class FirestoreStore:
     """One Firestore collection. [client] is a google.cloud.firestore.Client (or a fake)."""
 
     def __init__(self, client: Any, collection: str) -> None:
+        # Imported here: the files backend does not need it.
+        from google.api_core.retry import Retry
+
         self.collection = client.collection(collection)
+        # The library's own limits (60 s to write, 300 s to read) outlast the app's patience.
+        self._write = {"retry": Retry(timeout=WRITE_SECONDS), "timeout": WRITE_SECONDS}
+        self._read = {"retry": Retry(predicate=lambda _exc: False), "timeout": READ_SECONDS}
 
     def append(self, record: dict[str, Any]) -> None:
         try:
             # A verdict keeps its own id, so sending it twice does not count it twice.
             if "id" in record:
-                self.collection.document(str(record["id"])).set(record)
+                self.collection.document(str(record["id"])).set(record, **self._write)
             else:
-                self.collection.add(record)
+                self.collection.add(record, **self._write)
         except Exception as exc:  # The SDK raises many types (network, auth, quota).
             raise StorageError(f"Firestore write failed: {exc.__class__.__name__}") from exc
 
     def all(self) -> list[dict[str, Any]]:
         try:
-            return [doc.to_dict() for doc in self.collection.stream()]
+            return [doc.to_dict() for doc in self.collection.stream(**self._read)]
         except Exception as exc:
             raise StorageError(f"Firestore read failed: {exc.__class__.__name__}") from exc
 
@@ -134,6 +166,8 @@ class Stores:
                 if firestore is not None
                 else JsonlStore(data_dir / f"{name}.jsonl")
             )
+            if firestore is not None and name in ("verdicts", "feedback"):
+                store = RememberedStore(store)
             setattr(self, name, store)
 
     @classmethod

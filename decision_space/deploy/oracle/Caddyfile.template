@@ -9,7 +9,7 @@ DOMAIN {
 		reverse_proxy model:7860
 	}
 
-	# Usage dashboard and /stats show message excerpts: password required.
+	# Usage dashboard and /stats: password required.
 	handle {
 		basic_auth {
 			DASHBOARD_USER DASHBOARD_HASH

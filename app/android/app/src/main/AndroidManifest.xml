@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- No backup: the history stays on this phone, as the privacy screen says. -->
     <application
+        android:allowBackup="false"
         android:label="PhishGuard"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

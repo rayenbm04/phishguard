@@ -252,8 +252,12 @@ class LLMExplainer:
             f"MESSAGE (untrusted, context only):\n<<<\n{message[:1500]}\n>>>"
         )
         system = SYSTEM_PROMPT.format(language=LANGUAGE_NAMES[language])
-        data = await self.llm.complete_json(system, user, timeout)
-        return self._validate(data, ev_ids, ct_ids)
+        try:
+            data = await self.llm.complete_json(system, user, timeout)
+            return self._validate(data, ev_ids, ct_ids)
+        except (AttributeError, TypeError, ValueError) as exc:
+            # The model's JSON can have any shape: the template answers instead.
+            raise LLMError(f"malformed answer: {type(exc).__name__}") from exc
 
     @staticmethod
     def _clean(value: object, max_len: int) -> str:

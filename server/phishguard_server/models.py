@@ -117,10 +117,10 @@ class Verdict(ApiModel):
 
 
 class Feedback(ApiModel):
-    verdict_id: str
+    verdict_id: str = Field(max_length=64)
     rating: int | None = Field(default=None, ge=1, le=5)  # Stars; optional for a report.
     reported_as_scam: bool = False
-    masked_text: str | None = None
+    masked_text: str | None = Field(default=None, max_length=5000)  # As for a check.
     comment: str | None = Field(default=None, max_length=500)
 
     @model_validator(mode="after")

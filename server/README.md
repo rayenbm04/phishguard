@@ -89,6 +89,9 @@ too slow or not enabled for the language, the rules decide exactly as they did w
 | `POST` | `/feedback` | 1–5 star rating and/or scam report (masked text only with a report) |
 | `GET` | `/stats` | Verdicts by level and by deciding rule, decision-model usage (answers, decisions, versions), average rating, helpful rate, scams reported after a `SAFE` verdict |
 
+One client (IP address) may send 30 requests a minute to `/analyse`, `/feedback` and `/stats`;
+after that the answer is HTTP 429.
+
 Models are in `phishguard_server/models.py`; the JSON examples shared with the app tests
 are in [`../contracts/`](../contracts/README.md).
 

@@ -3,6 +3,8 @@
 import asyncio
 import json
 
+import pytest
+
 from phishguard_server.analysis.clues import ClueExtractor
 from phishguard_server.analysis.known_scams import KnownScamMatcher
 from phishguard_server.analysis.text_heuristics import TextHeuristicCheck
@@ -164,3 +166,18 @@ def test_explanation_follows_the_app_language_not_the_message_language():
     asyncio.run(pipeline(web, llm=True).run(req))
     system = json.loads(web.llm_prompts[0])["systemInstruction"]["parts"][0]["text"]
     assert "in English" in system
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "null",
+        {"summary": "s", "reasons": [{"evidence": ["E1"], "text": "t"}], "advice": []},
+        {"summary": "s", "reasons": 3, "advice": []},
+    ],
+)
+def test_a_malformed_ai_answer_falls_back_to_the_template(reply):
+    web = FakeWeb(created={"poste-tn.top": days_ago(2)}, llm_reply=reply)
+    verdict, p = run(web, PARCEL)
+    assert verdict.level == VerdictLevel.FRAUDULENT and verdict.reasons
+    assert p.explainer.last_error

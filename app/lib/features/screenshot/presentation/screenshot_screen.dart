@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:phishguard/app/router.dart';
 import 'package:phishguard/app/theme/app_theme.dart';
+import 'package:phishguard/core/models/models.dart';
 import 'package:phishguard/core/providers.dart';
 import 'package:phishguard/core/utils/l10n.dart';
 import 'package:phishguard/core/widgets/common.dart';
@@ -52,7 +53,11 @@ class _ScreenshotScreenState extends ConsumerState<ScreenshotScreen> {
     final state = ref.watch(screenshotProvider);
     ref.listen<ScreenshotState>(screenshotProvider, (previous, next) {
       if (next.phase == ScreenshotPhase.found && previous?.phase != ScreenshotPhase.found) {
-        _text.text = next.text;
+        final cut = next.text.length > MaskedMessage.maxLength;
+        _text.text = cut ? next.text.substring(0, MaskedMessage.maxLength) : next.text;
+        if (cut) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.shareTruncated)));
+        }
         setState(() {});
       }
     });
@@ -220,6 +225,12 @@ class _Found extends ConsumerWidget {
           onChanged: (_) => onChanged(),
           minLines: 4,
           maxLines: 12,
+          maxLength: MaskedMessage.maxLength,
+          // The counter shows only near the limit the server accepts, as on Analyze.
+          buildCounter: (context, {required currentLength, required isFocused, maxLength}) =>
+              currentLength < (maxLength ?? 0) - 500
+              ? null
+              : Text('$currentLength / $maxLength', style: theme.textTheme.bodySmall),
           style: theme.textTheme.bodyLarge,
           decoration: AppInputs.decoration(context),
         ).entrance(context, index: 1),

@@ -3,7 +3,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from phishguard_server.main import app, get_pipeline
+from phishguard_server.main import RATE_LIMIT, app, get_pipeline
 
 from .fakes import FakeWeb, pipeline
 
@@ -38,3 +38,19 @@ def test_feedback_is_accepted():
     body = json.loads((CONTRACTS / "feedback.example.json").read_text(encoding="utf-8"))
     response = client.post("/feedback", json=body)
     assert response.status_code == 201
+
+
+def test_one_client_cannot_loop_on_the_api():
+    for _ in range(RATE_LIMIT):
+        assert client.get("/stats").status_code == 200
+    assert client.get("/stats").status_code == 429
+    assert client.post("/analyse", json={}).status_code in (422, 429)
+    assert client.get("/health").status_code == 200  # Render's own check is never limited.
+    other = {"cf-connecting-ip": "203.0.113.9"}
+    assert client.get("/stats", headers=other).status_code == 200
+
+
+def test_a_huge_report_is_refused():
+    body = {"verdictId": "x", "reportedAsScam": True, "maskedText": "a" * 5001}
+    assert client.post("/feedback", json=body).status_code == 422
+    assert client.post("/feedback", json={"verdictId": "x" * 65, "rating": 5}).status_code == 422

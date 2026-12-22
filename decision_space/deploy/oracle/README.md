@@ -15,7 +15,7 @@ Phone app ──HTTPS──> Render (FastAPI) ──HTTPS + bearer token──> 
 | Model memory | about 2 GB; a short message takes around a second on 2 Arm cores (the server waits up to 4 s) |
 | Address | `https://<public-ip-with-dashes>.sslip.io` (free DNS name, real certificate) |
 | Public | `POST /predict` (bearer token), `GET /health` |
-| Password-protected | `/` usage dashboard and `/stats` (they show masked message excerpts) |
+| Password-protected | `/` usage dashboard and `/stats` |
 
 ## 1. Create the VM (Oracle Cloud console, once)
 

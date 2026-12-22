@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>PhishGuard · logo (idée A)</title>
+<style>
+  @font-face{font-family:Inter;src:url(../../app/assets/fonts/Inter-Regular.ttf)}
+  @font-face{font-family:Inter;font-weight:600;src:url(../../app/assets/fonts/Inter-SemiBold.ttf)}
+  body{margin:0;background:#FCFAF6;color:#0F1A15;font:16px/1.5 Inter,sans-serif;padding:48px 64px}
+  h1{font-size:34px;letter-spacing:-.02em;margin:0 0 4px}
+  h2{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#006346;margin:44px 0 16px}
+  p{color:#46504B;margin:0}
+  .row{display:flex;gap:40px;align-items:flex-end;flex-wrap:wrap}
+  figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+  figcaption{font-size:13px;color:#46504B}
+  .ic{display:block;background:url(icon.svg) center/108% no-repeat}  /* 108/72: shows the visible 72 dp viewport */
+  .circle{border-radius:50%} .squircle{border-radius:30%} .square{border-radius:12%}
+  .drop{border-radius:50% 50% 50% 12%}
+  .phone{display:flex;gap:28px;padding:28px 32px;border-radius:24px}
+  .phone .app{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px}
+  .light{background:linear-gradient(160deg,#E8EFE9,#F7F3EA)} .dark{background:linear-gradient(160deg,#1B2520,#0B110E);color:#E8ECE9}
+  .tm{width:56px;height:56px;border-radius:50%;background:#CFE8DA;display:grid;place-items:center}
+  .tm i{width:56px;height:56px;background:#0E4A33;-webkit-mask:url(mark-mono.svg) center/108% no-repeat;mask:url(mark-mono.svg) center/108% no-repeat}
+  .grid{position:relative;width:324px;height:324px;background:#006346;border-radius:12px}
+  .grid img{width:100%;height:100%}
+  .grid .safe{position:absolute;left:50%;top:50%;width:198px;height:198px;margin:-99px;border:1.5px dashed rgba(255,255,255,.6);border-radius:50%}
+  .grid .vp{position:absolute;inset:36px;border:1.5px dashed rgba(255,255,255,.35);border-radius:8px}
+  .head{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .head img{width:40px;height:40px;border-radius:12px}
+</style>
+</head>
+<body>
+  <h1>Logo PhishGuard · idée A</h1>
+  <p>Une bulle de message avec une coche découpée : « ce message a été vérifié ». Blanc sur l'émeraude de l'app (#006346).</p>
+
+  <h2>Grande taille et tailles réelles</h2>
+  <div class="row">
+    <figure><span class="ic squircle" style="width:192px;height:192px"></span><figcaption>192 px</figcaption></figure>
+    <figure><span class="ic squircle" style="width:96px;height:96px"></span><figcaption>96 px</figcaption></figure>
+    <figure><span class="ic squircle" style="width:48px;height:48px"></span><figcaption>48 px (lanceur)</figcaption></figure>
+    <figure><span class="ic squircle" style="width:32px;height:32px"></span><figcaption>32 px</figcaption></figure>
+    <figure><span class="ic squircle" style="width:24px;height:24px"></span><figcaption>24 px (réglages)</figcaption></figure>
+  </div>
+
+  <h2>Masques des différents téléphones</h2>
+  <div class="row">
+    <figure><span class="ic circle" style="width:96px;height:96px"></span><figcaption>Rond</figcaption></figure>
+    <figure><span class="ic squircle" style="width:96px;height:96px"></span><figcaption>Squircle</figcaption></figure>
+    <figure><span class="ic square" style="width:96px;height:96px"></span><figcaption>Carré arrondi</figcaption></figure>
+    <figure><span class="ic drop" style="width:96px;height:96px"></span><figcaption>Goutte</figcaption></figure>
+  </div>
+
+  <h2>Sur l'écran d'accueil</h2>
+  <div class="row">
+    <div class="phone light">
+      <div class="app"><span class="ic circle" style="width:56px;height:56px"></span>PhishGuard</div>
+      <div class="app"><span class="ic circle" style="width:56px;height:56px;background:#4285F4"></span>Autre app</div>
+      <div class="app"><span class="ic circle" style="width:56px;height:56px;background:#E8EAED"></span>Autre app</div>
+    </div>
+    <div class="phone dark">
+      <div class="app"><span class="ic circle" style="width:56px;height:56px"></span>PhishGuard</div>
+      <div class="app"><span class="ic circle" style="width:56px;height:56px;background:#3C4043"></span>Autre app</div>
+      <div class="app"><div class="tm"><i></i></div>Icône à thème</div>
+    </div>
+  </div>
+
+  <h2>Grille de l'icône adaptative (108 dp)</h2>
+  <div class="row">
+    <figure><div class="grid"><img src="mark.svg" alt=""><span class="vp"></span><span class="safe"></span></div>
+      <figcaption>Pointillé fin : zone visible de 72 dp · cercle : zone sûre de 66 dp</figcaption></figure>
+    <figure style="align-items:flex-start"><div class="head"><img src="icon.svg" alt="">PhishGuard</div>
+      <figcaption>Dans l'en-tête de l'app</figcaption></figure>
+  </div>
+</body>
+</html>

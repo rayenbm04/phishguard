@@ -15,6 +15,8 @@ import 'package:phishguard/core/widgets/masked_text.dart';
 import 'package:phishguard/core/widgets/motion.dart';
 import 'package:phishguard/features/analysis/domain/analysis_state.dart';
 import 'package:phishguard/features/analysis/presentation/analysis_controller.dart';
+import 'package:phishguard/features/analyze/presentation/analyze_intent.dart';
+import 'package:phishguard/features/home/presentation/draft_controller.dart';
 import 'package:phishguard/features/results/presentation/result_screen.dart';
 
 /// The check in progress, shown as it really happens and nothing more:
@@ -85,6 +87,14 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
     }
   }
 
+  void _edit() {
+    // The screenshot screen was replaced by this one: its text goes to the Analyze tab.
+    if (!widget.request.fromScreenshot) return context.pop();
+    ref.read(draftProvider.notifier).replace(widget.request.text);
+    ref.read(analyzeIntentProvider.notifier).setMode(ComposerMode.message);
+    context.go(AppRoutes.analyze);
+  }
+
   @override
   void dispose() {
     _stopClock();
@@ -109,7 +119,7 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
                   key: const ValueKey('failure'),
                   failure: state.failure ?? AnalysisFailure.unreachable,
                   onRetry: _start,
-                  onEdit: () => context.pop(),
+                  onEdit: _edit,
                 )
               : _Progress(
                   key: const ValueKey('progress'),

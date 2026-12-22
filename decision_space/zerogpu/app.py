@@ -34,11 +34,21 @@ model = (model.half() if DEVICE == "cuda" else model.float()).to(DEVICE).eval()
 
 @spaces.GPU(duration=10)
 def scam_probability(text: str) -> float:
-    inputs = tokenizer(text, truncation=True, max_length=MAX_LENGTH, return_tensors="pt")
+    # A long message is read in overlapping parts: the most suspicious one gives the answer.
+    inputs = tokenizer(
+        text,
+        truncation=True,
+        max_length=MAX_LENGTH,
+        stride=64,
+        return_overflowing_tokens=True,
+        padding=True,
+        return_tensors="pt",
+    )
+    inputs.pop("overflow_to_sample_mapping")
     inputs = inputs.to(DEVICE)
     with torch.inference_mode():
         logits = model(**inputs).logits.float()
-    return round(torch.softmax(logits, dim=-1)[0, 1].item(), 4)
+    return round(torch.softmax(logits, dim=-1)[:, 1].max().item(), 4)
 
 
 def predict(text: str) -> dict:

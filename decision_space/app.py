@@ -39,7 +39,7 @@ state: dict = {}
 
 
 class Usage:
-    """Calls served since startup, in memory only (texts are already masked by the app)."""
+    """Calls served since startup, in memory only. Never the texts: this page is public."""
 
     def __init__(self, keep: int = 25) -> None:
         self.lock = threading.Lock()
@@ -48,18 +48,16 @@ class Usage:
         self.total_ms = 0.0
         self.last: deque = deque(maxlen=keep)
 
-    def record(self, source: str, text: str, probability: float, ms: float) -> None:
+    def record(self, source: str, probability: float, ms: float) -> None:
         with self.lock:
             self.calls[source] += 1
             self.total_ms += ms
-            excerpt = " ".join(text.split())
             self.last.appendleft(
                 {
                     "time": datetime.now().strftime("%H:%M:%S"),
                     "from": "PhishGuard server" if source == "api" else "test form",
                     "probability": f"{round(probability * 100)} %",
                     "latencyMs": round(ms, 1),
-                    "message": excerpt[:60] + ("…" if len(excerpt) > 60 else ""),
                 }
             )
 
@@ -130,12 +128,22 @@ def predict(body: PredictRequest, authorization: str = Header(default="")) -> di
 def scam_probability(text: str, source: str) -> float:
     tokenizer, model = state["tokenizer"], state["model"]
     started = time.perf_counter()
-    inputs = tokenizer(text, truncation=True, max_length=MAX_LENGTH, return_tensors="pt")
+    # A long message is read in overlapping parts: the most suspicious one gives the answer.
+    inputs = tokenizer(
+        text,
+        truncation=True,
+        max_length=MAX_LENGTH,
+        stride=64,
+        return_overflowing_tokens=True,
+        padding=True,
+        return_tensors="pt",
+    )
+    inputs.pop("overflow_to_sample_mapping")
     inputs = inputs.to(DEVICE)
     with torch.inference_mode():
         logits = model(**inputs).logits.float()
-    probability = round(torch.softmax(logits, dim=-1)[0, 1].item(), 4)
-    usage.record(source, text, probability, (time.perf_counter() - started) * 1000)
+    probability = round(torch.softmax(logits, dim=-1)[:, 1].max().item(), 4)
+    usage.record(source, probability, (time.perf_counter() - started) * 1000)
     return probability
 
 
@@ -155,10 +163,7 @@ def dashboard() -> tuple[str, list[list]]:
         f"**{s['calls']['fromServer']}** predictions for the PhishGuard server · "
         f"{s['calls']['fromTestForm']} from the test form · average latency **{latency}**"
     )
-    rows = [
-        [c["time"], c["from"], c["probability"], c["latencyMs"], c["message"]]
-        for c in s["lastCalls"]
-    ]
+    rows = [[c["time"], c["from"], c["probability"], c["latencyMs"]] for c in s["lastCalls"]]
     return summary, rows
 
 
@@ -171,7 +176,7 @@ with gr.Blocks(title="PhishGuard decision model") as demo:
     with gr.Tab("Live usage"):
         summary_box = gr.Markdown()
         table = gr.Dataframe(
-            headers=["Time", "From", "Scam probability", "Latency (ms)", "Message (masked)"],
+            headers=["Time", "From", "Scam probability", "Latency (ms)"],
             interactive=False,
             wrap=True,
         )

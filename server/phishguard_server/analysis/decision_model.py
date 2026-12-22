@@ -24,7 +24,7 @@ log = logging.getLogger("uvicorn.error")
 SOURCE = "PhishGuard decision model"
 SCAM_KIND = "model_scam"
 LEGIT_KIND = "model_legit"
-MAX_CHARS = 2000
+MAX_CHARS = 5000  # The longest message the API accepts: the model reads all of it.
 
 
 @dataclass(frozen=True)

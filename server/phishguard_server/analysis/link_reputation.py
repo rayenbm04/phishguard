@@ -28,8 +28,15 @@ class LinkReputationCheck:
         self.virustotal = virustotal
         self.cache = cache
 
-    async def run(self, clues: Clues) -> list[Evidence]:
-        evidence: list[Evidence] = []
+    async def run(self, clues: Clues, evidence: list[Evidence]) -> None:
+        """Adds to [evidence] link by link: a timeout keeps what was already found."""
+        skipped = len(clues.links) - MAX_LINKS
+        if skipped > 0:  # Never SAFE when a link was left out.
+            evidence.append(
+                Evidence.failed(
+                    "Link reputation", "link_reputation", f"{skipped} more link(s) not checked"
+                )
+            )
         for url in clues.links[:MAX_LINKS]:
             key = _cache_key(url)
             found = self.cache.get(key)
@@ -39,7 +46,6 @@ class LinkReputationCheck:
                     self.cache.put(key, found)  # Never cache a failure.
             # Tagged with the link as written in this message, for highlighting.
             evidence += [replace(e, matches=(url,)) for e in found]
-        return evidence
 
     async def _check(self, url: str) -> list[Evidence]:
         host = host_of(url)

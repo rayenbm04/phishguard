@@ -13,6 +13,15 @@ void main() {
     }
   });
 
+  test('masks phone numbers in pairs, other groupings and international, but not dates', () {
+    for (final phone in ['55 12 34 56', '+216 55 12 34 56', '+33 6 12 34 56 78', '5512 3456']) {
+      expect(masker.mask('Appelez le $phone vite').text, 'Appelez le [PHONE] vite', reason: phone);
+    }
+    expect(masker.mask('Code 4821 55 12 34 56').text, 'Code 4821 [PHONE]');
+    const dates = 'Le 25-12-2026, 25 12 2026, 2026-12-25 ou 22.12.26 14:30';
+    expect(masker.mask(dates).text, dates);
+  });
+
   test('masks bank cards and account numbers', () {
     final m = masker.mask('Carte 4970 1012 3456 7890 et RIB 08 006 0123456789012 34');
     expect(m.text, 'Carte [CARD] et RIB [ACCOUNT]');

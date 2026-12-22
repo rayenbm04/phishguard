@@ -51,6 +51,10 @@ def test_link_key_keeps_the_site_or_the_exact_page():
     assert link_key("bit.ly/3xYz") == "url:bit.ly/3xYz"
     assert link_key("https://poste.tn/fake") == "url:poste.tn/fake"  # Official site.
     assert link_key("https://colis-tn.netlify.app/x") == "host:colis-tn.netlify.app"
+    # A hacked page never blocks a real site, nor everyone under a country's suffix.
+    assert link_key("https://github.com/evil/x") == "url:github.com/evil/x"
+    assert link_key("http://evil.com.br/x") == "url:evil.com.br/x"
+    assert link_key("http://biat-login.com.br/x") == "domain:biat-login.com.br"
     # Google's own test page for Safe Browsing: never the whole of appspot.com.
     assert link_key("http://testsafebrowsing.appspot.com/s/phishing.html") == (
         "host:testsafebrowsing.appspot.com"
@@ -164,10 +168,15 @@ def test_import_keeps_only_scam_lines(stores, tmp_path):
 
 
 def test_lists_are_reloaded_when_old(stores):
-    community = CommunityIntel(stores, refresh_seconds=0)
+    community = CommunityIntel(stores, refresh_seconds=-1)
     community.load()
     review.add_text(stores, SCAM, "team, from another computer")
-    asyncio.run(community.refresh_if_old())
+
+    async def refresh():
+        community.refresh_if_old()  # In the background: the message being checked goes on.
+        await community._refresh
+
+    asyncio.run(refresh())
     assert community.check_text(SCAM)
 
 
