@@ -2,6 +2,15 @@
 
 Chaque version correspond à une étape du plan de travail et à une étiquette Git.
 
+## v1.7.2 — Corrections de sécurité et de fiabilité
+- Liens : les liens avec « @ », avec « \ », avec une extension peu courante (.ru, .tk, .store…) ou qui ne diffèrent que par les majuscules sont maintenant tous vérifiés. Un message dont certains liens n'ont pas pu être vérifiés n'est jamais « sûr ».
+- Moins de fausses alertes : les mots sont comparés entiers (« won't » n'est plus « won »), une année n'est plus un numéro de téléphone, et les vrais sites comme laposte.fr ou impots.gouv.fr ne sont plus pris pour des imitations.
+- Vie privée : les numéros écrits par paires (55 12 34 56), les numéros étrangers et les commentaires d'avis sont masqués ; l'historique n'est plus copié dans la sauvegarde Android.
+- Captures d'écran : un texte trop long est coupé à 5 000 caractères avec un message, et « Modifier le message » garde le texte après un échec.
+- Serveur : une réponse mal formée de l'IA, un contrôle trop lent ou une panne de Firestore ne bloquent plus le verdict ; 30 requêtes par minute et par adresse IP au maximum.
+- Modèle de décision : les longs messages sont lus en entier (le Space Hugging Face est à mettre à jour).
+- L'app et le serveur passent en 1.7.2.
+
 ## v1.7.1 — Correctif des filtres
 - Historique : le filtre sélectionné (« Tout », « Arnaque », « Semble sûr »…) devenait illisible, son texte restait foncé sur le fond foncé. Le texte passe maintenant en clair quand le filtre est choisi, pour tous les filtres de l'app.
 - L'app passe en 1.7.1 ; le serveur reste en 1.7.0, inchangé.
