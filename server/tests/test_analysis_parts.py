@@ -1,6 +1,8 @@
 """Unit tests for the pieces of the pipeline that need no network."""
 
-from phishguard_server.analysis.clues import ClueExtractor, ClueType
+import pytest
+
+from phishguard_server.analysis.clues import ClueExtractor, ClueType, has_word
 from phishguard_server.analysis.domains import host_of, lookalike_brand, registered_domain
 from phishguard_server.analysis.injection_guard import InjectionGuard
 
@@ -47,3 +49,69 @@ def test_injection_guard_scan_and_sanitize():
     assert len(found) == 2
     assert "Ignorez" not in guard.sanitize(text)
     assert guard.scan("Bonjour, votre colis arrive demain.") == []
+
+
+@pytest.mark.parametrize(
+    "text, links",
+    [
+        ("Update http://poste.tn@evil.top/login", ["http://poste.tn@evil.top/login"]),
+        ("Open evil.ru/login to confirm", ["evil.ru/login"]),
+        ("see secure-login.tk/pay", ["secure-login.tk/pay"]),
+        ("evil.store", ["evil.store"]),
+        ("evil.zz/pay", ["evil.zz/pay"]),  # Unknown ending: the path makes it a link.
+        ("bit.ly/Abc, bit.ly/aBC and BIT.ly/Abc", ["bit.ly/Abc", "bit.ly/aBC"]),
+        ("On se voit demain.De toute facon oui.Merci", []),  # Forgotten spaces.
+        ("Payez 2.500 DT le 12.12.2026, etc.", []),
+    ],
+)
+def test_links_are_found_as_phones_make_them_tappable(text, links):
+    assert ClueExtractor().extract(text).links == links
+
+
+@pytest.mark.parametrize(
+    "text, phones",
+    [
+        ("Meeting on 15 December 2026.", []),
+        ("Rappelez avant janvier 2027", []),
+        ("Votre code est 4821", []),
+        ("Envoyez OUI au 85001", ["85001"]),
+        ("call 09061790125 now", ["09061790125"]),
+    ],
+)
+def test_numbers_are_phones_only_after_a_call_word(text, phones):
+    assert ClueExtractor().extract(text).of(ClueType.PHONE) == phones
+
+
+def test_words_are_matched_whole():
+    assert not has_word("i won't be home", "won")
+    assert not has_word("a coffee", "fee")
+    assert not has_word("we invite you", "vite")
+    assert has_word("you have won!", "won")
+    assert has_word("les frais, livraisons", "livraison")
+    assert has_word("vous gagnez", "gagne")
+    assert has_word("أرسل الرمز", "رمز") and has_word("حسابك موقوف", "حساب")
+
+
+def test_browsers_read_a_backslash_as_a_slash():
+    assert host_of("http://evil.top\\@poste.tn/x") == "evil.top"
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        "binance.com",
+        "www.impots.gouv.fr",
+        "www.laposte.fr",
+        "paste.ee",
+        "posti.fi",
+        "posters.com",
+        "finance.com",
+    ],
+)
+def test_real_sites_are_not_lookalikes(host):
+    assert lookalike_brand(host) is None
+
+
+@pytest.mark.parametrize("host", ["ooredoogift.top", "p0ste.tn", "impots-tn.com", "b1at.com"])
+def test_imitations_are_still_found(host):
+    assert lookalike_brand(host) is not None

@@ -1,7 +1,10 @@
 """The pipeline end to end (SD2/SD3), with fake external services."""
 
 import asyncio
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
+
+import pytest
 
 from phishguard_server.models import AnalyseRequest, VerdictLevel
 
@@ -112,3 +115,40 @@ def test_cache_avoids_a_second_lookup():
 def test_tn_domain_without_rdap_can_still_be_safe():
     verdict = run(FakeWeb(), "Votre facture : https://www.poste.tn/suivi")
     assert verdict.level == VerdictLevel.SAFE
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["We invite you for coffee tomorrow", "I won't be home, see you later",
+     "Rendez-vous le 15 janvier 2027 au bureau"],
+)  # fmt: skip
+def test_ordinary_messages_are_safe(text):
+    assert run(FakeWeb(), text).level == VerdictLevel.SAFE
+
+
+def test_an_amount_alone_is_unsure_not_suspicious():
+    verdict = run(FakeWeb(), "We invite you for coffee, it costs 5 euros")
+    assert verdict.level == VerdictLevel.UNSURE
+
+
+def test_links_left_unchecked_never_give_safe():
+    web = FakeWeb(created={"wikipedia.org": OLD})
+    links = [f"https://wikipedia.org/{i}" for i in range(6)]
+    assert run(web, " ".join(links[:5])).level == VerdictLevel.SAFE
+    assert run(web, " ".join(links)).level == VerdictLevel.UNSURE
+    sites = [f"https://site{i}.com" for i in range(4)]
+    web = FakeWeb(created={f"site{i}.com": OLD for i in range(4)})
+    assert run(web, " ".join(sites)).level == VerdictLevel.UNSURE
+
+
+def test_a_timeout_keeps_the_signs_already_found():
+    p = pipeline(FakeWeb())
+    p.settings = replace(p.settings, checks_timeout=0.05)
+
+    async def slow(_domain):
+        await asyncio.sleep(5)
+
+    p.domains.rdap.registration_date = slow
+    text = "http://ooredoo-gift.top/a http://one.com http://two.com"
+    verdict = asyncio.run(p.run(request(text)))
+    assert verdict.level == VerdictLevel.FRAUDULENT

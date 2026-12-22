@@ -51,7 +51,7 @@ class _FeedbackCardState extends ConsumerState<FeedbackCard> {
   }
 
   Future<void> _sendRating() async {
-    final comment = _comment.text.trim();
+    final comment = ref.read(maskerProvider).mask(_comment.text.trim()).text;
     final ok = await _send(UserFeedback(
       verdictId: widget.verdict.id,
       rating: _rating,

@@ -23,7 +23,15 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from .clues import Clues
-from .domains import TUNISIAN_BRANDS, URL_SHORTENERS, host_of, registered_domain
+from .domains import (
+    RISKY_TLDS,
+    TUNISIAN_BRANDS,
+    URL_SHORTENERS,
+    host_of,
+    lookalike_brand,
+    registered_domain,
+    tld,
+)
 from .evidence import CheckStatus, Evidence, Signal
 from .known_scams import normalize
 
@@ -37,6 +45,7 @@ SHARED_SITES = {
     "youtu.be", "microsoft.com", "live.com", "office.com", "sharepoint.com", "1drv.ms",
     "apple.com", "icloud.com", "amazon.com", "dropbox.com", "linktr.ee", "x.com",
     "twitter.com", "tiktok.com", "linkedin.com", "wordpress.com", "notion.site",
+    "github.com", "medium.com", "amazonaws.com",
 }  # fmt: skip
 # Hosting where each customer gets a sub-domain: the sub-domain is learned.
 SUBDOMAIN_HOSTS = {
@@ -66,14 +75,17 @@ def _url_key(url: str) -> str:
 
 
 def link_key(url: str) -> str:
-    """What is remembered for a dangerous link: its site, or the exact link on shared sites."""
+    """What is remembered for a dangerous link: the exact link, or its whole site when the
+    name itself looks like a scam (a brand look-alike, a risky ending)."""
     host = host_of(url)
     domain = registered_domain(host)
     if domain in SHARED_SITES or domain in URL_SHORTENERS or domain in OFFICIAL_DOMAINS:
         return "url:" + _url_key(url)
     if domain in SUBDOMAIN_HOSTS:
         return "host:" + host
-    return "domain:" + domain
+    if lookalike_brand(host) or tld(host) in RISKY_TLDS:
+        return "domain:" + domain
+    return "url:" + _url_key(url)  # A real site can be hacked: never block all of it.
 
 
 def _keys_to_look_up(url: str) -> list[str]:
@@ -104,6 +116,11 @@ class KnownText:
     shingles: frozenset[tuple[str, ...]]
 
 
+def _known_text(text: str, id_: str | None = None) -> KnownText | None:
+    words = text_tokens(text)
+    return KnownText(id_ or text_id(text), shingles(words)) if len(words) >= MIN_WORDS else None
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -117,6 +134,7 @@ class CommunityIntel:
         self.links: dict[str, dict[str, Any]] = {}
         self.texts: list[KnownText] = []
         self._loaded_at = 0.0
+        self._refresh: asyncio.Task[None] | None = None
 
     # ---- loading -------------------------------------------------------------
 
@@ -134,22 +152,24 @@ class CommunityIntel:
             self._loaded_at = time.monotonic()  # Try again later, not at every message.
             return
         self.links = {r["key"]: r for r in links if r.get("key")}
-        self.texts = []
-        for record in texts:
-            self.add_text_in_memory(record.get("text", ""), record.get("id"))
+        # Replaced in one go: messages are checked while this runs.
+        known = [_known_text(r.get("text", ""), r.get("id")) for r in texts]
+        self.texts = [k for k in known if k]
         self._loaded_at = time.monotonic()
 
-    async def refresh_if_old(self) -> None:
-        """The team approves texts from another computer: reload them now and then."""
+    def refresh_if_old(self) -> None:
+        """The team approves texts from another computer: reload them now and then, in the
+        background. A slow database never delays the message being checked."""
+        if self._refresh is not None and not self._refresh.done():
+            return
         if self.stores is not None and time.monotonic() - self._loaded_at > self.refresh_seconds:
-            await asyncio.to_thread(self.load)
+            self._refresh = asyncio.create_task(asyncio.to_thread(self.load))
 
     def add_text_in_memory(self, text: str, id_: str | None = None) -> bool:
-        words = text_tokens(text)
-        if len(words) < MIN_WORDS:
-            return False
-        self.texts.append(KnownText(id_ or text_id(text), shingles(words)))
-        return True
+        known = _known_text(text, id_)
+        if known:
+            self.texts.append(known)
+        return known is not None
 
     # ---- checks ---------------------------------------------------------------
 
@@ -229,11 +249,13 @@ class CommunityIntel:
     async def learn(self, evidence: list[Evidence]) -> None:
         from ..storage import StorageError
 
-        for record in self.links_to_learn(evidence):
-            self.links[record["key"]] = record  # Known at once, even if saving fails.
-            if self.stores is None:
-                continue
+        async def save(record: dict[str, Any]) -> None:
             try:
                 await asyncio.to_thread(self.stores.known_links.append, record)
             except StorageError as exc:
                 log.warning("Scam link not saved: %s", exc)
+
+        records = self.links_to_learn(evidence)
+        self.links.update({r["key"]: r for r in records})  # Known at once, even if not saved.
+        if self.stores is not None:
+            await asyncio.gather(*(save(r) for r in records))

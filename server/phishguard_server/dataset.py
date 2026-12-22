@@ -42,11 +42,24 @@ _LINK = re.compile(
     r"(?:tn|com|net|org|info|xyz|top|online|site|ly|me|io|co)(?:/\S*)?",
     re.IGNORECASE,
 )
+# A Tunisian number: 55 123 456, 55123456 or in pairs (55 12 34 56).
+_NATIONAL = r"[2-9]\d(?:[ .-]?\d{3}[ .-]?\d{3}|([ .-])\d{2}\1\d{2}\1\d{2})(?!\d)"
+_DATE = (
+    r"(?:(?:0?[1-9]|[12]\d|3[01])[ .-](?:0?[1-9]|1[0-2])[ .-](?:19|20)\d{2}"
+    r"|(?:19|20)\d{2}[ .-](?:0?[1-9]|1[0-2])[ .-](?:0?[1-9]|[12]\d|3[01]))(?!\d)"
+)
 _MASKS = (
     (re.compile(r"(?<![\d\[])(?:TN\d{2}[ -]?)?(?:\d[ -]?){19,29}\d(?!\d)"), "[ACCOUNT]"),
-    (re.compile(r"(?<!\d)(?:\+|00)?216[ .-]?[2-9]\d[ .-]?\d{3}[ .-]?\d{3}(?!\d)"), "[PHONE]"),
+    (re.compile(rf"(?<!\d)(?:\+|00)?216[ .-]?{_NATIONAL}"), "[PHONE]"),
+    # Any other country, written with + or 00.
+    (re.compile(r"(?:\+|(?<![\d:.,])00)[1-9](?:[ .()-]{0,2}\d){7,14}(?!\d)"), "[PHONE]"),
     (re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)"), "[CARD]"),
-    (re.compile(r"(?<!\d)(?:(?:\+|00)216[ .-]?)?[2-9]\d[ .-]?\d{3}[ .-]?\d{3}(?!\d)"), "[PHONE]"),
+    (re.compile(rf"(?<!\d){_NATIONAL}"), "[PHONE]"),
+    # The same 8 digits in any other grouping, unless they are a date.
+    (
+        re.compile(rf"(?<!\d)(?!{_DATE})[2-9](?:(?: ?\d){{7}}|(?:\.?\d){{7}}|(?:-?\d){{7}})(?!\d)"),
+        "[PHONE]",
+    ),
     (re.compile(r"(?<!\d)[01]\d{7}(?!\d)"), "[CIN]"),
 )
 _ARABIC = re.compile(r"[؀-ۿ]")
@@ -57,7 +70,7 @@ _FRENCH = re.compile(
 
 
 def mask(text: str) -> str:
-    """Hides card, account, Tunisian phone and CIN numbers; links stay as they are."""
+    """Hides card, account, phone and CIN numbers; links stay as they are."""
     parts, last = [], 0
     for link in _LINK.finditer(text):
         parts += [_mask_plain(text[last : link.start()]), link.group(0)]
@@ -141,14 +154,21 @@ def add_examples(stores: Stores, examples: list[dict[str, Any] | None]) -> int:
     return added
 
 
+FORMULA_STARTS = ("=", "+", "-", "@")
+
+
+def _cell(value: str | None) -> str:
+    """A cell without the apostrophe sms_review.write_sheet adds before a formula sign."""
+    value = (value or "").strip()
+    return value[1:] if value.startswith("'") and value[1:].startswith(FORMULA_STARTS) else value
+
+
 def read_rows(path: Path) -> list[dict[str, str]]:
     """JSON Lines, or a CSV with at least the columns "text" and "label" (a reviewed sheet).
     Rows whose label is not "scam" or "legit" (empty, "skip"...) are left out."""
     if path.suffix.lower() == ".csv":
         with path.open(encoding="utf-8-sig", newline="") as f:
-            return [
-                {k.strip(): (v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(f)
-            ]
+            return [{k.strip(): _cell(v) for k, v in r.items() if k} for r in csv.DictReader(f)]
     return [
         json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
     ]

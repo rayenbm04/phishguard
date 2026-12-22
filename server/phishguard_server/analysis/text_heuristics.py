@@ -1,6 +1,6 @@
 """TextHeuristicCheck (SD2): warning signs in the words themselves, with or without a link."""
 
-from .clues import Clues, ClueType
+from .clues import Clues, ClueType, has_word
 from .evidence import CheckStatus, Evidence, Signal
 from .known_scams import normalize
 
@@ -27,16 +27,15 @@ _PRIZE = [
     "gagne", "gagnant", "felicitations", "cadeau", "tirage", "won", "winner",
     "congratulations", "prize", "lottery", "ربحت", "مبروك", "جائزة", "هدية",
 ]  # fmt: skip
-_THREAT = ["bloque", "suspendu", "desactive", "ferme", "blocked", "suspended", "locked",
-           "closed", "موقوف", "مجمد", "معلق"]  # fmt: skip
+_THREAT = ["bloque", "suspendu", "desactive", "ferme", "fermeture", "blocked", "suspended",
+           "locked", "closed", "موقوف", "مجمد", "معلق"]  # fmt: skip
 _ACCOUNT = ["compte", "carte", "account", "card", "ligne", "حساب", "بطاقة", "خط"]
 _CALL = ["appelez", "rappelez", "contactez le", "call", "اتصل", "كلمنا", "عيطلنا"]
 _FAMILY = ["nouveau numero", "change de numero", "new number", "رقم جديد", "نومرو جديد"]
 
 
 def _has(text: str, words: list[str]) -> list[str]:
-    padded = f" {text} "
-    return [w for w in words if normalize(w) in padded]
+    return [w for w in words if has_word(text, normalize(w))]
 
 
 class TextHeuristicCheck:

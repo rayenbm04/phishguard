@@ -142,3 +142,14 @@ def test_encrypted_backup_is_decrypted_with_its_password(tmp_path, monkeypatch):
             pass
         else:
             raise AssertionError("an encrypted backup needs the right password")
+
+
+def test_a_message_never_runs_as_a_formula(tmp_path):
+    text = '=HYPERLINK("http://evil.top","Open")'
+    row = {"label": "", "suggestion": "?", "language": "en", "sender": "+21671000000", "text": text}
+    sheet = tmp_path / "review.csv"
+    sms_review.write_sheet([row], sheet)
+    with sheet.open(encoding="utf-8-sig", newline="") as f:
+        cells = next(csv.DictReader(f))
+    assert cells["text"] == "'" + text and cells["sender"] == "'+21671000000"
+    assert dataset.read_rows(sheet)[0]["text"] == text  # Removed again on import.

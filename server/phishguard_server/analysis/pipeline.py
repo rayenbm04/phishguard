@@ -76,7 +76,7 @@ class AnalysisPipeline:
             evidence.append(self.guard.evidence(found))
 
         clues = self.extractor.extract(text, request.source_app)
-        await self.community.refresh_if_old()
+        self.community.refresh_if_old()
         evidence += self.known_scams.run(text)
         evidence += self.community.check_text(text)
         evidence += self.text_check.run(text, clues)
@@ -127,19 +127,17 @@ class AnalysisPipeline:
     async def _network_checks(self, clues: Clues) -> list[Evidence]:
         if not clues.links:
             return []
-        checks = {
-            "Link reputation": self.links.run(clues),
-            "Domain check": self.domains.run(clues),
-        }
-        tasks = [asyncio.create_task(c) for c in checks.values()]
+        checks = {"Link reputation": self.links, "Domain check": self.domains}
+        # Each check fills its own list, so a timeout or an error keeps what it already found.
+        found: dict[str, list[Evidence]] = {name: [] for name in checks}
+        tasks = [asyncio.create_task(c.run(clues, found[name])) for name, c in checks.items()]
         _done, pending = await asyncio.wait(tasks, timeout=self.settings.checks_timeout)
         evidence: list[Evidence] = []
         for name, task in zip(checks, tasks, strict=True):
+            evidence += found[name]
             if task in pending:
                 task.cancel()
                 evidence.append(Evidence.failed(name, "timeout", "No answer in time"))
             elif task.exception() is not None:
                 evidence.append(Evidence.failed(name, "error", repr(task.exception())))
-            else:
-                evidence += task.result()
         return evidence

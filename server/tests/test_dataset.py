@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from phishguard_server import dataset, review
 from phishguard_server.analysis.community import text_id
 
@@ -100,3 +102,19 @@ def test_the_seed_file_is_valid():
     assert len(rows) > 5000
     assert {r["label"] for r in rows} == {"scam", "legit"}
     assert {r["language"] for r in rows} == {"fr", "en", "ar"}
+
+
+@pytest.mark.parametrize(
+    "text, masked",
+    [
+        ("Call 55 12 34 56 now", "Call [PHONE] now"),
+        ("Call +216 55 12 34 56 now", "Call [PHONE] now"),
+        ("Call +33 6 12 34 56 78 now", "Call [PHONE] now"),
+        ("Call 5512 3456 now", "Call [PHONE] now"),
+        ("Code 4821 55 12 34 56", "Code 4821 [PHONE]"),
+        ("Le 25-12-2026, 25 12 2026 ou 2026-12-25", "Le 25-12-2026, 25 12 2026 ou 2026-12-25"),
+        ("Le 22.12.26 14:30, 2.500 DT", "Le 22.12.26 14:30, 2.500 DT"),
+    ],
+)
+def test_phones_are_masked_in_any_grouping_but_not_dates(text, masked):
+    assert dataset.mask(text) == masked

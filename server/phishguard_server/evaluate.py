@@ -37,8 +37,8 @@ class _NoRdap:
 
 
 class _NoLinkReputation:
-    async def run(self, clues: Clues) -> list:
-        return []
+    async def run(self, clues: Clues, evidence: list) -> None:
+        return None
 
 
 def offline_pipeline(http: httpx.AsyncClient) -> AnalysisPipeline:

@@ -2,7 +2,7 @@ import 'package:phishguard/core/models/models.dart';
 
 /// Hides personal data on the phone, before anything is sent to the server.
 ///
-/// Masked: bank card / account numbers, Tunisian phone numbers and CIN numbers.
+/// Masked: bank card / account numbers, phone numbers (Tunisian or international) and CIN numbers.
 /// Links are left untouched: they are the main clue the server needs.
 class PersonalDataMasker {
   const PersonalDataMasker();
@@ -17,16 +17,30 @@ class PersonalDataMasker {
     caseSensitive: false,
   );
 
-  // Order matters: long numbers first, then phones, then CIN.
+  // A Tunisian number: 55 123 456, 55123456 or in pairs (55 12 34 56).
+  static const _national =
+      r'[2-9]\d(?:[ .-]?\d{3}[ .-]?\d{3}|([ .-])\d{2}\1\d{2}\1\d{2})(?!\d)';
+  static const _date =
+      r'(?:(?:0?[1-9]|[12]\d|3[01])[ .-](?:0?[1-9]|1[0-2])[ .-](?:19|20)\d{2}'
+      r'|(?:19|20)\d{2}[ .-](?:0?[1-9]|1[0-2])[ .-](?:0?[1-9]|[12]\d|3[01]))(?!\d)';
+
+  // Same patterns as server/phishguard_server/dataset.py. Order matters: long numbers first, then phones, then CIN.
   static final _rules = <(RegExp, String)>[
     // RIB / IBAN-like: 20 digits or more (spaces or dashes allowed).
     (RegExp(r'(?<![\d\[])(?:TN\d{2}[ -]?)?(?:\d[ -]?){19,29}\d(?!\d)'), accountTag),
     // Phone with +216 / 00216 / 216 (before cards: 00216 + 8 digits is 13 digits long).
-    (RegExp(r'(?<!\d)(?:\+|00)?216[ .-]?[2-9]\d[ .-]?\d{3}[ .-]?\d{3}(?!\d)'), phoneTag),
+    (RegExp(r'(?<!\d)(?:\+|00)?216[ .-]?' + _national), phoneTag),
+    // Any other country, written with + or 00.
+    (RegExp(r'(?:\+|(?<![\d:.,])00)[1-9](?:[ .()-]{0,2}\d){7,14}(?!\d)'), phoneTag),
     // Bank card: 13 to 19 digits.
     (RegExp(r'(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)'), cardTag),
-    // Tunisian phone, with or without +216 / 00216, 8 digits starting with 2-9.
-    (RegExp(r'(?<!\d)(?:(?:\+|00)216[ .-]?)?[2-9]\d[ .-]?\d{3}[ .-]?\d{3}(?!\d)'), phoneTag),
+    // Tunisian phone without its country code.
+    (RegExp(r'(?<!\d)' + _national), phoneTag),
+    // The same 8 digits in any other grouping, unless they are a date.
+    (
+      RegExp(r'(?<!\d)(?!' + _date + r')[2-9](?:(?: ?\d){7}|(?:\.?\d){7}|(?:-?\d){7})(?!\d)'),
+      phoneTag,
+    ),
     // CIN: 8 digits starting with 0 or 1.
     (RegExp(r'(?<!\d)[01]\d{7}(?!\d)'), cinTag),
   ];

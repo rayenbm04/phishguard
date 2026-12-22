@@ -37,19 +37,19 @@ class FakeCollection:
         collection = self
 
         class Ref:
-            def set(self, data):
+            def set(self, data, **_limits):
                 if collection.fail:
                     raise ConnectionError("offline")
                 collection.docs[doc_id] = dict(data)
 
         return Ref()
 
-    def add(self, data):
+    def add(self, data, **_limits):
         if self.fail:
             raise ConnectionError("offline")
         self.docs[f"auto-{len(self.docs)}"] = dict(data)
 
-    def stream(self):
+    def stream(self, **_limits):
         if self.fail:
             raise ConnectionError("offline")
         return [FakeDoc(d) for d in self.docs.values()]
@@ -154,3 +154,15 @@ def test_a_database_outage_never_blocks_a_verdict(tmp_path, restore_pipeline):
     # Feedback and statistics say so clearly (the app shows "could not send").
     assert client.post("/feedback", json={"verdictId": "x", "rating": 5}).status_code == 503
     assert client.get("/stats").status_code == 503
+
+
+def test_statistics_read_the_database_once(tmp_path):
+    db = FakeFirestore()
+    stores = Stores(tmp_path, db)
+    stores.verdicts.append({"id": "v1"})
+    assert len(stores.verdicts.all()) == 1
+    db.collection("verdicts").fail = True  # A second read would raise.
+    assert len(stores.verdicts.all()) == 1
+    db.collection("verdicts").fail = False
+    stores.verdicts.append({"id": "v2"})
+    assert len(stores.verdicts.all()) == 2

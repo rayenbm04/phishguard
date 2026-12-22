@@ -12,8 +12,7 @@ server appears within 2 seconds, with its probability, latency and the device us
 | `GET /stats` | Calls served (server / test form), average latency, device, last 25 calls |
 | `GET /` | Gradio page: **Live usage** dashboard and **Try it** form |
 
-Usage is kept in memory only and resets when the service restarts; the texts it shows are
-already masked by the app.
+Usage is kept in memory only and resets when the service restarts. It never holds the texts.
 
 The model is loaded once at startup: in fp16 on an NVIDIA GPU when PyTorch sees one, otherwise
 in fp32 on the CPU (about 2 GB of RAM). When `API_TOKEN` is set, `/predict` requires

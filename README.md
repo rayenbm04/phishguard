@@ -91,7 +91,7 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | Decision LLM `v20261211-1155`, test split | 1,611 real messages never seen in training | 0.975 | 0.980 | 0.8 % false alarms; English 0.991 / 0.988; French 0.977 / 0.977 |
 | Full pipeline, online (8 Dec 2026) | 435-message multilingual public benchmark | 0.974 | 0.638 | Rules + external services, before the decision LLM |
-| Full pipeline, offline | Same benchmark, no network | 0.917 | 0.190 | Reproducible lower bound |
+| Full pipeline, offline | Same benchmark, no network | 0.977 | 0.179 | Reproducible lower bound |
 
 The model is enabled per language only when its test split shows enough legitimate messages
 and a false-alarm rate of 3 % or less. Today that is English and French; Arabic stays on the

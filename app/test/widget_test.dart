@@ -270,6 +270,38 @@ void main() {
     expect(find.byKey(const Key('checkScreenshotText')), findsOneWidget);
   });
 
+  testWidgets('a long screenshot is cut to what the server accepts, and says so', (tester) async {
+    tester.view.physicalSize = const Size(1080, 4800); // Tall enough to show the button.
+    addTearDown(tester.view.resetPhysicalSize);
+    final api = await pumpApp(tester, screenshotText: 'a' * 6000);
+    await openAnalyze(tester);
+    await tester.tap(find.byKey(const Key('mode-screenshot')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('screenshotButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Only the first 5,000 characters were kept.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('checkScreenshotText')));
+    await settle(tester);
+    expect((api.bodies.single['message'] as Map)['text'], hasLength(5000));
+  });
+
+  testWidgets('"Edit the message" keeps the text of a screenshot', (tester) async {
+    await pumpApp(tester, online: false, screenshotText: 'Your parcel is held, pay 2 DT');
+    await openAnalyze(tester);
+    await tester.tap(find.byKey(const Key('mode-screenshot')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('screenshotButton')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('checkScreenshotText')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('checkScreenshotText')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('editMessage')));
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(find.byKey(const Key('messageField')));
+    expect(field.controller!.text, 'Your parcel is held, pay 2 DT');
+  });
+
   testWidgets('screenshot without text shows a message', (tester) async {
     await pumpApp(tester);
     await openAnalyze(tester);
@@ -337,12 +369,14 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const Key('reportScam')), 300, scrollable: page);
     await tester.tap(find.byKey(const Key('star-4')));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('feedbackComment')), 'They called me on 55 12 34 56');
     await tester.scrollUntilVisible(find.byKey(const Key('sendFeedback')), 100, scrollable: page);
     await tester.tap(find.byKey(const Key('sendFeedback')));
     await settle(tester);
     expect(find.text('Thanks, your feedback was sent.'), findsOneWidget);
     expect(api.requests.single.path, '/feedback');
     expect(api.bodies.single['rating'], 4);
+    expect(api.bodies.single['comment'], 'They called me on [PHONE]');
     expect(api.bodies.single['maskedText'], isNull); // Never sent with a simple rating.
 
     await tester.scrollUntilVisible(find.byKey(const Key('reportScam')), 100, scrollable: page);

@@ -1,0 +1,10 @@
+{
+  "message": {
+    "text": "Rapid-Poste : votre colis est bloque. Payez 1,9 DT sous 24h sur http://rapidposte-tn.colis-suivi.top ou appelez le [PHONE]",
+    "maskedItems": 1,
+    "language": "fr"
+  },
+  "sourceApp": "manual",
+  "replyLanguage": "fr",
+  "appVersion": "1.7.0"
+}

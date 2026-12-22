@@ -1,13 +1,15 @@
 """FastAPI entry point: /analyse (SD1-SD3), /feedback (SD6) and /stats (accuracy)."""
 
 import logging
+import time
+from collections import deque
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
 
 import httpx
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 
 from . import __version__
@@ -58,6 +60,33 @@ def get_stores(request: Request) -> Stores:
     return request.app.state.stores
 
 
+# Requests one client may send in a minute, all routes below together.
+RATE_LIMIT = 30
+RATE_SECONDS = 60.0
+recent_requests: dict[str, deque[float]] = {}
+
+
+async def limit_rate(request: Request) -> None:
+    """Protects the free quotas (Firestore, VirusTotal, Groq) from one client's loop."""
+    # Render is behind Cloudflare, which sets this header itself. shortcut: on another host a
+    # client could forge it, use that host's own header there.
+    client = request.headers.get("cf-connecting-ip") or (
+        request.client.host if request.client else "unknown"
+    )
+    now = time.monotonic()
+    if len(recent_requests) > 10_000:  # Forget the clients that stopped.
+        for key in [k for k, t in recent_requests.items() if now - t[-1] > RATE_SECONDS]:
+            del recent_requests[key]
+    times = recent_requests.setdefault(client, deque(maxlen=RATE_LIMIT))
+    if len(times) == RATE_LIMIT and now - times[0] < RATE_SECONDS:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many requests, try again in a minute",
+            headers={"Retry-After": str(int(RATE_SECONDS))},
+        )
+    times.append(now)
+
+
 @app.get("/health")
 def health(request: Request) -> dict[str, str]:
     stores = getattr(request.app.state, "stores", None)
@@ -69,9 +98,15 @@ def health(request: Request) -> dict[str, str]:
     }
 
 
-@app.post("/analyse", response_model=Verdict, response_model_by_alias=True)
+@app.post(
+    "/analyse",
+    response_model=Verdict,
+    response_model_by_alias=True,
+    dependencies=[Depends(limit_rate)],
+)
 async def analyse(
     request: AnalyseRequest,
+    background: BackgroundTasks,
     pipeline: AnalysisPipeline = Depends(get_pipeline),
     stores: Stores = Depends(get_stores),
 ) -> Verdict:
@@ -88,15 +123,18 @@ async def analyse(
         "decidedBy": verdict.decided_by.value if verdict.decided_by else None,
         "decisionModel": verdict._decision_model,
     }
-    try:
-        # Firestore is a network call: off the event loop.
-        await run_in_threadpool(stores.verdicts.append, record)
-    except StorageError as exc:
-        log.warning("Verdict not saved for statistics: %s", exc)  # The user still gets it.
+    background.add_task(_save_verdict, stores, record)  # After the answer is sent.
     return verdict
 
 
-@app.post("/feedback", status_code=201)
+def _save_verdict(stores: Stores, record: dict[str, Any]) -> None:
+    try:
+        stores.verdicts.append(record)
+    except StorageError as exc:
+        log.warning("Verdict not saved for statistics: %s", exc)
+
+
+@app.post("/feedback", status_code=201, dependencies=[Depends(limit_rate)])
 def feedback(item: Feedback, stores: Stores = Depends(get_stores)) -> dict[str, str]:
     try:
         return _save_feedback(item, stores)
@@ -133,7 +171,7 @@ def _save_feedback(item: Feedback, stores: Stores) -> dict[str, str]:
     return {"status": "received", "verdictId": item.verdict_id}
 
 
-@app.get("/stats")
+@app.get("/stats", dependencies=[Depends(limit_rate)])
 def stats(stores: Stores = Depends(get_stores)) -> dict[str, Any]:
     try:
         return live_stats(stores.verdicts.all(), stores.feedback.all())

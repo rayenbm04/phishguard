@@ -9,6 +9,19 @@ _TWO_LEVEL_SUFFIXES = {
     "com.tn", "gov.tn", "nat.tn", "org.tn", "ens.tn", "edunet.tn", "rnu.tn",
     "net.tn", "info.tn", "co.uk", "com.fr", "co.ma", "com.eg",
 }  # fmt: skip
+# Under a country ending, these are suffixes too: com.br, org.uk, gov.eg...
+_SECOND_LEVELS = {
+    "ac", "co", "com", "edu", "go", "gob", "gov", "mil", "ne", "net", "nom", "or", "org",
+}  # fmt: skip
+
+# Real sites whose name is close to a Tunisian brand's: never look-alikes.
+KNOWN_SITES = {
+    "laposte.fr", "laposte.net", "gouv.fr", "poste.it", "poste.dz", "poste.ma",
+    "orange.be", "orange.es", "orange.ma", "orange.sn", "orange.ci", "orange.pl", "orange.ro",
+}  # fmt: skip
+# Everyday words: a sign only as a whole part of the name ("poste-tn", not "posters").
+_COMMON_WORDS = {"poste", "orange", "finances", "impots", "amende"}
+_LOOKALIKE_DIGITS = str.maketrans("0135", "oies")
 
 URL_SHORTENERS = {
     "bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly", "rb.gy",
@@ -51,7 +64,9 @@ TUNISIAN_BRANDS = [
 
 def host_of(url: str) -> str:
     """Host name of a URL, lower case, without port or credentials."""
-    rest = re.sub(r"^[a-z][a-z0-9+.-]*://", "", url.strip(), flags=re.IGNORECASE)
+    # Browsers read "\\" as "/": http://evil.top\\@poste.tn opens evil.top.
+    url = url.strip().replace("\\", "/")
+    rest = re.sub(r"^[a-z][a-z0-9+.-]*://", "", url, flags=re.IGNORECASE)
     host = re.split(r"[/?#]", rest, maxsplit=1)[0]
     host = host.rsplit("@", 1)[-1]
     if host.startswith("["):  # IPv6
@@ -72,7 +87,10 @@ def registered_domain(host: str) -> str:
     if is_ip(host):
         return host
     labels = host.split(".")
-    if len(labels) >= 3 and ".".join(labels[-2:]) in _TWO_LEVEL_SUFFIXES:
+    if len(labels) >= 3 and (
+        ".".join(labels[-2:]) in _TWO_LEVEL_SUFFIXES
+        or (len(labels[-1]) == 2 and labels[-2] in _SECOND_LEVELS)
+    ):
         return ".".join(labels[-3:])
     return ".".join(labels[-2:])
 
@@ -95,18 +113,26 @@ def _distance(a: str, b: str) -> int:
 def lookalike_brand(host: str) -> Brand | None:
     """The brand a domain imitates, or None. Official domains are never look-alikes."""
     domain = registered_domain(host)
+    if domain in KNOWN_SITES:
+        return None
     for brand in TUNISIAN_BRANDS:
         if domain in brand.official:
             return None
-    labels = re.split(r"[.-]", host)
+    words = f"-{host.replace('.', '-')}-"
     name = domain.split(".")[0]
+    plain_name = name.translate(_LOOKALIKE_DIGITS)
     for brand in TUNISIAN_BRANDS:
         for keyword in brand.keywords:
-            # Short keywords (stb, dhl) must be a whole label, longer ones may be inside one.
-            if keyword in labels or (len(keyword) >= 5 and keyword in host):
+            # Short or common keywords (stb, poste) must be whole words, the others may be
+            # inside one ("ooredoogift").
+            inside = len(keyword) >= 5 and keyword not in _COMMON_WORDS and keyword in host
+            if inside or f"-{keyword}-" in words:
                 return brand
         for official in brand.official:
             official_name = official.split(".")[0]
-            if len(official_name) >= 5 and 0 < _distance(name, official_name) <= 2:
-                return brand  # e.g. "ooredo", "b1at"... (typosquatting)
+            # One wrong letter for every 6 ("ooredo"), none for an everyday word ("finance").
+            # Digits that replace a letter ("b1at", "p0ste") always count.
+            allowed = 0 if official_name in _COMMON_WORDS else len(official_name) // 6
+            if name != official_name and _distance(plain_name, official_name) <= allowed:
+                return brand
     return None
