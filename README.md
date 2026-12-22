@@ -173,4 +173,9 @@ publishes the APK.
 
 SUP'COM engineering project (INDP2, 2026/2027), supervised by Dr. Maroua Nouioua.
 
-BEN MIMOUN Rayen · BEN TAMARZIZT Mahdi · GARMA Nour El Houda · TOUHAMI Ayoub
+[BEN MIMOUN Rayen](https://github.com/rayenbm04) ·
+[BEN TAMARZIZT Mahdi](https://github.com/MahdiTmrzt) ·
+[GARMA Nour El Houda](https://github.com/no2025ur) ·
+[TOUHAMI Ayoub](https://github.com/Ayoub-Touhami)
+
+The whole project was built together by the four team members.
