@@ -13,7 +13,7 @@ Python 3.10+ (CI runs 3.12) · FastAPI · Pydantic v2 · httpx (async) · Cloud 
 cd server
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
-copy .env.example .env
+if (-not (Test-Path .env)) { copy .env.example .env }   # une seule fois, puis remplir les clés
 .venv\Scripts\python -m uvicorn phishguard_server.main:app --host 0.0.0.0 --reload
 ```
 
@@ -99,39 +99,43 @@ Firestore (production) or JSON Lines files (local runs and tests) behind the sam
 
 | Collection | Content | Never stored |
 | --- | --- | --- |
-| `verdicts` | id, level, score, date, language, deciding rule, decision-model probability and version | the message |
-| `feedback` | rating, comment, scam report flag | the message |
-| `scam_candidates` | masked text of reported scams, awaiting review | personal numbers |
-| `scam_reviews` | team decision on each report | the message |
-| `known_texts` | approved scam texts, compared with new messages | personal numbers |
-| `known_links` | sites of scams confirmed by Safe Browsing or VirusTotal | the query string |
-| `training_examples` | labelled masked messages with a fixed train/test split | personal numbers |
-| `model_versions` | each trained decision model with its data and test results | — |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | Google Cloud Console → activer « Safe Browsing API » → Identifiants → Clé API | le contrôle échoue → verdict au mieux `UNSURE` |
+| `VIRUSTOTAL_API_KEY` | virustotal.com → profil → API Key (gratuit, 4 requêtes/min) | idem |
+| `LLM_API_KEY` | Gratuit : Gemini (aistudio.google.com → Get API key, `LLM_PROVIDER=gemini`) ou Groq (console.groq.com → API Keys, `LLM_PROVIDER=groq`) | explication en phrases modèles (anglais), verdict identique |
 
-## Command-line tools
+Attention : ne relancez jamais `copy .env.example .env` quand `.env` existe déjà. Sous PowerShell, `copy` écrase le fichier sans prévenir et vos clés sont perdues.
 
-```powershell
-# Review user reports: approved texts become known scams and training examples
-.venv\Scripts\python -m phishguard_server.review            # interactive (a = scam, r = reject)
-.venv\Scripts\python -m phishguard_server.review --summary
+RDAP (âge des domaines) ne demande pas de clé. Les domaines `.tn` n'ont pas de RDAP public.
 
-# Training set for the decision LLM (see ../training/README.md)
-.venv\Scripts\python -m phishguard_server.sms_review --iphone-backup "<folder>" -o review.csv   # or --android-xml
-.venv\Scripts\python -m phishguard_server.dataset import phishguard_server/data/training_seed.jsonl
-.venv\Scripts\python -m phishguard_server.dataset import review.csv --source "team SMS" --by "<name>"
-.venv\Scripts\python -m phishguard_server.dataset import written.csv --train-only       # never in the test split
-.venv\Scripts\python -m phishguard_server.dataset export ..\training\data
-.venv\Scripts\python -m phishguard_server.dataset register-model metrics.json
+## Comment le verdict est décidé
 
-# Accuracy on a labelled set: offline (reproducible) or with the real services
-.venv\Scripts\python -m phishguard_server.evaluate [file.jsonl] [--online] [--seed other.jsonl]
-```
+`AnalysisPipeline` (dans `phishguard_server/analysis/`) :
 
-`evaluate` reports precision, recall, F1, coverage (share of answers other than `UNSURE`) and
-lists every mistake. `--seed` loads known scam texts from a different file than the one
-measured, so the gain of `CommunityIntel` is measured without leakage.
+1. `InjectionGuard` retire les instructions cachées destinées à l'IA et les garde comme preuve.
+2. `ClueExtractor` trouve les liens, montants, numéros, expéditeurs et mots urgents.
+3. `KnownScamMatcher` compare avec les campagnes connues (`data/known_scams.json`) et
+   `TextHeuristicCheck` cherche les signes dans les mots (code secret demandé, frais à payer,
+   menace de blocage, cadeau, « j'ai changé de numéro », urgence).
+4. En parallèle (5 s max) :
+   - `LinkReputationCheck` : Google Safe Browsing, puis VirusTotal seulement si le lien n'est pas
+     listé ; résultats gardés 6 h dans `ReputationCache` ;
+   - `DomainCheck` : âge du domaine (RDAP), imitation d'une marque tunisienne, extension risquée,
+     lien raccourci, adresse IP.
+5. `SafetyRules` décide (jamais l'IA) :
+   - lien sur liste noire → `FRAUDULENT` ;
+   - imitation d'une marque sur un site neuf ou risqué → `FRAUDULENT` ;
+   - sinon le score de risque décide (≥ 70 `FRAUDULENT`, ≥ 35 `SUSPICIOUS`) ;
+   - des instructions cachées pour l'IA → au moins `SUSPICIOUS` ;
+   - un contrôle `FAILED` ne donne jamais `SAFE` → `UNSURE` ;
+   - un message sans lien n'est `SAFE` que s'il ne montre aucun signe et ne demande ni appel
+     ni paiement ; sinon `UNSURE`.
+6. `LLMExplainer` rédige le résumé, les 3 raisons et les conseils dans la langue du message.
+   Il ne peut que reformuler : chaque raison doit citer une preuve, chaque contact vient de
+   `OfficialContactDirectory`, les liens écrits par l'IA sont supprimés, le texte du message
+   lui est donné comme donnée non fiable. Si l'IA échoue ou dépasse le temps restant (le tout
+   tient en 7,3 s), `TemplateExplainer` répond en phrases modèles.
 
-## Tests and style
+## Tests et style
 
 ```powershell
 .venv\Scripts\python -m pytest -q
