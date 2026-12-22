@@ -3,13 +3,13 @@
 LLMExplainer writes the text in the user's language. It can only reword: the level and the
 score come from SafetyRules, every reason must point to a piece of evidence and every contact
 must come from OfficialContactDirectory. If the model fails or is too slow, TemplateExplainer
-answers instead (English sentences).
+answers instead, in the same language.
 """
 
 import re
 
 from ..models import Advice, Language, Reason, VerdictLevel
-from .contacts import ANCS, OfficialContact
+from .contacts import OfficialContact
 from .evidence import CheckStatus, Evidence, Signal
 from .llm import LLMClient, LLMError
 from .rules import Decision
@@ -28,11 +28,78 @@ LEVEL_MEANING = {
     VerdictLevel.SAFE: "SAFE: the checks found no warning sign",
     VerdictLevel.UNSURE: "UNSURE: some checks could not run, so PhishGuard cannot say it is safe",
 }
-_SUMMARY = {
-    VerdictLevel.FRAUDULENT: "This message is a scam. Do not act on it.",
-    VerdictLevel.SUSPICIOUS: "This message shows warning signs. Be careful.",
-    VerdictLevel.SAFE: "No warning sign was found in the checks.",
-    VerdictLevel.UNSURE: "PhishGuard could not check everything, so it can't say this is safe.",
+# Template sentences in each reply language, used when the AI gives no usable answer.
+# shortcut: the reasons still quote Evidence.text, which is English; translate the evidence
+# texts too if users see the template often (server log: "AI explanation not used").
+_TEXT = {
+    Language.ENGLISH: {
+        VerdictLevel.FRAUDULENT: "This message is a scam. Do not act on it.",
+        VerdictLevel.SUSPICIOUS: "This message shows warning signs. Be careful.",
+        VerdictLevel.SAFE: "No warning sign was found in the checks.",
+        VerdictLevel.UNSURE: "PhishGuard could not check everything, so it can't say this is safe.",
+        "pretends": "This message pretends to come from {brand}. ",
+        "no_sign": "No warning sign was found in the words of the message.",
+        "no_answer": "The checks gave no clear answer.",
+        "fraud": [
+            "Do not open the link, pay, or call back.",
+            "Delete the message and block the sender.",
+        ],
+        "fraud_brand": "If in doubt, contact {brand} through its official site.",
+        "suspicious": [
+            "Do not open the link or share any code until you are sure.",
+            "Check with the sender through a channel you already know.",
+        ],
+        "suspicious_brand": "Go to {brand}'s official site yourself.",
+        "safe": ["You can continue, but never share a password or a code you receive."],
+        "unsure": ["Do not open the link yet.", "Try the check again in a few minutes."],
+    },
+    Language.FRENCH: {
+        VerdictLevel.FRAUDULENT: "Ce message est une arnaque. N'y donnez pas suite.",
+        VerdictLevel.SUSPICIOUS: "Ce message présente des signes d'alerte. Soyez prudent.",
+        VerdictLevel.SAFE: "Les vérifications n'ont trouvé aucun signe d'alerte.",
+        VerdictLevel.UNSURE: "PhishGuard n'a pas pu tout vérifier : il ne peut pas dire que "
+        "ce message est sûr.",
+        "pretends": "Ce message se fait passer pour {brand}. ",
+        "no_sign": "Aucun signe d'alerte n'a été trouvé dans les mots du message.",
+        "no_answer": "Les vérifications n'ont pas donné de réponse claire.",
+        "fraud": [
+            "N'ouvrez pas le lien, ne payez pas et ne rappelez pas.",
+            "Supprimez le message et bloquez l'expéditeur.",
+        ],
+        "fraud_brand": "En cas de doute, contactez {brand} par son site officiel.",
+        "suspicious": [
+            "N'ouvrez pas le lien et ne partagez aucun code avant d'être sûr.",
+            "Vérifiez auprès de l'expéditeur par un moyen que vous connaissez déjà.",
+        ],
+        "suspicious_brand": "Allez vous-même sur le site officiel de {brand}.",
+        "safe": ["Vous pouvez continuer, mais ne partagez jamais un mot de passe ou un code reçu."],
+        "unsure": [
+            "N'ouvrez pas encore le lien.",
+            "Refaites la vérification dans quelques minutes.",
+        ],
+    },
+    Language.ARABIC: {
+        VerdictLevel.FRAUDULENT: "هذه الرسالة احتيال. لا تتجاوب معها.",
+        VerdictLevel.SUSPICIOUS: "في هذه الرسالة علامات تحذير. كن حذرًا.",
+        VerdictLevel.SAFE: "لم تجد عمليات التحقق أي علامة تحذير.",
+        VerdictLevel.UNSURE: "لم يتمكن PhishGuard من التحقق من كل شيء، لذلك لا يمكنه القول "
+        "إن الرسالة آمنة.",
+        "pretends": "هذه الرسالة تدّعي أنها من {brand}. ",
+        "no_sign": "لم نجد أي علامة تحذير في كلمات الرسالة.",
+        "no_answer": "لم تعطِ عمليات التحقق جوابًا واضحًا.",
+        "fraud": [
+            "لا تفتح الرابط ولا تدفع ولا تعاود الاتصال.",
+            "احذف الرسالة واحظر المرسل.",
+        ],
+        "fraud_brand": "إذا كنت في شك، اتصل بـ{brand} عبر موقعه الرسمي.",
+        "suspicious": [
+            "لا تفتح الرابط ولا تشارك أي رمز قبل أن تتأكد.",
+            "تحقق من المرسل عبر وسيلة تعرفها مسبقًا.",
+        ],
+        "suspicious_brand": "اذهب بنفسك إلى الموقع الرسمي لـ{brand}.",
+        "safe": ["يمكنك المتابعة، لكن لا تشارك أبدًا كلمة سر أو رمزًا يصلك."],
+        "unsure": ["لا تفتح الرابط الآن.", "أعد التحقق بعد بضع دقائق."],
+    },
 }
 _URL = re.compile(r"https?://\S+|www\.\S+", re.IGNORECASE)
 
@@ -68,12 +135,8 @@ def to_reason(rank: int, e: Evidence, text: str | None = None) -> Reason:
     )
 
 
-def _fallback_reason(has_links: bool) -> Reason:
-    text = (
-        "No warning sign was found in the words of the message."
-        if not has_links
-        else "The checks gave no clear answer."
-    )
+def _fallback_reason(has_links: bool, t: dict) -> Reason:
+    text = t["no_answer"] if has_links else t["no_sign"]
     return Reason(rank=1, text=text, evidence_source="PhishGuard")
 
 
@@ -84,54 +147,36 @@ class TemplateExplainer:
         evidence: list[Evidence],
         has_links: bool,
         contacts: list[OfficialContact],
+        language: Language = Language.ENGLISH,
     ) -> tuple[str, list[Reason], list[Advice]]:
+        t = _TEXT[language]
         level = decision.level
-        brand = next((c for c in contacts if c is not ANCS), None)
-        summary = _SUMMARY[level]
+        brand = contacts[0] if contacts else None
+        summary = t[level]
         if brand and level in (VerdictLevel.FRAUDULENT, VerdictLevel.SUSPICIOUS):
-            summary = f"This message pretends to come from {brand.name}. " + summary
+            summary = t["pretends"].format(brand=brand.name) + summary
         chosen = candidates(level, evidence)[:MAX_REASONS]
         reasons = [to_reason(i, e) for i, e in enumerate(chosen, 1)] or [
-            _fallback_reason(has_links)
+            _fallback_reason(has_links, t)
         ]
-        return summary, reasons, self._advice(level, brand)
+        return summary, reasons, self._advice(level, brand, t)
 
-    def _advice(self, level: VerdictLevel, brand: OfficialContact | None) -> list[Advice]:
-        if level == VerdictLevel.FRAUDULENT:
-            advice = [
-                Advice(action="Do not open the link, pay, or call back."),
-                Advice(action="Delete the message and block the sender."),
-            ]
-            if brand:
-                advice.append(
-                    Advice(
-                        action=f"If in doubt, contact {brand.name} through its official site.",
-                        official_contact=brand.url,
-                    )
+    def _advice(self, level: VerdictLevel, brand: OfficialContact | None, t: dict) -> list[Advice]:
+        key = {
+            VerdictLevel.FRAUDULENT: "fraud",
+            VerdictLevel.SUSPICIOUS: "suspicious",
+            VerdictLevel.SAFE: "safe",
+            VerdictLevel.UNSURE: "unsure",
+        }[level]
+        advice = [Advice(action=a) for a in t[key]]
+        if brand and level in (VerdictLevel.FRAUDULENT, VerdictLevel.SUSPICIOUS):
+            advice.append(
+                Advice(
+                    action=t[f"{key}_brand"].format(brand=brand.name),
+                    official_contact=brand.url,
                 )
-            advice.append(Advice(action="Report the scam to the ANCS.", official_contact=ANCS.url))
-            return advice
-        if level == VerdictLevel.SUSPICIOUS:
-            advice = [
-                Advice(action="Do not open the link or share any code until you are sure."),
-                Advice(action="Check with the sender through a channel you already know."),
-            ]
-            if brand:
-                advice.append(
-                    Advice(
-                        action=f"Go to {brand.name}'s official site yourself.",
-                        official_contact=brand.url,
-                    )
-                )
-            return advice
-        if level == VerdictLevel.SAFE:
-            return [
-                Advice(action="You can continue, but never share a password or a code you receive.")
-            ]
-        return [
-            Advice(action="Do not open the link yet."),
-            Advice(action="Try the check again in a few minutes."),
-        ]
+            )
+        return advice
 
 
 SYSTEM_PROMPT = """You write the explanation shown in PhishGuard, a Tunisian app that tells \
@@ -178,7 +223,7 @@ class LLMExplainer:
                 self.last_error = str(exc)
         else:
             self.last_error = "LLM disabled or no time left"
-        return self.fallback.explain(decision, evidence, has_links, contacts)
+        return self.fallback.explain(decision, evidence, has_links, contacts, language)
 
     async def _ask(
         self,
@@ -198,7 +243,9 @@ class LLMExplainer:
             )
             or "(no specific evidence)"
         )
-        contact_lines = "\n".join(f"{k} {c.name}: {c.purpose}" for k, c in ct_ids.items())
+        contact_lines = (
+            "\n".join(f"{k} {c.name}: {c.purpose}" for k, c in ct_ids.items()) or "(none)"
+        )
         user = (
             f"VERDICT: {LEVEL_MEANING[decision.level]} (risk {decision.risk_score}/100)\n\n"
             f"EVIDENCE:\n{evidence_lines}\n\nCONTACTS:\n{contact_lines}\n\n"

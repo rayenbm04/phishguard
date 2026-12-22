@@ -7,25 +7,30 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Receives text from the Android share menu ("Share" -> PhishGuard)
- * and hands it to Flutter through the "phishguard/share" channel.
+ * Receives text from the Android share menu ("Share" -> PhishGuard) and from the
+ * menu shown on selected text ("Check with PhishGuard"), and hands it to Flutter
+ * through the "phishguard/share" channel. Nothing is analysed here: Flutter puts
+ * the text in the message field and waits for the user to tap Check.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
-    private var initialShared: Map<String, String?>? = null
+
+    /** The share that opened the app, kept until Flutter asks for it once. */
+    private var initialShared: Map<String, Any?>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) initialShared = readShared(intent)
+        // A recreated activity (savedInstanceState != null) already handed its share over.
+        if (savedInstanceState == null) initialShared = consume(intent)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "phishguard/share").apply {
+        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
             setMethodCallHandler { call, result ->
                 if (call.method == "getInitialSharedText") {
                     result.success(initialShared)
-                    initialShared = null
+                    initialShared = null // Handed over once, never twice.
                 } else {
                     result.notImplemented()
                 }
@@ -33,17 +38,33 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /** A share while the app is already open (launchMode singleTop). */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        readShared(intent)?.let { channel?.invokeMethod("onSharedText", it) }
+        consume(intent)?.let { channel?.invokeMethod("onSharedText", it) }
     }
 
-    private fun readShared(intent: Intent?): Map<String, String?>? {
-        if (intent?.action != Intent.ACTION_SEND || intent.type?.startsWith("text/") != true) return null
-        val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return null
-        val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)
-        val full = if (subject.isNullOrBlank() || text.contains(subject)) text else "$subject\n$text"
-        return mapOf("text" to full, "sourceApp" to referrer?.host)
+    /** Reads the share, then clears it from the intent so it cannot be read again. */
+    private fun consume(intent: Intent?): Map<String, Any?>? {
+        if (intent == null) return null
+        val result = IncomingText.fromIntent(
+            action = intent.action,
+            mimeType = intent.type,
+            text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT),
+            subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT),
+            processText = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT),
+            sourceApp = referrer?.host,
+            launchedFromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0,
+        ) ?: return null
+        intent.action = Intent.ACTION_MAIN
+        intent.removeExtra(Intent.EXTRA_TEXT)
+        intent.removeExtra(Intent.EXTRA_SUBJECT)
+        intent.removeExtra(Intent.EXTRA_PROCESS_TEXT)
+        return result.toMap()
+    }
+
+    private companion object {
+        const val CHANNEL = "phishguard/share"
     }
 }

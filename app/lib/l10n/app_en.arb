@@ -1,0 +1,503 @@
+{
+  "@@locale": "en",
+  "navHistory": "History",
+  "@navHistory": {
+    "description": "Bottom bar"
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Bottom bar"
+  },
+  "settings": "Settings",
+  "splashTagline": "A second opinion on any message",
+  "onboardingProgress": "Step {step} of {total}",
+  "@onboardingProgress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "introTitle": "Not sure about a message? Ask first.",
+  "introBody": "PhishGuard tells you if an SMS, an email or a link is a scam, explains why and tells you what to do.",
+  "introStep1Title": "Share or paste the message",
+  "introStep1Body": "From WhatsApp, SMS or Gmail, or a screenshot of it.",
+  "introStep2Title": "PhishGuard checks it",
+  "introStep2Body": "Links, websites, known scams and warning words.",
+  "introStep3Title": "You get a clear answer",
+  "introStep3Body": "The verdict, the reasons behind it, and what to do now.",
+  "continueLabel": "Continue",
+  "privacyTitle": "Your privacy comes first",
+  "privacyIntro": "Before you start, here is how PhishGuard protects it:",
+  "promise1Title": "Your numbers are hidden on the phone",
+  "promise1Body": "Phone, card and ID numbers are replaced before any check.",
+  "promise2Title": "No account, only the masked text",
+  "promise2Body": "Only the masked text is sent for the check. Screenshots never leave the phone.",
+  "promise3Title": "Your history stays here",
+  "promise3Body": "Past checks are kept on this phone only, and you can clear them at any time.",
+  "iAgree": "I agree to these terms",
+  "chooseLanguage": "Choose your language",
+  "chooseLanguageBody": "Explanations are written in this language too. You can change it later in Settings.",
+  "startChecking": "Start checking",
+  "homeHeadline": "Got a strange message?",
+  "homeSubtitle": "Check it before you click, pay or call back.",
+  "messageHint": "Paste the message, email or link here",
+  "paste": "Paste",
+  "screenshot": "Screenshot",
+  "clearText": "Clear",
+  "@clearText": {
+    "description": "Clears a text field"
+  },
+  "nothingToPaste": "Nothing to paste: copy the message first.",
+  "sharedWithApp": "Shared with PhishGuard",
+  "sharedFrom": "Shared from {app}",
+  "@sharedFrom": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedText": "Selected text",
+  "@selectedText": {
+    "description": "Chip: text came from the selection menu"
+  },
+  "selectedFrom": "Selected in {app}",
+  "@selectedFrom": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "shareReplaced": "The shared message replaced your text.",
+  "shareTruncated": "Only the first 5,000 characters were kept.",
+  "shareNotSupported": "PhishGuard can only check text. For a screenshot, use the Screenshot button.",
+  "undo": "Undo",
+  "@undo": {
+    "description": "Snackbar action that brings the previous text back"
+  },
+  "privacyNoteNone": "Phone, card and ID numbers are hidden before the message leaves your phone.",
+  "privacyNoteCount": "{count, plural, =1{1 personal number will be hidden before the message leaves your phone.} other{{count} personal numbers will be hidden before the message leaves your phone.}}",
+  "@privacyNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkButton": "Check this message",
+  "recentChecks": "Recent checks",
+  "seeAll": "See all",
+  "historyEmptyHome": "Your checks will appear here. They stay on this phone.",
+  "shareTip": "Faster: in WhatsApp, SMS or Gmail, long-press the message, tap Share, then choose PhishGuard.",
+  "analysisTitle": "Checking the message",
+  "analysisFailedTitle": "Check not finished",
+  "whatIsSent": "What is sent for the check",
+  "hiddenInMessage": "{count, plural, =1{1 personal number was hidden on your phone.} other{{count} personal numbers were hidden on your phone.}}",
+  "@hiddenInMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nothingHidden": "No personal number found to hide.",
+  "analysisWaitNote": "A check takes a few seconds. Nothing is opened while it runs.",
+  "errEmptyTitle": "Nothing to check",
+  "errEmptyBody": "Paste or type a message first.",
+  "errOfflineTitle": "You’re offline. Don’t open the link yet.",
+  "errOfflineBody": "Connect to the internet, then try again.",
+  "errTimeoutTitle": "The check took too long",
+  "errTimeoutBody": "PhishGuard did not answer within 75 seconds. Try again in a moment.",
+  "errServerTitle": "PhishGuard can’t be reached right now",
+  "errServerBody": "Try again in a moment.",
+  "meanwhileAdvice": "Until you get a verdict, don’t click, pay or call back.",
+  "tryAgain": "Try again",
+  "editMessage": "Edit the message",
+  "resultTitle": "Result",
+  "pastCheck": "Past check",
+  "levelFraudulent": "Scam",
+  "levelSuspicious": "Suspicious",
+  "levelSafe": "Looks safe",
+  "levelUnsure": "Unsure",
+  "headlineFraudulent": "Don’t reply, click or pay.",
+  "headlineSuspicious": "Be careful before you act.",
+  "headlineSafe": "No warning sign found.",
+  "headlineUnsure": "PhishGuard could not decide.",
+  "riskScore": "Risk score",
+  "checkedOn": "Checked {date}",
+  "@checkedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "checkedOnFromHistory": "Checked {date}, saved in your history",
+  "@checkedOnFromHistory": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dateAtTime": "{day}, {time}",
+  "@dateAtTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "whatToDo": "What to do now",
+  "noAdvice": "No particular action needed.",
+  "officialContact": "Official: {contact}",
+  "@officialContact": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "officialContactHint": "Opens the official contact, not a link from the message.",
+  "contactCopied": "Contact copied. Open it yourself in your browser or phone app.",
+  "copy": "Copy",
+  "why": "Why",
+  "source": "Source: {source}",
+  "@source": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "evidence": "Evidence",
+  "noEvidenceDetail": "No further detail for this reason.",
+  "showEvidence": "Show the evidence",
+  "hideEvidence": "Hide the evidence",
+  "originalMessage": "The message checked",
+  "showAll": "Show all",
+  "showLess": "Show less",
+  "tagPhone": "phone",
+  "@tagPhone": {
+    "description": "Tag replacing a hidden phone number"
+  },
+  "tagCard": "card",
+  "@tagCard": {
+    "description": "Tag replacing a hidden card number"
+  },
+  "tagAccount": "account",
+  "@tagAccount": {
+    "description": "Tag replacing a hidden account number"
+  },
+  "tagCin": "ID",
+  "@tagCin": {
+    "description": "Tag replacing a hidden national ID number"
+  },
+  "checkAnother": "Check another message",
+  "feedbackQuestion": "Was this verdict helpful?",
+  "starsLabel": "{count, plural, =1{1 star out of 5} other{{count} stars out of 5}}",
+  "@starsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentHint": "A comment? (optional)",
+  "send": "Send",
+  "reportScam": "Report as scam",
+  "reportExplain": "The checked text, without your personal numbers, will be sent to the PhishGuard team so this scam is recognised in the future.",
+  "reportWhatIsSent": "What will be sent",
+  "report": "Report",
+  "feedbackThanks": "Thanks, your feedback was sent.",
+  "reportThanks": "Thanks, your report was sent.",
+  "feedbackError": "Could not send. Try again later.",
+  "cancel": "Cancel",
+  "screenshotTitle": "Check a screenshot",
+  "screenshotIntroTitle": "Choose a screenshot of the message",
+  "screenshotIntroBody": "The text is read on your phone. The image itself is never sent.",
+  "chooseScreenshot": "Choose a screenshot",
+  "screenshotLatinOnly": "Screenshots in French or English can be read. For Arabic, paste the text instead.",
+  "screenshotPreviewLabel": "The chosen screenshot",
+  "readingImage": "Reading the text…",
+  "readingImageBody": "This happens on your phone.",
+  "textFromScreenshot": "Text read from the screenshot: check it, then start the check.",
+  "checkThisText": "Check this text",
+  "chooseAnother": "Choose another screenshot",
+  "typeInstead": "Type the message instead",
+  "noTextTitle": "No text found",
+  "noTextInImage": "No text found in this image. Arabic screenshots cannot be read yet: paste the text of the message instead.",
+  "imageErrorTitle": "This image could not be read",
+  "imageError": "Choose another screenshot, or paste the text of the message.",
+  "historyTitle": "History",
+  "searchHistory": "Search your checks",
+  "filterAll": "All {count}",
+  "@filterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMatchTitle": "No check matches",
+  "noMatchBody": "Try another word or remove the filter.",
+  "historyEmptyTitle": "No checks yet",
+  "historyEmpty": "Your checks will appear here. They stay on this phone.",
+  "checkAMessage": "Check a message",
+  "clearHistory": "Clear history",
+  "clearHistoryQuestion": "Clear all checks saved on this phone? This cannot be undone.",
+  "clear": "Clear",
+  "historyCleared": "History cleared",
+  "historyCount": "{count, plural, =0{No check saved} =1{1 check saved on this phone} other{{count} checks saved on this phone}}",
+  "@historyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "languageLabel": "Language",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "themeSystem": "Phone",
+  "@themeSystem": {
+    "description": "Theme follows the phone setting"
+  },
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "textSize": "Text size",
+  "textSizePreview": "Your bank will never ask for your code by SMS.",
+  "easyRead": "Easy-read mode",
+  "easyReadBody": "Bigger text and buttons, stronger contrast, no decorative animation, reasons opened.",
+  "privacy": "Privacy",
+  "privacyInfo": "How PhishGuard protects your privacy",
+  "privacyServerNote": "The masked text is used to give the verdict. It is kept by PhishGuard only if you report the message as a scam.",
+  "about": "About",
+  "aboutPhishGuard": "About PhishGuard",
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutBody": "PhishGuard gives a second opinion on SMS, emails and links, with Tunisian brands and scams in mind.",
+  "aboutRules": "Fixed rules decide the verdict; AI only explains it. A check that fails never gives “Looks safe”.",
+  "aboutTeam": "Team",
+  "aboutSchool": "SUP’COM team project, 2026/2027",
+  "aboutSupervisor": "Supervised by {name}",
+  "@aboutSupervisor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutServer": "Server",
+  "licenses": "Open-source licences",
+  "signsChecked": "Signs checked",
+  "signsSummary": "{found} of {total} warning signs found",
+  "@signsSummary": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesNotAi": "Found by fixed checks, not by the AI. The AI only writes the explanation.",
+  "decidedByLabel": "How the level was decided",
+  "riskContribution": "Contribution to the risk score",
+  "pointsLabel": "+{points} pts",
+  "@pointsLabel": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "pointsTotal": "{points} pts in total",
+  "@pointsTotal": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "scoreCapNote": "The score stops at 100.",
+  "unavailableNote": "{count, plural, =1{1 check could not run, so PhishGuard does not say “safe”.} other{{count} checks could not run, so PhishGuard does not say “safe”.}}",
+  "@unavailableNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSignFound": "No warning sign was found.",
+  "showOtherChecks": "{count, plural, =1{Show the other check} other{Show the {count} other checks}}",
+  "@showOtherChecks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hideOtherChecks": "Hide the other checks",
+  "foundInMessage": "Found in the message",
+  "highlightLegend": "Highlighted: the parts that raised a warning sign.",
+  "statusDetected": "Found",
+  "statusNotDetected": "Not found",
+  "statusUnavailable": "Could not be checked",
+  "statusNotApplicable": "Does not apply",
+  "ruleBlacklistedLink": "A link is on a list of dangerous sites: the message is a scam, whatever else it says.",
+  "ruleLookalikeOnRiskySite": "The link imitates a known brand on a new or risky site.",
+  "ruleHighScore": "The warning signs add up to 70 points or more.",
+  "ruleMediumScore": "The warning signs add up to 35 points or more.",
+  "ruleHiddenInstructions": "The message hides instructions meant to fool an automatic checker.",
+  "ruleCheckFailed": "A check could not run, so PhishGuard does not say “safe”.",
+  "ruleNoLinkWithSigns": "There is no link to check, but the words or a request to call or pay are a warning.",
+  "ruleNoWarningSign": "No check found a warning sign.",
+  "ruleDecisionModel": "PhishGuard's trained model recognises this message as a scam.",
+  "ruleModelNotSure": "No check found a warning sign, but PhishGuard's trained model is not sure enough to say “safe”.",
+  "indDangerousLink": "Dangerous link",
+  "indDangerousLinkHelp": "The link is on a list of phishing or malware sites (Google Safe Browsing, VirusTotal).",
+  "indLookalikeLink": "Imitated brand",
+  "indLookalikeLinkHelp": "The address imitates a known brand, or uses a trick such as look-alike letters or a bare IP address.",
+  "indNewSite": "Newly created site",
+  "indNewSiteHelp": "Scam sites are often only a few days or weeks old.",
+  "indHiddenAddress": "Hidden or risky address",
+  "indHiddenAddressHelp": "A shortened link hides the real site; some address endings are mostly used by scam sites.",
+  "indKnownScam": "Known scam",
+  "indKnownScamHelp": "The message matches a scam already seen in Tunisia.",
+  "indAsksSecret": "Asks for a secret code",
+  "indAsksSecretHelp": "A bank never asks for a code or a password by message.",
+  "indPaymentRequest": "Asks for a payment",
+  "indPaymentRequestHelp": "A small fee to receive a parcel or unblock something is a classic trick.",
+  "indUrgency": "Pressure or threat",
+  "indUrgencyHelp": "Rushing you or threatening to block an account makes you act without thinking.",
+  "indPrize": "Promised prize",
+  "indPrizeHelp": "An unexpected prize or gift is bait.",
+  "indCallBack": "Asks you to call a number",
+  "indCallBackHelp": "Calling the number given in the message puts you in touch with the scammer.",
+  "indImpersonation": "Says they changed number",
+  "indImpersonationHelp": "A “new number” from a relative is a common impersonation trick.",
+  "indHiddenInstructions": "Hidden instructions",
+  "indHiddenInstructionsHelp": "Text written for automatic checkers, to make the message look safe.",
+  "indOther": "Other sign",
+  "navHome": "Home",
+  "navAnalyze": "Analyze",
+  "navInsights": "Insights",
+  "modeMessage": "Message",
+  "modeLink": "Link",
+  "linkHint": "Paste the link here",
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "securityStatus": "Security status",
+  "statusLoading": "Reading your checks…",
+  "statusNewTitle": "Ready for your first check",
+  "statusNewBody": "Share or paste a doubtful message: PhishGuard tells you if it is a scam, and why.",
+  "statusThreatsTitle": "{count, plural, =1{1 scam spotted in the last 7 days} other{{count} scams spotted in the last 7 days}}",
+  "@statusThreatsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusThreatsBody": "Do not open their links, pay or call back their numbers.",
+  "statusClearTitle": "No scam spotted in the last 7 days",
+  "statusClearBody": "Stay careful: check any message that asks you to pay, click or call back.",
+  "analyzeMessage": "Analyze a message",
+  "quickActions": "Quick check",
+  "quickText": "Text",
+  "quickLink": "Link",
+  "quickScreenshot": "Screenshot",
+  "yourChecks": "Your checks",
+  "statTotal": "Checks",
+  "statThreats": "Scams",
+  "statSuspicious": "Suspicious",
+  "historyLoadError": "Your saved checks could not be read.",
+  "insightsTitle": "Insights",
+  "insightsSubtitle": "{count, plural, =1{From the 1 check saved on this phone.} other{From the {count} checks saved on this phone.}}",
+  "@insightsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsSubtitleEmpty": "Your figures, computed on this phone.",
+  "insightsEmptyTitle": "No figures yet",
+  "insightsEmptyBody": "After your first checks, you will see here how many were scams, suspicious or safe.",
+  "verdictDistribution": "Verdicts",
+  "insightsLocalNote": "Only the checks kept on this phone are counted (the last 50). Clearing the history resets these figures.",
+  "modeScreenshot": "Screenshot",
+  "fromAnotherApp": "From another app",
+  "scanStatusPhone": "Hiding your personal numbers…",
+  "scanStatusServer": "Checking on the PhishGuard server…",
+  "scanStatusDone": "Verdict ready",
+  "elapsedSeconds": "{seconds} s",
+  "stepPhone": "On your phone",
+  "stepPhoneBody": "Phone, card and ID numbers are replaced before anything is sent.",
+  "stepServer": "On the PhishGuard server",
+  "stepServerBody": "It checks the links (phishing lists, age of the site, imitated brands), known scams and pressure words. Fixed rules decide the verdict.",
+  "stepResult": "Verdict and explanation",
+  "stepResultBody": "The explanation is written in your language.",
+  "@elapsedSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "officialContactTitle": "Official contact of the brand",
+  "openOfficial": "Open the official site",
+  "callOfficial": "Call the official number",
+  "kindText": "Text",
+  "kindLink": "Link",
+  "kindScreenshot": "Screenshot",
+  "kindShared": "Shared",
+  "kindSelected": "Selected text",
+  "trendTitle": "Over time",
+  "topSignsTitle": "Most frequent warning signs",
+  "kindsTitle": "What you check",
+  "lastDays": "{days} days",
+  "@lastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trendSummary": "{total, plural, =0{No check in this period} =1{1 check, {threats} scam or suspicious} other{{total} checks, {threats} scams or suspicious}}",
+  "@trendSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "threats": {
+        "type": "int"
+      }
+    }
+  },
+  "legendThreats": "Scam or suspicious",
+  "legendOthers": "Other verdicts",
+  "slowServerNote": "The server is waking up after a quiet period: this can take about a minute. Nothing is opened meanwhile.",
+  "seeDetails": "See the details",
+  "seeDetailsHint": "Why this verdict: reasons, proof, signs checked and the message analysed",
+  "detailsTitle": "Analysis details"
+}

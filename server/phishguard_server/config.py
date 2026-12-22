@@ -27,12 +27,30 @@ class Settings:
     llm_provider: str = "gemini"  # gemini or groq (free), anthropic or openai
     llm_api_key: str = ""
     llm_model: str = ""  # Empty: the provider's default model (see analysis/llm.py).
-    # The app gives up after 8 s, so the server answers within this budget.
+    # Time for one analysis; the app waits up to 75 s. A slower decision model (ZeroGPU)
+    # adds its extra time to it, so the AI explanation still has its share.
     total_budget: float = 7.3
+    # The AI explanation always gets at least this long, even after slow checks.
+    explain_min: float = 5.0
     # Each external call stops after this many seconds.
     http_timeout: float = 3.5
     # Link and domain checks stop after this many seconds; the rest is for the AI.
     checks_timeout: float = 5.0
+    # Where verdicts, feedback and reported scams are saved when Firebase is not set up
+    # (JSON Lines files).
+    data_dir: Path = Path(__file__).resolve().parents[1] / "var"
+    # Firebase service account key (JSON text or base64): Firestore keeps the data instead.
+    firebase_service_account: str = ""
+    # Trained decision model (a Hugging Face Space, training/README.md). Empty: rules only.
+    decision_model_url: str = ""
+    decision_model_token: str = ""
+    # Its answer is waited for this long, in parallel with the link checks.
+    decision_timeout: float = 4.0
+    # "rest": our own /predict API (local, Docker, VM). "gradio": a Hugging Face ZeroGPU Space
+    # (decision_space/zerogpu), called through the Gradio API with a Hugging Face token.
+    decision_model_api: str = "rest"
+    # Languages it is used for: only those with enough training examples (see its test results).
+    decision_languages: str = "en"
 
     @classmethod
     def load(cls, env_file: Path = ENV_FILE) -> "Settings":
@@ -41,10 +59,18 @@ class Settings:
         def get(name: str) -> str:
             return os.environ.get(name) or file_values.get(name, "")
 
+        data_dir = get("DATA_DIR")
         return cls(
+            data_dir=Path(data_dir) if data_dir else cls.data_dir,
             safe_browsing_key=get("GOOGLE_SAFE_BROWSING_API_KEY"),
             virustotal_key=get("VIRUSTOTAL_API_KEY"),
             llm_provider=get("LLM_PROVIDER") or "gemini",
             llm_api_key=get("LLM_API_KEY"),
             llm_model=get("LLM_MODEL"),
+            firebase_service_account=get("FIREBASE_SERVICE_ACCOUNT"),
+            decision_model_url=get("DECISION_MODEL_URL"),
+            decision_model_token=get("DECISION_MODEL_TOKEN"),
+            decision_languages=get("DECISION_LANGUAGES") or cls.decision_languages,
+            decision_model_api=get("DECISION_MODEL_API") or cls.decision_model_api,
+            decision_timeout=float(get("DECISION_TIMEOUT") or cls.decision_timeout),
         )

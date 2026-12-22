@@ -13,10 +13,13 @@ from ..models import AnalyseRequest, Verdict
 from .cache import ReputationCache
 from .clients import RdapClient, SafeBrowsingClient, VirusTotalClient
 from .clues import ClueExtractor, Clues, ClueType
+from .community import CommunityIntel
 from .contacts import OfficialContactDirectory
+from .decision_model import DecisionModelCheck, DecisionModelClient, parse_languages
 from .domain_check import DomainCheck
 from .evidence import Evidence
 from .explainer import LLMExplainer
+from .indicators import IndicatorReport
 from .injection_guard import InjectionGuard
 from .known_scams import KnownScamMatcher
 from .link_reputation import LinkReputationCheck
@@ -40,8 +43,23 @@ class AnalysisPipeline:
         )
         self.domains = DomainCheck(RdapClient(http))
         self.known_scams = KnownScamMatcher()
+        # Empty until main.py gives it the database (lists learned from past scams).
+        self.community = CommunityIntel()
         self.text_check = TextHeuristicCheck()
+        # The trained decision LLM; its answer is weighed by SafetyRules, never trusted alone.
+        self.decision = DecisionModelCheck(
+            DecisionModelClient(
+                http,
+                settings.decision_model_url,
+                settings.decision_model_token,
+                settings.decision_model_api,
+                settings.decision_timeout,
+            ),
+            settings.decision_timeout,
+            parse_languages(settings.decision_languages),
+        )
         self.rules = SafetyRules()
+        self.indicators = IndicatorReport()
         self.contacts = OfficialContactDirectory()
         self.explainer = LLMExplainer(
             LLMClient(http, settings.llm_provider, settings.llm_api_key, settings.llm_model)
@@ -58,27 +76,40 @@ class AnalysisPipeline:
             evidence.append(self.guard.evidence(found))
 
         clues = self.extractor.extract(text, request.source_app)
+        await self.community.refresh_if_old()
         evidence += self.known_scams.run(text)
+        evidence += self.community.check_text(text)
         evidence += self.text_check.run(text, clues)
-        evidence += await self._network_checks(clues)
+        evidence += self.community.check_links(clues)
+        # Link checks and the decision model run at the same time.
+        network, model = await asyncio.gather(
+            self._network_checks(clues), self.decision.run(text, request.message.language)
+        )
+        evidence += network + model
 
         has_links = bool(clues.links)
         asks = bool(clues.of(ClueType.PHONE) or clues.of(ClueType.AMOUNT))
         decision = self.rules.decide(evidence, has_links, asks)
 
-        time_left = self.settings.total_budget - (time.monotonic() - started)
+        budget = self.settings.total_budget
+        if self.decision.client.enabled:
+            budget += max(0.0, self.decision.timeout - Settings.decision_timeout)
+        # At least explain_min: slow link checks must not leave the AI too little time to answer.
+        time_left = max(budget - (time.monotonic() - started), self.settings.explain_min)
         summary, reasons, advice = await self.explainer.explain(
             decision,
             evidence,
             has_links,
             self.contacts.contacts_for(evidence),
             text,
-            request.message.language,
+            request.reply_language or request.message.language,
             timeout=time_left,
         )
         if self.explainer.last_error:
             log.warning("AI explanation not used: %s", self.explainer.last_error)
-        return Verdict(
+        # After the explanation, so saving a new scam link never eats the time budget.
+        await self.community.learn(evidence)
+        verdict = Verdict(
             id=str(uuid4()),
             level=decision.level,
             risk_score=decision.risk_score,
@@ -86,7 +117,12 @@ class AnalysisPipeline:
             checked_at=datetime.now(timezone.utc),
             reasons=reasons,
             advice=advice,
+            decided_by=decision.rule,
+            # Highlights point into the text the app sent (before injection cleaning).
+            indicators=self.indicators.build(evidence, has_links, request.message.text),
         )
+        verdict._decision_model = self.decision.answer_of(evidence)
+        return verdict
 
     async def _network_checks(self, clues: Clues) -> list[Evidence]:
         if not clues.links:
