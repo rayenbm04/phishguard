@@ -109,43 +109,127 @@ docs/            UML (use cases, classes, sequence diagrams), Firebase and relea
 .github/         CI, APK release workflow, issue and PR templates
 ```
 
-## Getting started
+## Installation
 
-**Server** (Python 3.10+). API keys and options are described in [`server/README.md`](server/README.md).
+PhishGuard has two parts: the **backend** (analysis server) and the **frontend** (Android app).
+
+- **Just trying the app?** Download the APK from the
+  [latest release](https://github.com/rayenbm04/phishguard/releases/latest) and open it on an
+  Android phone (allow *Install unknown apps* when asked). It uses the hosted server: nothing
+  else to install.
+- **Running the project from source?** Get the code, start the backend, then the frontend.
+  Commands are for Windows PowerShell.
+
+```powershell
+git clone https://github.com/rayenbm04/phishguard.git
+cd phishguard
+```
+
+### Part 1: Backend (FastAPI server)
+
+**Requirements:** [Python](https://www.python.org/downloads/) 3.10 or later.
+
+**1. Install the dependencies** in a virtual environment, from the repository root:
 
 ```powershell
 cd server
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
-copy .env.example .env
+```
+
+**2. Create the configuration file** `server/.env`. This command never overwrites an existing one:
+
+```powershell
+if (-not (Test-Path .env)) { copy .env.example .env }
+```
+
+**3. Fill in the keys** in `server/.env`. The server also starts without them, with reduced results:
+
+| Variable | Where to get it (free) | Without it |
+| --- | --- | --- |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | Google Cloud Console: enable *Safe Browsing API*, then create an API key | Links cannot be fully checked, so they are never declared safe |
+| `VIRUSTOTAL_API_KEY` | virustotal.com: profile, *API Key* | Same |
+| `LLM_PROVIDER` and `LLM_API_KEY` | `gemini` (aistudio.google.com) or `groq` (console.groq.com) | Template explanations in English, same verdict |
+
+Firestore and the decision LLM are optional; see [Optional services](#optional-services).
+
+**4. Start the server:**
+
+```powershell
 .venv\Scripts\python -m uvicorn phishguard_server.main:app --host 0.0.0.0 --reload
 ```
 
-Interactive API docs: http://127.0.0.1:8000/docs
+**5. Check that it works:** http://127.0.0.1:8000/health must answer `"status": "ok"`.
+The interactive API documentation is at http://127.0.0.1:8000/docs.
 
-**App** (Flutter, Android emulator running). The emulator reaches the local server at `10.0.2.2:8000`.
+Leave this terminal open while using the app. More details: [`server/README.md`](server/README.md).
+
+### Part 2: Frontend (Flutter app)
+
+**Requirements:** [Flutter](https://docs.flutter.dev/get-started/install) (CI uses 3.47.9) and
+[Android Studio](https://developer.android.com/studio) with the Android SDK, plus an emulator or
+an Android phone with USB debugging. `flutter doctor` must show no error for Flutter and the
+Android toolchain.
+
+**1. Install the dependencies** in a second terminal, from the repository root:
 
 ```powershell
 cd app
 flutter pub get
-flutter run
 ```
 
-On a physical phone on the same network: `flutter run --dart-define=API_URL=http://<PC-IP>:8000`.
-A signed APK is attached to every [release](https://github.com/rayenbm04/phishguard/releases).
+**2. Run the app** with the backend already started:
 
-**Decision LLM** (optional; without it the rules decide alone): see
-[`training/README.md`](training/README.md) to train it (Colab or a local NVIDIA GPU) and
-[`decision_space/zerogpu`](decision_space/zerogpu/README.md) to serve it for free on a Hugging Face
-ZeroGPU Space, as PhishGuard does in production. [`decision_space`](decision_space/README.md) also
-runs it on a PC or any Docker host.
+- **On the Android emulator** (it reaches the PC's server at `10.0.2.2:8000` by default):
+
+  ```powershell
+  flutter run
+  ```
+
+- **On a physical phone** on the same Wi-Fi as the PC. Replace `<PC-IP>` with the PC's IPv4 address
+  (shown by `ipconfig`), and allow Python through the Windows firewall if asked:
+
+  ```powershell
+  flutter run --dart-define=API_URL=http://<PC-IP>:8000
+  ```
+
+**3. Build an APK** (optional). A release build needs a server reachable over HTTPS:
+
+```powershell
+flutter build apk --release --dart-define=API_URL=https://<server>
+```
+
+The file is `app/build/app/outputs/flutter-apk/app-release.apk`. Signing and publishing are covered
+in [`docs/RELEASE.md`](docs/RELEASE.md).
+
+### Optional services
+
+| Service | Without it | Guide |
+| --- | --- | --- |
+| Firestore database | Data is kept in local files under `server/var/` | [`docs/FIREBASE.md`](docs/FIREBASE.md) |
+| Decision LLM | The safety rules decide alone | [`decision_space/README.md`](decision_space/README.md) |
+
+## Documentation
+
+| Document | Content |
+| --- | --- |
+| [`server/README.md`](server/README.md) | Backend: configuration, analysis pipeline, decision rules, API |
+| [`training/README.md`](training/README.md) | Decision LLM: dataset, training and evaluation |
+| [`decision_space/README.md`](decision_space/README.md) | Decision LLM: inference service, run locally or with Docker |
+| [`decision_space/zerogpu/README.md`](decision_space/zerogpu/README.md) | Decision LLM: free hosting on Hugging Face ZeroGPU (used in production) |
+| [`decision_space/deploy/oracle/README.md`](decision_space/deploy/oracle/README.md) | Decision LLM: hosting on Oracle Cloud |
+| [`contracts/README.md`](contracts/README.md) | JSON contract between the app and the server |
+| [`docs/README.md`](docs/README.md) | UML diagrams |
+| [`docs/FIREBASE.md`](docs/FIREBASE.md) | Firestore setup |
+| [`docs/RELEASE.md`](docs/RELEASE.md) | Server deployment, APK signing and publishing |
+| [`CHANGELOG.md`](CHANGELOG.md) | Version history |
 
 ## Quality
 
 | Check | Command |
 | --- | --- |
-| App static analysis and tests (81 test cases) | `cd app; flutter analyze; flutter test` |
-| Server tests (108), lint and format | `cd server; pytest -q; ruff check .; ruff format --check .` |
+| App static analysis and tests (86 test cases) | `cd app; flutter analyze; flutter test` |
+| Server tests (156), lint and format | `cd server; pytest -q; ruff check .; ruff format --check .` |
 | Detection accuracy on a labelled set | `python -m phishguard_server.evaluate [file] [--online]` |
 
 All external services (Google Safe Browsing, VirusTotal, RDAP, LLMs, decision model) are faked
@@ -178,4 +262,4 @@ SUP'COM engineering project (INDP2, 2026/2027), supervised by Dr. Maroua Nouioua
 [GARMA Nour El Houda](https://github.com/no2025ur) ·
 [TOUHAMI Ayoub](https://github.com/Ayoub-Touhami)
 
-The whole project was built together by the four team members.
+
